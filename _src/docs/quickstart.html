@@ -4,7 +4,7 @@
   <div class="sec-head"><span class="sec-num">01</span><h2>A soliton in helium — ImperiumX</h2></div>
   <div class="tabset glass">
     <div class="tab-panel" data-title="Command line">
-<pre data-lang="bash">cd CodePhDAmadou/ImperiumX/src
+<pre data-lang="bash">cd Code/ImperiumX/src
 python3 runUPPE.py ../configs/config_He_400mbar_400uJ.yaml
 # → ../Data/Soliton_He_800nm_python/data_config_He_400mbar_400uJ.h5   (about 2–3 min)</pre>
     </div>
@@ -20,7 +20,7 @@ python3 runUPPE.py ../configs/config_He_400mbar_400uJ.yaml
 
 <section>
   <div class="sec-head"><span class="sec-num">02</span><h2>One atom in a strong field — NewTDSE</h2></div>
-<pre data-lang="bash">cd CodePhDAmadou/NewTDSE/docs/examples
+<pre data-lang="bash">cd Code/NewTDSE/docs/examples
 B=../../BuildFolder/build/src
 OMP_NUM_THREADS=1 $B/runTISE       tise_default.yaml      # states of argon        → tise_default.h5    (0.6 s)
 OMP_NUM_THREADS=1 $B/runSingleTDSE tdse_hhg_1e14.yaml     # 8 cycles, 1e14 W/cm²  → tdse_hhg_1e14.h5   (1.3 s)</pre>
@@ -29,7 +29,7 @@ OMP_NUM_THREADS=1 $B/runSingleTDSE tdse_hhg_1e14.yaml     # 8 cycles, 1e14 W/cm�
 
 <section>
   <div class="sec-head"><span class="sec-num">03</span><h2>The compiled UPPE — runUPPE</h2></div>
-<pre data-lang="bash">cd CodePhDAmadou/UPPE_TDSE
+<pre data-lang="bash">cd Code/UPPE_TDSE
 OMP_NUM_THREADS=6 OMP_PROC_BIND=close OMP_PLACES=cores \
   BuildFolder/build_local/bin_OPENMP/runUPPE docs/examples/adhoc_default.yaml
 # → Soliton_He_800nm_cpp/data_adhoc_default.h5   (about 7 s)</pre>
@@ -38,7 +38,7 @@ OMP_NUM_THREADS=6 OMP_PROC_BIND=close OMP_PLACES=cores \
 
 <section>
   <div class="sec-head"><span class="sec-num">04</span><h2>The ab initio coupling — runABINITIO</h2></div>
-<pre data-lang="bash">cd CodePhDAmadou/UPPE_TDSE
+<pre data-lang="bash">cd Code/UPPE_TDSE
 OMP_NUM_THREADS=1 mpirun -n 6 BuildFolder/build_local/bin_OPENMP/runABINITIO \
   docs/examples/coupled_default.yaml docs/examples/TDSEcell_default.yaml
 # 30 cells × 1001 steps · ≈ 6 s per step with 6 processes · checkpoints/maxwell_checkpoint_step_&lt;k&gt;.h5</pre>

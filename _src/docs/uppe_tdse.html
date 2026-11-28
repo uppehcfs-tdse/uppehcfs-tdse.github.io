@@ -71,12 +71,11 @@ mpirun -n 30 --map-by core --bind-to core runABINITIO macro.yaml tdse.yaml</pre>
   <div class="grid2">
     <div class="table-wrap glass" style="margin:0">
     <table>
-      <tr><th>runUPPE threads</th><th class="num-cell">3 m soliton</th><th class="num-cell">5 modes, n<sub>t</sub> 4096</th></tr>
-      <tr><td>1</td><td class="num-cell">15.4 s</td><td class="num-cell">9.3 s</td></tr>
-      <tr><td>4</td><td class="num-cell">7.8 s</td><td class="num-cell">4.3 s</td></tr>
-      <tr class="hl"><td>6</td><td class="num-cell">7.2 s</td><td class="num-cell">3.7 s</td></tr>
-      <tr><td>12</td><td class="num-cell">7.2 s</td><td class="num-cell">3.5 s</td></tr>
+      <tr><th>runUPPE threads</th><th class="num-cell">EH<sub>11</sub>, (8, 2, 2048)</th><th class="num-cell">5 EH modes, (15, 2, 2048)</th></tr>
+      <tr><td>1</td><td class="num-cell">10.4 s</td><td class="num-cell">549 s</td></tr>
+      <tr class="hl"><td>6</td><td class="num-cell">5.2 s</td><td class="num-cell">217 s</td></tr>
     </table>
+    <p class="foot">Soliton in 3 m of helium (sech, no third harmonic), (n<sub>r</sub>, n<sub>θ</sub>, n<sub>t</sub>); step-wise convergence, <code>eps_abs</code> 0.2; Gram–Schmidt basis for 5 modes. Details in <a href="benchmarks.html">Benchmarks</a>.</p>
     </div>
     <div class="table-wrap glass" style="margin:0">
     <table>

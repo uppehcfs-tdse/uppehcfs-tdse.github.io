@@ -1,25 +1,30 @@
-<!--meta title="Benchmarks" kicker="⏱️ Reference" subtitle="Wall-clock times measured on a laptop (Intel Core Ultra 7 165H: 6 performance cores with hyper-threading, 8 efficient, 2 low-power cores; Linux, GCC 13), best of 2 runs, after the November 2026 optimizations." -->
+<!--meta title="Benchmarks" kicker="⏱️ Reference" subtitle="Wall-clock times measured on a laptop (Intel Core Ultra 7 165H: 6 performance cores with hyper-threading, 8 efficient, 2 low-power cores; Linux, GCC 13), after the November 2026 optimizations." -->
 
 <section>
   <div class="sec-head"><span class="sec-num">01</span><h2>runUPPE (ad hoc, OpenMP)</h2></div>
-  <p>Threads packed on the performance cores (<code>OMP_PROC_BIND=close OMP_PLACES=cores</code>); earlier values in parentheses.</p>
+  <p>Soliton self-compression in helium: 10 fs sech pulse, 400 µJ, 800 nm, capillary of 125 µm radius and 3 m filled with
+    0.4 bar of helium, Kerr effect and PPT ionization, without third harmonic. Threads packed on the performance cores
+    (<code>OMP_PROC_BIND=close OMP_PLACES=cores</code>).</p>
   <table>
-    <tr><th>Threads</th><th class="num-cell">Soliton in He (1 mode, n<sub>r</sub> 8 × n<sub>θ</sub> 2, n<sub>t</sub> 2048, 3 m)</th><th class="num-cell">Heavy case (5 modes, n<sub>r</sub> 16, n<sub>t</sub> 4096, 0.3 m)</th></tr>
-    <tr><td>1</td><td class="num-cell">15.4 s (17.6)</td><td class="num-cell">9.3 s (14.1)</td></tr>
-    <tr><td>2</td><td class="num-cell">11.3 s (13.0)</td><td class="num-cell">6.5 s (8.8)</td></tr>
-    <tr><td>4</td><td class="num-cell">7.8 s (10.8)</td><td class="num-cell">4.3 s (6.1)</td></tr>
-    <tr class="hl"><td>6</td><td class="num-cell">7.2 s (11.8)</td><td class="num-cell">3.7 s (5.2)</td></tr>
-    <tr><td>8</td><td class="num-cell">7.6 s (12.9)</td><td class="num-cell">3.8 s (5.1)</td></tr>
-    <tr><td>12</td><td class="num-cell">7.2 s (16.4)</td><td class="num-cell">3.5 s (6.0)</td></tr>
+    <tr><th>Threads</th><th class="num-cell">Single mode EH<sub>11</sub><br>(n<sub>r</sub>, n<sub>θ</sub>, n<sub>t</sub>) = (8, 2, 2048)</th><th class="num-cell">Five modes EH<sub>11</sub> … EH<sub>15</sub><br>(n<sub>r</sub>, n<sub>θ</sub>, n<sub>t</sub>) = (15, 2, 2048)<sup>*</sup></th></tr>
+    <tr><td>1</td><td class="num-cell">10.4 s</td><td class="num-cell">549 s</td></tr>
+    <tr class="hl"><td>6</td><td class="num-cell">5.2 s</td><td class="num-cell">217 s</td></tr>
+    <tr><td>Sub-steps (400 steps)</td><td class="num-cell">1 202 (2 to 8 per step)</td><td class="num-cell">25 012 (4 to 256 per step)</td></tr>
   </table>
+  <p class="foot"><sup>*</sup> In the multimode case, the modal basis is orthonormalized by the Gram–Schmidt procedure
+    (<code>GSon: true</code>, see <a href="physics.html">Physical model</a>). Both cases use the step-wise convergence
+    criterion: <code>cv_type: swc</code>, <code>eps_abs: 0.2</code> over <code>Nz_max: 401</code> recorded positions, that is a
+    relative tolerance of 5 × 10<sup>−4</sup> per step; each step is split into 2, 4, 8, … sub-steps until the error between two
+    successive splittings is below the tolerance. Each EH<sub>1m</sub> mode is taken with its two orientations (0 and π/2),
+    so 2 and 10 modal profiles. Single-mode times: best of 2 runs; five modes: one run.</p>
 </section>
 
 <section>
   <div class="sec-head"><span class="sec-num">02</span><h2>ImperiumX versus runUPPE</h2></div>
   <table>
-    <tr><th>Soliton case</th><th class="num-cell">Time</th></tr>
-    <tr><td>ImperiumX (Python), default threads · 1 thread</td><td class="num-cell">145 s · 138 s</td></tr>
-    <tr class="hl"><td>runUPPE (C++), 1 thread · 6 threads</td><td class="num-cell">15 s · 7 s</td></tr>
+    <tr><th>Single-mode soliton case of section 01, (8, 2, 2048)</th><th class="num-cell">Time</th></tr>
+    <tr><td>ImperiumX (Python), default threads</td><td class="num-cell">115 s</td></tr>
+    <tr class="hl"><td>runUPPE (C++), 1 thread · 6 threads</td><td class="num-cell">10 s · 5 s</td></tr>
   </table>
 </section>
 

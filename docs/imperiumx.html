@@ -37,7 +37,7 @@
     <div class="kicker">🌈 The codes</div>
     <h1 class="title"><span class='g1'>ImperiumX</span> — multimode UPPE with ad hoc sources</h1>
     <p class="subtitle">The Python solver of the propagation of ultrashort pulses in gas-filled capillaries, with phenomenological nonlinear source terms. It produced the propagations of Chapters 1 to 3 of the manuscript.</p>
-    <div class="pills"><span class="pill">Python ≥ 3.10</span><span class="pill">NumPy · SciPy · h5py</span><span class="pill">Kerr · THG · ionization · plasma</span><span class="pill">OAM</span></div>
+    <div class="pills"><span class="pill">Python ≥ 3.10</span><span class="pill">NumPy · SciPy · h5py</span><span class="pill">Kerr · THG · ionization</span><span class="pill">OAM</span></div>
   </div>
 
 
@@ -52,7 +52,7 @@
       <p class="mini-title">Physics</p>
       <ul class="clean">
         <li><b>Modal basis</b> of the capillary: EH, HE, TE, TM, or fixed-charge LP / OAM modes, with their propagation and loss constants.</li>
-        <li><b>Nonlinear terms</b> on the transverse grid: Kerr effect, third harmonic, photo-ionization (PPT, ADK-type "TL", Malvache tables), plasma dispersion and losses.</li>
+        <li><b>Nonlinear terms</b> on the transverse grid: Kerr effect, third harmonic, ionization (PPT, ADK-type "TL", Malvache tables), with its dispersion and losses.</li>
         <li><b>Gases</b> He, Ne, Ar, Kr, Xe; constant pressure or gradients; fused-silica cladding.</li>
       </ul>
     </div>
@@ -124,7 +124,7 @@ python3<span class="w"> </span>UPPE_GUI_new.py<span class="w"> </span>&lt;data_*
     <figure><img src="../assets/img/screens/imx_results_intensity_z.webp" alt="Intensity versus z"><figcaption><b>Intensity versus z</b>: self-compression and soliton fission.</figcaption></figure>
     <figure><img src="../assets/img/screens/imx_results_spectrogram.webp" alt="Spectrogram"><figcaption><b>Spectrogram</b> of the output pulse.</figcaption></figure>
     <figure><img src="../assets/img/screens/imx_results_transmission.webp" alt="Transmission"><figcaption><b>Transmission</b> along the fiber (34 % at 3 m).</figcaption></figure>
-    <figure><img src="../assets/img/screens/imx_results_phases.webp" alt="Nonlinear phases"><figcaption><b>Nonlinear phases</b>: Kerr and plasma.</figcaption></figure>
+    <figure><img src="../assets/img/screens/imx_results_phases.webp" alt="Nonlinear phases"><figcaption><b>Nonlinear phases</b>: Kerr and ionization.</figcaption></figure>
     <figure><img src="../assets/img/screens/imx_results_transverse.webp" alt="Fluence map"><figcaption><b>Fluence</b> in the fiber section at the output.</figcaption></figure>
   </div>
 </section>
@@ -133,10 +133,9 @@ python3<span class="w"> </span>UPPE_GUI_new.py<span class="w"> </span>&lt;data_*
   <div class="sec-head"><span class="sec-num">05</span><h2>Performance</h2></div>
   <div class="table-wrap glass">
   <div class="table-wrap glass"><table>
-    <tr><th>Soliton case (1 mode, n<sub>r</sub> 5 × n<sub>θ</sub> 2, n<sub>t</sub> 2048, 3 m)</th><th class="num-cell">Wall-clock time</th></tr>
-    <tr><td>ImperiumX, default threads</td><td class="num-cell">145 s</td></tr>
-    <tr><td>ImperiumX, 1 thread</td><td class="num-cell">138 s</td></tr>
-    <tr class="hl"><td>UPPE_TDSE runUPPE (same physics, n<sub>r</sub> 8), 6 threads</td><td class="num-cell">7 s</td></tr>
+    <tr><th>Soliton in 3 m of helium, EH<sub>11</sub>, (n<sub>r</sub>, n<sub>θ</sub>, n<sub>t</sub>) = (8, 2, 2048), sech, no third harmonic</th><th class="num-cell">Wall-clock time</th></tr>
+    <tr><td>ImperiumX, default threads</td><td class="num-cell">115 s</td></tr>
+    <tr class="hl"><td>UPPE_TDSE runUPPE (same input), 1 thread · 6 threads</td><td class="num-cell">10 s · 5 s</td></tr>
   </table></div>
   </div>
   <p>Multithreaded BLAS does not speed ImperiumX up: run independent cases in parallel, or use
@@ -144,7 +143,7 @@ python3<span class="w"> </span>UPPE_GUI_new.py<span class="w"> </span>&lt;data_*
 </section>
 
   <nav class="pager"><a class="glass prev" href="../docs/quickstart.html"><small>← Previous</small>Quick start</a><a class="glass next" href="../docs/newtdse.html"><small>Next →</small>NewTDSE</a></nav>
-  <footer class="glass"><span>© 2026 Amadou DIALLO, CELIA (CEntre Lasers Intenses et Applications). All rights reserved.</span><span class="foot-links"><a href="../docs/index.html">Documentation</a><a href="../tutorials/index.html">Tutorials</a><a href="../source.html">Source (upon request)</a><a href="https://amadou38.github.io" target="_blank" rel="noopener">Author</a></span></footer>
+  <footer class="glass"><span>© 2026 Amadou DIALLO and Fabrice CATOIRE, CELIA (CEntre Lasers Intenses et Applications). All rights reserved.</span><span class="foot-links"><a href="../docs/index.html">Documentation</a><a href="../tutorials/index.html">Tutorials</a><a href="../source.html">Source (upon request)</a><a href="https://amadou38.github.io" target="_blank" rel="noopener">Author</a></span></footer>
 </main>
 <button class="back-to-top glass" aria-label="Back to top">↑</button>
 </body>

@@ -3,7 +3,7 @@
  * @brief   UPPEHCFs-TDSE website: theme toggle, section reveal, progress bar, back-to-top, copy buttons, tabbed panels,
  *          image lightbox, mobile menu.
  * @author  Amadou DIALLO (PhD, CELIA)
- * @copyright Copyright (c) 2026 Amadou DIALLO, CELIA (CEntre Lasers Intenses et Applications). All rights reserved.
+ * @copyright Copyright (c) 2026 Amadou DIALLO and Fabrice CATOIRE, CELIA (CEntre Lasers Intenses et Applications). All rights reserved.
  */
 (function () {
   const root = document.documentElement;

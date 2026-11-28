@@ -4,7 +4,7 @@
   <div class="sec-head"><span class="sec-num">01</span><h2>Steps</h2></div>
   <ol class="steps-list">
     <li><h3>Run the default input</h3>
-<pre data-lang="bash">cd CodePhDAmadou/UPPE_TDSE
+<pre data-lang="bash">cd Code/UPPE_TDSE
 OMP_NUM_THREADS=6 OMP_PROC_BIND=close OMP_PLACES=cores \
   BuildFolder/build_local/bin_OPENMP/runUPPE docs/examples/adhoc_default.yaml       # ≈ 7 s</pre></li>
     <li><h3>Choose the threads</h3><p>On a laptop 4–8 threads are enough; more does not help (see the table below). Keep
@@ -24,13 +24,10 @@ OMP_NUM_THREADS=6 OMP_PROC_BIND=close OMP_PLACES=cores \
     <figure><img src="../assets/img/screens/cpl_results_adhoc_spectrum_z.webp" alt="runUPPE spectrum"><figcaption><b>runUPPE</b>: the same physics as Tutorial 1.</figcaption></figure>
     <div class="table-wrap glass" style="margin:14px 0">
     <table>
-      <tr><th>Threads</th><th class="num-cell">Soliton, 3 m</th></tr>
-      <tr><td>1</td><td class="num-cell">15.4 s</td></tr>
-      <tr><td>2</td><td class="num-cell">11.3 s</td></tr>
-      <tr><td>4</td><td class="num-cell">7.8 s</td></tr>
-      <tr class="hl"><td>6</td><td class="num-cell">7.2 s</td></tr>
-      <tr><td>12</td><td class="num-cell">7.2 s</td></tr>
-      <tr><td>ImperiumX (Python)</td><td class="num-cell">≈ 140 s</td></tr>
+      <tr><th>Threads</th><th class="num-cell">Soliton, 3 m, EH<sub>11</sub> (8, 2, 2048)</th></tr>
+      <tr><td>1</td><td class="num-cell">10.4 s</td></tr>
+      <tr class="hl"><td>6</td><td class="num-cell">5.2 s</td></tr>
+      <tr><td>ImperiumX (Python)</td><td class="num-cell">115 s</td></tr>
     </table>
     </div>
   </div>

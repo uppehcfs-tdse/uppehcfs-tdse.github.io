@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Physical model · UPPEHCFs-TDSE</title>
-<meta name="description" content="The equations solved by the codes, in short. The manuscript (Chapters 1 and 4) gives the full derivations, the normalizations and the validations.">
+<meta name="description" content="The propagation equation solved by the codes, in the notation of the manuscript (Chapters 1 and 4), where the full derivations, normalizations and validations are given.">
 <meta name="author" content="Amadou DIALLO">
 <link rel="icon" href="../assets/img/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
-  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}]});"></script>
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}],macros:{'\\mathbfcal':'\\boldsymbol{\\mathcal{#1}}'}});"></script>
 <script src="../assets/js/site.js"></script>
 </head>
 <body>
@@ -40,55 +40,101 @@
   <div class="page-head">
     <div class="kicker">📐 Reference</div>
     <h1 class="title">Physical model</h1>
-    <p class="subtitle">The equations solved by the codes, in short. The manuscript (Chapters 1 and 4) gives the full derivations, the normalizations and the validations.</p>
+    <p class="subtitle">The propagation equation solved by the codes, in the notation of the manuscript (Chapters 1 and 4), where the full derivations, normalizations and validations are given.</p>
     
   </div>
 
 
 <section>
-  <div class="sec-head"><span class="sec-num">01</span><h2>Modal propagation in a capillary</h2></div>
-  <p>The field is expanded on the modes \(\mathbf{e}_m(r,\theta)\) of the hollow capillary (EH, HE, TE, TM, or OAM modes),
-    with Marcatili–Schmeltzer propagation constants \(\beta_m(\omega)\) and losses \(\alpha_m(\omega)\):</p>
-  $$\mathbf{E}(r,\theta,z,t)=\sum_m U_m(z,t)\,\mathbf{e}_m(r,\theta).$$
-  <p>Each modal amplitude obeys a unidirectional propagation equation in the spectral domain, written here schematically
-    in a frame moving at the velocity \(v\):</p>
-  $$\partial_z \tilde U_m(z,\omega)=\Big[i\big(\beta_m(\omega)-\tfrac{\omega}{v}\big)-\tfrac{\alpha_m(\omega)}{2}\Big]\tilde U_m
-    +\,\frac{i\,\omega}{4\,\mathcal N_m}\iint \tilde{\mathbf P}_{\rm NL}(r,\theta,z,\omega)\cdot\mathbf{e}_m^{*}\,{\rm d}S ,$$
-  <p>where \(\mathcal N_m\) is the normalization of the mode. The nonlinear polarization \(\mathbf P_{\rm NL}\) is evaluated on the
-    transverse grid (Gauss–Legendre in \(r\)) and projected back on the modes. A split-step scheme alternates the linear
-    and nonlinear parts; the step is controlled by step-wise convergence or by the nonlinear phase per step.</p>
+  <div class="sec-head"><span class="sec-num">01</span><h2>Modal unidirectional propagation equation</h2></div>
+  <p>The field in the hollow core is expanded on the modes \(\boldsymbol{E}_n(r,\theta)\) of the capillary (EH, HE, TE, TM, or
+    OAM combinations), each with its propagation constant \(\gamma_n(\omega)\):</p>
+  $$\widetilde{\mathbfcal{E}}(r,\theta,z,\omega) = \sum_{n} \widetilde{\mathbfcal{E}}^{\,n}(z,\omega)\,\boldsymbol{E}_n(r,\theta).$$
+  <p>In the frame moving at the group velocity of the dominant mode, \(\tau = t - z/v_{g0}\) with
+    \(v_{g0}^{-1} = \beta_1 = \partial_\omega\beta\,|_{\omega_0}\), every modal amplitude obeys the same equation,
+    whatever the nonlinear model:</p>
+  $$\partial_z\widetilde{\mathbfcal{E}}^{\,n}(z,\omega) = \mathrm{i}\left(-\gamma_n(\omega) + \frac{\omega}{v_{g0}}\right)\widetilde{\mathbfcal{E}}^{\,n}(z,\omega) \;+\;\frac{\mathrm{i}}{2\varepsilon_0 c\,\omega}\,\widetilde{\mathbfcal{F}}_{NL}^{\,n}(z,\omega).$$
+  <p>The linear term carries the dispersion and the losses of each mode. The propagation constant is complex,
+    \(\gamma_n=\beta_n-\mathrm{i}\alpha_n\) (phase constant \(\beta_n\), attenuation constant \(\alpha_n\)), and for a gas of core
+    index \(n_{co}\) it reads</p>
+  $$\gamma_{\ell n_r}(\omega) = \frac{\omega}{c}\sqrt{n_{co}^2(\omega) - \left(\frac{u_{\ell n_r} c}{a\omega}\right)^2\left(1+\mathrm{i}\frac{2\nu c}{a\omega}\right)},$$
+  <p>with \(a\) the core radius, \(u_{\ell n_r}\) the Bessel zero of the mode and \(\nu\) a factor of the cladding index.
+    The nonlinear source \(\widetilde{\mathbfcal{F}}_{NL}^{\,n}\) is the projection on mode \(n\) of a source evaluated on the
+    transverse grid; it is the only part that changes between the <b>ad hoc</b> and the <b>ab initio</b> models
+    (sections 03 and 04). A split-step scheme alternates the linear step (exact, diagonal in \(\omega\)) and the nonlinear
+    step, with a step size controlled by the step-wise convergence criterion or by the nonlinear phase per step.</p>
 </section>
 
 <section>
-  <div class="sec-head"><span class="sec-num">02</span><h2>Ad hoc source terms</h2></div>
+  <div class="sec-head"><span class="sec-num">02</span><h2>Modes, dispersion and phase matching</h2></div>
+  <figure><img src="../assets/img/manuscript/eh_modes.webp" alt="Spatial distribution of the electric field of EH modes, l from 1 to 4 and n_r from 1 to 3">
+    <figcaption>Electric field of hybrid EH<sub>ℓn<sub>r</sub></sub> modes (ℓ from 1 to 4, n<sub>r</sub> from 1 to 3). Black curves:
+      radial profile along θ = 0; grey label: Bessel zero u<sub>ℓ−1 n<sub>r</sub></sub>, which sets the phase and loss constants;
+      cyan arrows: orientation of the transverse field (manuscript, Chapter 1).</figcaption></figure>
+  <figure><img src="../assets/img/physics_dispersion.webp" alt="Group-velocity dispersion, attenuation and beta_ret of EH11, EH21 and EH31 in 0.4 bar of helium">
+    <figcaption>Group-velocity dispersion β<sub>2</sub>, attenuation α and β<sub>ret</sub> = β − β<sub>0</sub> − β<sub>1</sub>(ω − ω<sub>0</sub>)
+      of EH<sub>11</sub>, EH<sub>21</sub> and EH<sub>31</sub> in a capillary of 125 µm radius filled with 0.4 bar of helium
+      (Interface kernel, ImperiumX functions). The zero of β<sub>ret</sub> gives the wavelength of the resonant dispersive
+      wave, λ<sub>RDW</sub> = 126 nm for EH<sub>11</sub> at 800 nm.</figcaption></figure>
+  <figure><img src="../assets/img/manuscript/phase_matching_eh11.webp" alt="Phase-matching condition of EH11 in helium and argon">
+    <figcaption>Phase matching of EH<sub>11</sub> in a 250 µm-diameter, 3 m-long fiber pumped by a 10 fs pulse at 800 nm:
+      (a) helium at 0.4 bar, 400 µJ; (b) argon at 0.05 bar, 126.4 µJ. Solid lines: linear dispersion only (green), and with the
+      nonlinear phase of the Kerr-only (blue) and Kerr + ionization (red) simulations. Dashed lines, right axis: output spectra
+      at z = 3 m (manuscript, Chapter 2).</figcaption></figure>
+
+  <div class="callout tip"><b class="ct">Gram–Schmidt orthonormalization (needed)</b>
+    <p>The analytic modes sampled on the discrete transverse grid (Gauss–Legendre in \(r\), uniform in \(\theta\)) are not
+      exactly orthonormal: the overlaps grow for the higher modes when \(n_r\) is small. Since the field is projected on the
+      modes twice per step, a residual overlap adds up along the propagation and the step-wise criterion, built on the modal
+      coefficients, no longer converges. The basis is therefore orthonormalized once, by a Gram–Schmidt procedure applied
+      to the modes ordered by increasing Bessel zero (EH<sub>11</sub> first), and the modal coefficients are</p>
+    $$C_n(\tau, z) = \langle \mathbfcal{E}(r,\theta,z,\tau), \boldsymbol{u}_n \rangle = \int_{\text{fiber}} \mathbfcal{E}^*(r,\theta,z,\tau) \, \boldsymbol{u}_n(r,\theta) \, r \, dr \, d\theta .$$
+    <p>For five EH<sub>1m</sub> modes at \(n_r = 15\), \(n_\theta = 2\), the raw basis has a largest overlap of
+      \(5.6\times10^{-9}\); after orthonormalization the off-diagonal elements fall to \(10^{-17}\). It corrects an
+      insufficient <em>radial</em> resolution, not an angular one: \(n_\theta\) must still resolve the azimuthal orders.
+      Option <code>GS_on</code> (ImperiumX) / <code>GSon</code> (runUPPE, runABINITIO).</p></div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">03</span><h2>Ad hoc nonlinear source</h2></div>
+  <p>In ImperiumX and runUPPE, \(\mathbfcal{F}_{NL}\) is built from models of the gas response. It contains:</p>
   <div class="grid2">
-    <div class="card glass"><p class="mini-title">Bound electrons</p>
-      <p>Optical Kerr effect and third harmonic from the instantaneous cubic response \(P_{\rm Kerr}\propto \varepsilon_0\chi^{(3)}E^3\),
-        with the nonlinear index \(n_2\) of the gas scaled by the pressure.</p></div>
-    <div class="card glass"><p class="mini-title">Free electrons</p>
-      <p>Photo-ionization rate \(W(|E|)\) (PPT, ADK-type or tabulated), electron density \(\partial_t n_e=W\,(n_g-n_e)\),
-        plasma current and the energy lost to ionization.</p></div>
+    <div class="card glass"><p class="mini-title">Kerr effect (bound electrons)</p>
+      <p>The instantaneous cubic response of the gas, with the nonlinear index \(n_2\) scaled by the pressure. On the modal
+        basis it gives self-phase modulation (SPM), cross-phase modulation (XPM), four-wave mixing (FWM) between the modes
+        and, when it is switched on, third-harmonic generation (THG).</p></div>
+    <div class="card glass"><p class="mini-title">Ionization (free electrons)</p>
+      <p>The electron density \(n_e\) follows the rate equation</p>
+      $$\partial_t n_e(t) = W(|\mathbf{E}|)\left[n_{g} - n_e(t)\right],$$
+      <p>with \(n_g\) the gas density and \(W\) the ionization rate: PPT, ADK or ADK-type (Tong–Lin). The free electrons
+        change the phase of the pulse, and the energy taken by each ionization event is removed from the field.</p></div>
   </div>
+  <figure><img src="../assets/img/manuscript/ionization_ppt_adk.webp" alt="PPT and ADK-type ionization rates of helium, argon, neon and krypton at 800 nm">
+    <figcaption>PPT (blue) and ADK-type, Tong–Lin corrected (green) ionization rates at 800 nm up to 10<sup>15</sup> W/cm<sup>2</sup>:
+      (a) helium, (b) argon, (c) neon, (d) krypton. Dashed lines: channel closures of the PPT rate (manuscript, Chapter 1).</figcaption></figure>
+  <p>The linear response of the gas, \(\chi^{(1)}(\omega)\), enters through \(n_{co}^2 = 1+\chi^{(1)}\) in \(\gamma_n\), from the
+    refractive index of the gas (Sellmeier formula).</p>
 </section>
 
 <section>
-  <div class="sec-head"><span class="sec-num">03</span><h2>Ab initio source: one TDSE per cell</h2></div>
-  <p>In each cell \((r_i,\theta_j)\), a single active electron in a one-dimensional soft-core potential
-    \(V(x)=-Z/\sqrt{a^2+x^2}\) is driven by the local field (length gauge, atomic units):</p>
-  $$i\,\partial_t\psi(x,t)=\Big[-\tfrac12\partial_x^2+V(x)+x\,E(r_i,\theta_j,t)\Big]\psi(x,t).$$
-  <p>The response fed back to the propagation is one of three equivalent forms: the dipole \(\langle x\rangle\), the velocity
-    \(\langle p\rangle\), or the acceleration given by the Ehrenfest theorem,</p>
-  $$\frac{{\rm d}^2\langle x\rangle}{{\rm d}t^2}=\big\langle -\partial_x V\big\rangle - E(t).$$
-  <p>The polarization of the gas is \(P=-n_g\langle x\rangle\) (number density \(n_g\)). Its linear part, already contained in
-    \(\beta_m(\omega)\), is subtracted with the linear susceptibility of the same atom, built from its oscillator strengths:</p>
-  $$P_{\rm NL}=P_{\rm TDSE}-\varepsilon_0\,\chi^{(1)}\!\ast E ,\qquad
-    \chi^{(1)}(\omega)\propto n_g\sum_n\frac{f_n}{\Omega_n^2-\omega^2},$$
-  <p>in its causal (Green-function) form by default.</p>
-  <div class="callout note"><b class="ct">Why subtract</b><p>Without the subtraction the linear response of the gas would be counted twice: once in the propagation constants and once in the TDSE source.</p></div>
+  <div class="sec-head"><span class="sec-num">04</span><h2>Ab initio nonlinear source</h2></div>
+  <p>In runABINITIO (UPPE_TDSE), \(\mathbfcal{F}_{NL}\) is not built from models: it comes from the time-dependent
+    Schrödinger equation (TDSE). One model atom is placed at each point \((r_i,\theta_j)\) of the transverse grid and
+    driven by the local field; its response, the dipole acceleration given by the Ehrenfest theorem, is transformed back to
+    the spectral domain and projected on the modes at every step. The source therefore contains the complete response of
+    the atom: Kerr-like and harmonic responses, ionization and the strong-field dynamics, to all orders, with no rate and
+    no \(n_2\) given by hand.</p>
+  <p>The TDSE response also contains the linear polarization, already present in \(\gamma_n\). It is subtracted so that the
+    linear response is not counted twice. <b>Unlike the ad hoc case</b>, the susceptibility \(\chi^{(1)}(\omega)\) used here is
+    not the one of the Sellmeier formula: it is computed from the oscillator strengths of the same model atom, obtained from
+    the time-independent Schrödinger equation (TISE, NewTDSE), and injected into the propagation constants and into the
+    subtraction, so that the linear and nonlinear responses come from one and the same atom.</p>
+  <div class="callout note"><b class="ct">Where to go next</b><p>The TDSE solvers (Numerov and FE-DVR), the forms of the source and the convergence are described in
+    <a href="newtdse.html">NewTDSE</a> and <a href="uppe_tdse.html">UPPE_TDSE</a>; the inputs in <a href="inputs.html">Inputs</a>.</p></div>
 </section>
 
   <nav class="pager"><a class="glass prev" href="../docs/interface.html"><small>← Previous</small>Interface</a><a class="glass next" href="../docs/inputs.html"><small>Next →</small>Input files</a></nav>
-  <footer class="glass"><span>© 2026 Amadou DIALLO, CELIA (CEntre Lasers Intenses et Applications). All rights reserved.</span><span class="foot-links"><a href="../docs/index.html">Documentation</a><a href="../tutorials/index.html">Tutorials</a><a href="../source.html">Source (upon request)</a><a href="https://amadou38.github.io" target="_blank" rel="noopener">Author</a></span></footer>
+  <footer class="glass"><span>© 2026 Amadou DIALLO and Fabrice CATOIRE, CELIA (CEntre Lasers Intenses et Applications). All rights reserved.</span><span class="foot-links"><a href="../docs/index.html">Documentation</a><a href="../tutorials/index.html">Tutorials</a><a href="../source.html">Source (upon request)</a><a href="https://amadou38.github.io" target="_blank" rel="noopener">Author</a></span></footer>
 </main>
 <button class="back-to-top glass" aria-label="Back to top">↑</button>
 </body>

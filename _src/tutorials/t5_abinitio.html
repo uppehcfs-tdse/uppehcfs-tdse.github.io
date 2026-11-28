@@ -49,7 +49,7 @@ TDSEtype: "Numerov"</pre>
   <ol class="steps-list">
     <li><h3>Choose the processes</h3><p>30 cells: 6, 10, 15 or 30 processes give each the same number of TDSEs. On a laptop with 6 performance cores, take 6.</p></li>
     <li><h3>Run</h3>
-<pre data-lang="bash">cd CodePhDAmadou/UPPE_TDSE
+<pre data-lang="bash">cd Code/UPPE_TDSE
 OMP_NUM_THREADS=1 mpirun -n 6 BuildFolder/build_local/bin_OPENMP/runABINITIO \
   docs/examples/coupled_default.yaml docs/examples/TDSEcell_default.yaml</pre>
       <p>Each step prints <code>step = k/1001</code> and the TDSE time of every process (≈ 5 s with 6 processes).</p></li>

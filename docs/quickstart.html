@@ -45,7 +45,7 @@
   <div class="sec-head"><span class="sec-num">01</span><h2>A soliton in helium — ImperiumX</h2></div>
   <div class="tabset glass">
     <div class="tab-panel" data-title="Command line">
-<pre data-lang="bash"><code class="hl"><span class="nb">cd</span><span class="w"> </span>CodePhDAmadou/ImperiumX/src
+<pre data-lang="bash"><code class="hl"><span class="nb">cd</span><span class="w"> </span>Code/ImperiumX/src
 python3<span class="w"> </span>runUPPE.py<span class="w"> </span>../configs/config_He_400mbar_400uJ.yaml
 <span class="c1"># → ../Data/Soliton_He_800nm_python/data_config_He_400mbar_400uJ.h5   (about 2–3 min)</span>
 </code></pre>
@@ -62,7 +62,7 @@ python3<span class="w"> </span>runUPPE.py<span class="w"> </span>../configs/conf
 
 <section>
   <div class="sec-head"><span class="sec-num">02</span><h2>One atom in a strong field — NewTDSE</h2></div>
-<pre data-lang="bash"><code class="hl"><span class="nb">cd</span><span class="w"> </span>CodePhDAmadou/NewTDSE/docs/examples
+<pre data-lang="bash"><code class="hl"><span class="nb">cd</span><span class="w"> </span>Code/NewTDSE/docs/examples
 <span class="nv">B</span><span class="o">=</span>../../BuildFolder/build/src
 <span class="nv">OMP_NUM_THREADS</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="nv">$B</span>/runTISE<span class="w">       </span>tise_default.yaml<span class="w">      </span><span class="c1"># states of argon        → tise_default.h5    (0.6 s)</span>
 <span class="nv">OMP_NUM_THREADS</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="nv">$B</span>/runSingleTDSE<span class="w"> </span>tdse_hhg_1e14.yaml<span class="w">     </span><span class="c1"># 8 cycles, 1e14 W/cm²  → tdse_hhg_1e14.h5   (1.3 s)</span>
@@ -72,7 +72,7 @@ python3<span class="w"> </span>runUPPE.py<span class="w"> </span>../configs/conf
 
 <section>
   <div class="sec-head"><span class="sec-num">03</span><h2>The compiled UPPE — runUPPE</h2></div>
-<pre data-lang="bash"><code class="hl"><span class="nb">cd</span><span class="w"> </span>CodePhDAmadou/UPPE_TDSE
+<pre data-lang="bash"><code class="hl"><span class="nb">cd</span><span class="w"> </span>Code/UPPE_TDSE
 <span class="nv">OMP_NUM_THREADS</span><span class="o">=</span><span class="m">6</span><span class="w"> </span><span class="nv">OMP_PROC_BIND</span><span class="o">=</span>close<span class="w"> </span><span class="nv">OMP_PLACES</span><span class="o">=</span>cores<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>BuildFolder/build_local/bin_OPENMP/runUPPE<span class="w"> </span>docs/examples/adhoc_default.yaml
 <span class="c1"># → Soliton_He_800nm_cpp/data_adhoc_default.h5   (about 7 s)</span>
@@ -82,7 +82,7 @@ python3<span class="w"> </span>runUPPE.py<span class="w"> </span>../configs/conf
 
 <section>
   <div class="sec-head"><span class="sec-num">04</span><h2>The ab initio coupling — runABINITIO</h2></div>
-<pre data-lang="bash"><code class="hl"><span class="nb">cd</span><span class="w"> </span>CodePhDAmadou/UPPE_TDSE
+<pre data-lang="bash"><code class="hl"><span class="nb">cd</span><span class="w"> </span>Code/UPPE_TDSE
 <span class="nv">OMP_NUM_THREADS</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>mpirun<span class="w"> </span>-n<span class="w"> </span><span class="m">6</span><span class="w"> </span>BuildFolder/build_local/bin_OPENMP/runABINITIO<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>docs/examples/coupled_default.yaml<span class="w"> </span>docs/examples/TDSEcell_default.yaml
 <span class="c1"># 30 cells × 1001 steps · ≈ 6 s per step with 6 processes · checkpoints/maxwell_checkpoint_step_&lt;k&gt;.h5</span>
@@ -91,7 +91,7 @@ python3<span class="w"> </span>runUPPE.py<span class="w"> </span>../configs/conf
 </section>
 
   <nav class="pager"><a class="glass prev" href="../docs/installation.html"><small>← Previous</small>Installation</a><a class="glass next" href="../docs/imperiumx.html"><small>Next →</small>ImperiumX</a></nav>
-  <footer class="glass"><span>© 2026 Amadou DIALLO, CELIA (CEntre Lasers Intenses et Applications). All rights reserved.</span><span class="foot-links"><a href="../docs/index.html">Documentation</a><a href="../tutorials/index.html">Tutorials</a><a href="../source.html">Source (upon request)</a><a href="https://amadou38.github.io" target="_blank" rel="noopener">Author</a></span></footer>
+  <footer class="glass"><span>© 2026 Amadou DIALLO and Fabrice CATOIRE, CELIA (CEntre Lasers Intenses et Applications). All rights reserved.</span><span class="foot-links"><a href="../docs/index.html">Documentation</a><a href="../tutorials/index.html">Tutorials</a><a href="../source.html">Source (upon request)</a><a href="https://amadou38.github.io" target="_blank" rel="noopener">Author</a></span></footer>
 </main>
 <button class="back-to-top glass" aria-label="Back to top">↑</button>
 </body>

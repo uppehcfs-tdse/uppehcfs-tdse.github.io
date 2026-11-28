@@ -18,11 +18,11 @@
 
 <section>
   <div class="sec-head"><span class="sec-num">02</span><h2>The libraries (C++ codes)</h2></div>
-  <p class="lead">One script builds every library of NewTDSE and UPPE_TDSE into <code>CodePhDAmadou/Libraries/</code>.
+  <p class="lead">One script builds every library of NewTDSE and UPPE_TDSE into <code>Code/Libraries/</code>.
     Libraries that are already there are skipped; each build writes its log in <code>Libraries/logs/</code>.</p>
   <div class="tabset glass">
     <div class="tab-panel" data-title="Linux">
-<pre data-lang="bash">cd CodePhDAmadou
+<pre data-lang="bash">cd Code
 bash Libraries/Install_libs/install_local.sh     # 30–60 min the first time
 # OpenBLAS 0.3.29 · HDF5 1.14 · yaml-cpp 0.7.0 · GSL 2.7.1 · FFTW 3.3.10
 # Kokkos 4.7.4 (Serial + OpenMP) · Kokkos-Kernels 4.7.4 · Kokkos-FFT 1.1.0 · ARPACK-ng · Open MPI 4.1.6</pre>
@@ -53,14 +53,14 @@ bash Libraries/Install_libs/install_externals.sh</pre>
   <div class="grid2">
     <div class="card glass">
       <h3>NewTDSE</h3>
-<pre data-lang="bash">cd CodePhDAmadou/NewTDSE
+<pre data-lang="bash">cd Code/NewTDSE
 scripts/build.sh -b openmp
 ls BuildFolder/build/bin_openmp/
 # runSingleTDSE runTISE runFieldTDSE …</pre>
     </div>
     <div class="card glass">
       <h3>UPPE_TDSE</h3>
-<pre data-lang="bash">cd CodePhDAmadou/UPPE_TDSE
+<pre data-lang="bash">cd Code/UPPE_TDSE
 scripts/build_project.sh openmp
 ls BuildFolder/build_local/bin_OPENMP/
 # runUPPE runABINITIO</pre>
@@ -72,7 +72,7 @@ ls BuildFolder/build_local/bin_OPENMP/
 
 <section>
   <div class="sec-head"><span class="sec-num">04</span><h2>ImperiumX (Python)</h2></div>
-<pre data-lang="bash">cd CodePhDAmadou/ImperiumX
+<pre data-lang="bash">cd Code/ImperiumX
 python3 -m venv .venv &amp;&amp; . .venv/bin/activate        # optional
 python3 -m pip install -r requirements.txt
 # numpy 2.3.3 · scipy 1.16.2 · h5py 3.14.0 · PyYAML 6.0.2 · matplotlib 3.10.6 · CoolProp 7.0.0 · alive-progress · customtkinter</pre>

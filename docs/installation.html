@@ -59,11 +59,11 @@
 
 <section>
   <div class="sec-head"><span class="sec-num">02</span><h2>The libraries (C++ codes)</h2></div>
-  <p class="lead">One script builds every library of NewTDSE and UPPE_TDSE into <code>CodePhDAmadou/Libraries/</code>.
+  <p class="lead">One script builds every library of NewTDSE and UPPE_TDSE into <code>Code/Libraries/</code>.
     Libraries that are already there are skipped; each build writes its log in <code>Libraries/logs/</code>.</p>
   <div class="tabset glass">
     <div class="tab-panel" data-title="Linux">
-<pre data-lang="bash"><code class="hl"><span class="nb">cd</span><span class="w"> </span>CodePhDAmadou
+<pre data-lang="bash"><code class="hl"><span class="nb">cd</span><span class="w"> </span>Code
 bash<span class="w"> </span>Libraries/Install_libs/install_local.sh<span class="w">     </span><span class="c1"># 30–60 min the first time</span>
 <span class="c1"># OpenBLAS 0.3.29 · HDF5 1.14 · yaml-cpp 0.7.0 · GSL 2.7.1 · FFTW 3.3.10</span>
 <span class="c1"># Kokkos 4.7.4 (Serial + OpenMP) · Kokkos-Kernels 4.7.4 · Kokkos-FFT 1.1.0 · ARPACK-ng · Open MPI 4.1.6</span>
@@ -98,7 +98,7 @@ bash<span class="w"> </span>Libraries/Install_libs/install_externals.sh
   <div class="grid2">
     <div class="card glass">
       <h3>NewTDSE</h3>
-<pre data-lang="bash"><code class="hl"><span class="nb">cd</span><span class="w"> </span>CodePhDAmadou/NewTDSE
+<pre data-lang="bash"><code class="hl"><span class="nb">cd</span><span class="w"> </span>Code/NewTDSE
 scripts/build.sh<span class="w"> </span>-b<span class="w"> </span>openmp
 ls<span class="w"> </span>BuildFolder/build/bin_openmp/
 <span class="c1"># runSingleTDSE runTISE runFieldTDSE …</span>
@@ -106,7 +106,7 @@ ls<span class="w"> </span>BuildFolder/build/bin_openmp/
     </div>
     <div class="card glass">
       <h3>UPPE_TDSE</h3>
-<pre data-lang="bash"><code class="hl"><span class="nb">cd</span><span class="w"> </span>CodePhDAmadou/UPPE_TDSE
+<pre data-lang="bash"><code class="hl"><span class="nb">cd</span><span class="w"> </span>Code/UPPE_TDSE
 scripts/build_project.sh<span class="w"> </span>openmp
 ls<span class="w"> </span>BuildFolder/build_local/bin_OPENMP/
 <span class="c1"># runUPPE runABINITIO</span>
@@ -120,7 +120,7 @@ ls<span class="w"> </span>BuildFolder/build_local/bin_OPENMP/
 
 <section>
   <div class="sec-head"><span class="sec-num">04</span><h2>ImperiumX (Python)</h2></div>
-<pre data-lang="bash"><code class="hl"><span class="nb">cd</span><span class="w"> </span>CodePhDAmadou/ImperiumX
+<pre data-lang="bash"><code class="hl"><span class="nb">cd</span><span class="w"> </span>Code/ImperiumX
 python3<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>.venv<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>.<span class="w"> </span>.venv/bin/activate<span class="w">        </span><span class="c1"># optional</span>
 python3<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-r<span class="w"> </span>requirements.txt
 <span class="c1"># numpy 2.3.3 · scipy 1.16.2 · h5py 3.14.0 · PyYAML 6.0.2 · matplotlib 3.10.6 · CoolProp 7.0.0 · alive-progress · customtkinter</span>
@@ -144,7 +144,7 @@ python3<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </s
 </section>
 
   <nav class="pager"><a class="glass prev" href="../docs/index.html"><small>← Previous</small>Overview</a><a class="glass next" href="../docs/quickstart.html"><small>Next →</small>Quick start</a></nav>
-  <footer class="glass"><span>© 2026 Amadou DIALLO, CELIA (CEntre Lasers Intenses et Applications). All rights reserved.</span><span class="foot-links"><a href="../docs/index.html">Documentation</a><a href="../tutorials/index.html">Tutorials</a><a href="../source.html">Source (upon request)</a><a href="https://amadou38.github.io" target="_blank" rel="noopener">Author</a></span></footer>
+  <footer class="glass"><span>© 2026 Amadou DIALLO and Fabrice CATOIRE, CELIA (CEntre Lasers Intenses et Applications). All rights reserved.</span><span class="foot-links"><a href="../docs/index.html">Documentation</a><a href="../tutorials/index.html">Tutorials</a><a href="../source.html">Source (upon request)</a><a href="https://amadou38.github.io" target="_blank" rel="noopener">Author</a></span></footer>
 </main>
 <button class="back-to-top glass" aria-label="Back to top">↑</button>
 </body>

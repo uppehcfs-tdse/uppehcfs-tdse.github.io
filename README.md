@@ -16,7 +16,8 @@ source.html           source code (upon request)
 _src/                 page contents (HTML fragments with a metadata line)
 _build/build.py       generator: layout, navigation, code highlighting (Python 3 + Pygments)
 _build/make_background.py   landing image, made from results of the codes
-assets/               style sheet, scripts, images and screenshots
+_build/make_physics_fig.py  dispersion figure of the "Physical model" page (Interface kernel data)
+assets/               style sheet, scripts, images, screenshots, manuscript figures (assets/img/manuscript)
 ```
 
 ## Rebuild
@@ -24,6 +25,8 @@ assets/               style sheet, scripts, images and screenshots
 ```sh
 cd _build
 python3 build.py                     # regenerates docs/, tutorials/ and source.html
+python3 make_physics_fig.py          # assets/img/physics_dispersion.webp
+python3 make_background.py <runUPPE data_*.h5> <NewTDSE tdse_*.h5>   # assets/img/hero.webp
 ```
 
 ## Author
@@ -31,4 +34,4 @@ python3 build.py                     # regenerates docs/, tutorials/ and source.
 Amadou DIALLO (PhD, CELIA — CEntre Lasers Intenses et Applications, University of Bordeaux – CNRS – CEA).
 Supervisors: Fabrice CATOIRE and Dominique DESCAMPS.
 
-© 2026 Amadou DIALLO, CELIA (CEntre Lasers Intenses et Applications). All rights reserved.
+© 2026 Amadou DIALLO and Fabrice CATOIRE, CELIA (CEntre Lasers Intenses et Applications). All rights reserved.

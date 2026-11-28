@@ -2,7 +2,7 @@
 
 <section>
   <div class="sec-head"><span class="sec-num">01</span><h2>Repository layout</h2></div>
-<pre data-lang="text">CodePhDAmadou/
+<pre data-lang="text">Code/
 ├── ImperiumX/     src/ (runUPPE.py, ImperiumX.py, FiberModes.py, Numericaltoolkits.py, …), srcinterface/, configs/
 ├── NewTDSE/       src/ (tdse_solver_numerov.*, tdse_solver_dvr.*, tridiag.*, run*.cpp), includes/, scripts/
 ├── UPPE_TDSE/     src/adhoc/ (runUPPE), src/abinitio/ (runABINITIO), src/fibermodes, meshgrid, inputfields,
@@ -20,7 +20,7 @@
 <pre data-lang="text">input YAML (+ multirun[i]) → output folder, copy of the input
   → grids (t, ω, r Gauss–Legendre, θ) → modal basis, β(ω), α(ω) → gas → input pulse projected on the modes
   → loop over z (step-wise control):
-       half dispersion (spectral) → modes → grid → Kerr + THG + ionization + plasma → grid → modes → half dispersion
+       half dispersion (spectral) → modes → grid → Kerr + THG + ionization → grid → modes → half dispersion
   → data_&lt;input&gt;.h5</pre>
       <p>runUPPE implements the same scheme with Kokkos: loops over (…, n<sub>t</sub>) use tiles along t, FFTs reuse cached
         FFTW plans, and the time derivative is fused into the nonlinear kernels.</p>

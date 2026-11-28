@@ -18,7 +18,7 @@
 @author  Amadou DIALLO (PhD, CELIA)
 @supervisors Fabrice CATOIRE and Dominique DESCAMPS
 @date    2026
-@copyright Copyright (c) 2026 Amadou DIALLO, CELIA (CEntre Lasers Intenses et Applications). All rights reserved.
+@copyright Copyright (c) 2026 Amadou DIALLO and Fabrice CATOIRE, CELIA (CEntre Lasers Intenses et Applications). All rights reserved.
 """
 import html
 import os
@@ -31,7 +31,7 @@ from pygments.util import ClassNotFound
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "_src")
-COPY = "© 2026 Amadou DIALLO, CELIA (CEntre Lasers Intenses et Applications). All rights reserved."
+COPY = "© 2026 Amadou DIALLO and Fabrice CATOIRE, CELIA (CEntre Lasers Intenses et Applications). All rights reserved."
 SITE = "UPPEHCFs-TDSE"
 AUTHOR_URL = "https://amadou38.github.io"
 
@@ -88,7 +88,7 @@ HEAD = """<!DOCTYPE html>
 MATH = """<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
-  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\\\(',right:'\\\\)',display:false}]});"></script>
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\\\(',right:'\\\\)',display:false}],macros:{'\\\\mathbfcal':'\\\\boldsymbol{\\\\mathcal{#1}}'}});"></script>
 """
 
 

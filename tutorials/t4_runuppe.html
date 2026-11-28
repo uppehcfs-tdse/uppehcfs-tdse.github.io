@@ -45,7 +45,7 @@
   <div class="sec-head"><span class="sec-num">01</span><h2>Steps</h2></div>
   <ol class="steps-list">
     <li><h3>Run the default input</h3>
-<pre data-lang="bash"><code class="hl"><span class="nb">cd</span><span class="w"> </span>CodePhDAmadou/UPPE_TDSE
+<pre data-lang="bash"><code class="hl"><span class="nb">cd</span><span class="w"> </span>Code/UPPE_TDSE
 <span class="nv">OMP_NUM_THREADS</span><span class="o">=</span><span class="m">6</span><span class="w"> </span><span class="nv">OMP_PROC_BIND</span><span class="o">=</span>close<span class="w"> </span><span class="nv">OMP_PLACES</span><span class="o">=</span>cores<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>BuildFolder/build_local/bin_OPENMP/runUPPE<span class="w"> </span>docs/examples/adhoc_default.yaml<span class="w">       </span><span class="c1"># ≈ 7 s</span>
 </code></pre></li>
@@ -68,20 +68,17 @@
     <figure><img src="../assets/img/screens/cpl_results_adhoc_spectrum_z.webp" alt="runUPPE spectrum"><figcaption><b>runUPPE</b>: the same physics as Tutorial 1.</figcaption></figure>
     <div class="table-wrap glass" style="margin:14px 0">
     <div class="table-wrap glass"><table>
-      <tr><th>Threads</th><th class="num-cell">Soliton, 3 m</th></tr>
-      <tr><td>1</td><td class="num-cell">15.4 s</td></tr>
-      <tr><td>2</td><td class="num-cell">11.3 s</td></tr>
-      <tr><td>4</td><td class="num-cell">7.8 s</td></tr>
-      <tr class="hl"><td>6</td><td class="num-cell">7.2 s</td></tr>
-      <tr><td>12</td><td class="num-cell">7.2 s</td></tr>
-      <tr><td>ImperiumX (Python)</td><td class="num-cell">≈ 140 s</td></tr>
+      <tr><th>Threads</th><th class="num-cell">Soliton, 3 m, EH<sub>11</sub> (8, 2, 2048)</th></tr>
+      <tr><td>1</td><td class="num-cell">10.4 s</td></tr>
+      <tr class="hl"><td>6</td><td class="num-cell">5.2 s</td></tr>
+      <tr><td>ImperiumX (Python)</td><td class="num-cell">115 s</td></tr>
     </table></div>
     </div>
   </div>
 </section>
 
   <nav class="pager"><a class="glass prev" href="../tutorials/t3_tise.html"><small>← Previous</small>Atomic states (TISE)</a><a class="glass next" href="../tutorials/t5_abinitio.html"><small>Next →</small>Ab initio coupled run</a></nav>
-  <footer class="glass"><span>© 2026 Amadou DIALLO, CELIA (CEntre Lasers Intenses et Applications). All rights reserved.</span><span class="foot-links"><a href="../docs/index.html">Documentation</a><a href="../tutorials/index.html">Tutorials</a><a href="../source.html">Source (upon request)</a><a href="https://amadou38.github.io" target="_blank" rel="noopener">Author</a></span></footer>
+  <footer class="glass"><span>© 2026 Amadou DIALLO and Fabrice CATOIRE, CELIA (CEntre Lasers Intenses et Applications). All rights reserved.</span><span class="foot-links"><a href="../docs/index.html">Documentation</a><a href="../tutorials/index.html">Tutorials</a><a href="../source.html">Source (upon request)</a><a href="https://amadou38.github.io" target="_blank" rel="noopener">Author</a></span></footer>
 </main>
 <button class="back-to-top glass" aria-label="Back to top">↑</button>
 </body>

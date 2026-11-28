@@ -4,7 +4,7 @@
   @brief   Landing page of the UPPEHCFs-TDSE website.
   @author  Amadou DIALLO (PhD, CELIA)
   @supervisors Fabrice CATOIRE and Dominique DESCAMPS
-  @copyright Copyright (c) 2026 Amadou DIALLO, CELIA (CEntre Lasers Intenses et Applications). All rights reserved.
+  @copyright Copyright (c) 2026 Amadou DIALLO and Fabrice CATOIRE, CELIA (CEntre Lasers Intenses et Applications). All rights reserved.
 -->
 <html lang="en">
 <head>
@@ -19,19 +19,21 @@
 <link rel="stylesheet" href="assets/css/site.css">
 <style>
   .wordmark { display: flex; align-items: center; gap: 22px; }
-  .wordmark img { width: clamp(64px, 8vw, 104px); filter: drop-shadow(0 6px 22px rgba(0,0,0,.6)); }
-  .wordmark h1 { font-family: Ubuntu, sans-serif; font-weight: 700; font-size: clamp(2.4rem, 6.2vw, 5rem); letter-spacing: .01em; margin: 0; color: #f7f3e6; text-shadow: 0 4px 26px rgba(0,0,0,.65); }
-  .wordmark h1 span { background: linear-gradient(95deg, #e1b94a 0%, #b7b54a 50%, #8da44a 100%); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; filter: drop-shadow(0 4px 18px rgba(0,0,0,.55)); }
+  .wordmark img { width: clamp(64px, 8vw, 104px); filter: drop-shadow(0 6px 18px rgba(60,50,20,.25)); }
+  .wordmark h1 { font-family: Ubuntu, sans-serif; font-weight: 700; font-size: clamp(2.4rem, 6.2vw, 5rem); letter-spacing: .01em; margin: 0; color: #2a2822; text-shadow: 0 0 24px rgba(239,230,207,.95); }
+  .wordmark h1 span { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; }
   .two { display: inline-flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
   .two b { padding: 2px 12px; border-radius: 999px; font-weight: 700; font-size: .92em; }
-  .two .ah { background: rgba(225,185,74,.22); color: #f0d27a; border: 1px solid rgba(225,185,74,.45); }
-  .two .ai { background: rgba(181,196,106,.20); color: #d4e08e; border: 1px solid rgba(181,196,106,.45); }
+  .two .ah { background: rgba(201,154,46,.18); color: #8a6414; border: 1px solid rgba(201,154,46,.45); }
+  .two .ai { background: rgba(111,125,53,.16); color: var(--olive-dark); border: 1px solid rgba(111,125,53,.4); }
 </style>
 </head>
 <body class="landing">
-<div class="hero-bg" role="img" aria-label="Simulation results: spectrum of a soliton in a helium-filled capillary, capillary modes, an OAM beam, a hollow-core fiber with a breathing soliton, and TDSE dipole response and harmonic spectrum"></div>
+<div class="backdrop"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div></div>
 <main class="landing-wrap">
+  <div class="hero-bg" role="img" aria-label="Simulation results: spectrum of a soliton in a helium-filled capillary, capillary modes, an OAM beam, a hollow-core fiber with a breathing soliton, and TDSE dipole response and harmonic spectrum"></div>
   <div class="wordmark"><img src="assets/img/mark.svg" alt=""><h1>UPPE<span>HCFs</span>-TDSE</h1></div>
+  <div class="landing-card">
   <p class="landing-tag">Ultrashort laser pulses in gas-filled hollow-core fibers, simulated with a multimode unidirectional
     propagation equation — with <span class="two"><b class="ah">ad hoc</b></span> nonlinear models, or
     <span class="two"><b class="ai">ab initio</b></span> with one Schrödinger equation per point of the fiber.</p>
@@ -46,7 +48,8 @@
     (CEntre Lasers Intenses et Applications, University of Bordeaux – CNRS – CEA) by
     <a href="https://amadou38.github.io" target="_blank" rel="noopener">Amadou DIALLO</a> during the PhD supervised by
     Fabrice CATOIRE and Dominique DESCAMPS.</p>
+  </div>
 </main>
-<div class="landing-foot">© 2026 Amadou DIALLO, CELIA (CEntre Lasers Intenses et Applications). All rights reserved.</div>
+<div class="landing-foot">© 2026 Amadou DIALLO and Fabrice CATOIRE, CELIA (CEntre Lasers Intenses et Applications). All rights reserved.</div>
 </body>
 </html>

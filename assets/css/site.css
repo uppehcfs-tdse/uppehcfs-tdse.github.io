@@ -1,9 +1,9 @@
 /*
  * @file    site.css
- * @brief   UPPEHCFs-TDSE website: warm-glass documentation theme (same family as amadou38.github.io) + dark landing.
+ * @brief   UPPEHCFs-TDSE website: warm-glass documentation theme (same family as amadou38.github.io), landing page on the same backdrop.
  * @author  Amadou DIALLO (PhD, CELIA)
  * @supervisors Fabrice CATOIRE and Dominique DESCAMPS
- * @copyright Copyright (c) 2026 Amadou DIALLO, CELIA (CEntre Lasers Intenses et Applications). All rights reserved.
+ * @copyright Copyright (c) 2026 Amadou DIALLO and Fabrice CATOIRE, CELIA (CEntre Lasers Intenses et Applications). All rights reserved.
  */
 :root {
   --bg: #d8d2c3; --text: #2a2822; --muted: #5d5a4f; --faint: #8a8676;
@@ -209,23 +209,22 @@ footer span { color: var(--muted); }
 .back-to-top.visible { opacity: 1; transform: none; pointer-events: auto; }
 .katex-display { overflow-x: auto; overflow-y: hidden; padding: 6px 0; }
 
-/* ---------- landing page ---------- */
-body.landing { background: #0f0e0b; color: #f2eee2; min-height: 100vh; }
-.hero-bg { position: fixed; inset: 0; z-index: -1; background: #0f0e0b url(../img/hero.webp) center / cover no-repeat; }
-.hero-bg::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(15,14,11,.42) 0%, rgba(15,14,11,.30) 55%, rgba(15,14,11,.12) 85%); }
-.landing-wrap { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 60px 24px 40px; gap: 26px; }
-.landing-logo { width: min(620px, 88vw); filter: drop-shadow(0 6px 24px rgba(0,0,0,.55)); }
-.landing-tag { font-size: clamp(1.05rem, 2vw, 1.45rem); max-width: 980px; font-weight: 400; color: #f2eee2; text-shadow: 0 2px 12px rgba(0,0,0,.6); margin: 0; }
+/* ---------- landing page (light, same backdrop as the documentation; the image is transparent) ---------- */
+body.landing { color: var(--text); min-height: 100vh; background: var(--bg); }
+.hero-bg { position: absolute; inset: 0; z-index: -1; background: url(../img/hero.webp) center / cover no-repeat; }
+.landing-wrap { position: relative; isolation: isolate; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 60px 24px 56px; gap: 22px; }
+.landing-card { display: flex; flex-direction: column; align-items: center; gap: 22px; max-width: 960px; padding: 28px 34px 24px; border-radius: 26px; background: var(--glass-strong); border: 1px solid var(--glass-border); backdrop-filter: blur(18px) saturate(1.2); -webkit-backdrop-filter: blur(18px) saturate(1.2); box-shadow: var(--shadow); }
+.landing-tag { font-size: clamp(1.05rem, 2vw, 1.45rem); max-width: 980px; font-weight: 400; color: var(--text); text-shadow: 0 0 18px rgba(239,230,207,.95), 0 0 6px rgba(239,230,207,.9); margin: 0; }
 .landing-btns { display: grid; grid-template-columns: repeat(2, minmax(220px, auto)); gap: 18px 22px; justify-content: center; margin-top: 6px; }
-.lbtn { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; min-width: 230px; padding: 16px 34px; border-radius: 999px; font-size: 1.22rem; color: #1b1a15; background: linear-gradient(95deg, #e1b94a 0%, #b7b54a 50%, #8da44a 100%); box-shadow: 0 10px 30px rgba(0,0,0,.35); transition: transform .2s, filter .2s; font-family: "Noto Sans", sans-serif; font-weight: 500; }
+.lbtn { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; min-width: 230px; padding: 16px 34px; border-radius: 999px; font-size: 1.18rem; color: #fff; background: var(--grad); box-shadow: 0 8px 22px rgba(120,110,30,.28); transition: transform .2s, filter .2s; font-family: "Noto Sans", sans-serif; font-weight: 600; }
 .lbtn small { font-size: .78rem; opacity: .75; font-weight: 600; letter-spacing: .04em; }
-.lbtn:hover { transform: translateY(-3px); filter: brightness(1.07); text-decoration: none; }
-.lbtn.ghost { background: rgba(255,253,246,.10); color: #f2eee2; border: 1px solid rgba(255,255,255,.28); backdrop-filter: blur(10px); }
-.landing-note { font-size: clamp(.95rem, 1.6vw, 1.15rem); max-width: 1080px; color: #e9e4d4; text-shadow: 0 2px 10px rgba(0,0,0,.65); margin: 6px 0 0; }
-.landing-note a { color: #e3c56a; border-bottom: 1px dotted rgba(227,197,106,.6); }
-.landing-foot { position: fixed; bottom: 12px; left: 0; right: 0; text-align: center; font-size: .78rem; color: rgba(242,238,226,.6); }
+.lbtn:hover { transform: translateY(-2px); filter: brightness(1.06); box-shadow: 0 12px 28px rgba(120,110,30,.35); text-decoration: none; }
+.lbtn.ghost { background: var(--glass-strong); color: var(--text); box-shadow: var(--shadow); border: 1px solid var(--glass-border); backdrop-filter: blur(10px); }
+.landing-note { font-size: clamp(.9rem, 1.4vw, 1.02rem); max-width: 980px; color: var(--muted); text-shadow: 0 0 14px rgba(239,230,207,.95); margin: 6px 0 0; }
+.landing-note a { color: var(--olive-dark); border-bottom: 1px dotted rgba(78,95,38,.6); }
+.landing-foot { position: fixed; bottom: 10px; left: 0; right: 0; text-align: center; font-size: .78rem; color: var(--faint); }
 .landing-codes { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
-.landing-codes span { padding: 6px 14px; border-radius: 999px; font-size: .82rem; letter-spacing: .08em; text-transform: uppercase; color: #f2eee2; background: rgba(255,253,246,.08); border: 1px solid rgba(255,255,255,.18); backdrop-filter: blur(8px); }
+.landing-codes span { padding: 6px 14px; border-radius: 999px; font-size: .82rem; letter-spacing: .08em; text-transform: uppercase; color: var(--text); background: var(--chip-bg); border: 1px solid var(--chip-border); backdrop-filter: blur(8px); }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } section { opacity: 1 !important; transform: none !important; } }
 @media (max-width: 1100px) { .grid2 { grid-template-columns: 1fr; } }
@@ -239,3 +238,4 @@ body.landing { background: #0f0e0b; color: #f2eee2; min-height: 100vh; }
   .top-btn span { display: none; }
 }
 @media (max-width: 640px) { .landing-btns { grid-template-columns: 1fr; } .tabs .tab-link.opt { display: none; } .pager { grid-template-columns: 1fr; } .pager .next { grid-column: 1; } }
+.foot { font-size: .86rem; color: var(--muted); margin-top: 10px; line-height: 1.55; }
