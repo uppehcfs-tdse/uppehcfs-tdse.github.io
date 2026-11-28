@@ -80,7 +80,7 @@ def oam_tile(M, l, m, firsts, name):
         Ox += (-1j * M.Ax[k] + M.Ax[k + 1]) if "TE" in Lb[k] else (M.Ax[k] - 1j * M.Ax[k + 1])
     I = np.abs(Ox); I /= I.max() + 1e-20                       # amplitude |O_x|
     ph = np.mod(np.angle(Ox) + 2 * np.pi, 2 * np.pi)
-    fig, ax = polar_axes(rf"$|$OAM$_{{{l},{m}}}$" + r" $\cdot\,\,\mathbf{\hat{e}_x}|$", M.ulm[firsts[0]], bold=True)
+    fig, ax = polar_axes(rf"$|$OAM$_{{{l},{m}}}|$" + r" $\cdot\,\,\mathbf{\hat{e}_x}$", M.ulm[firsts[0]], bold=True)
     ax.contourf(grid.THETA2gl, grid.R2gl * 1e6, grid.close_theta(I), 100, cmap=CMAP_OAM)
     radial_slice(ax, I)
     ip = ax.inset_axes([.74, .74, .4, .4], transform=ax.transAxes, projection="polar", zorder=11)
