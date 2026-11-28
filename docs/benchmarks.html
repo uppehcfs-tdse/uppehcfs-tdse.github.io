@@ -63,8 +63,10 @@
 <section>
   <div class="sec-head"><span class="sec-num">02</span><h2>ImperiumX versus runUPPE</h2></div>
   <div class="table-wrap glass"><table>
-    <tr><th>Single-mode soliton case of section 01, (8, 2, 2048)</th><th class="num-cell">Time</th></tr>
+    <tr><th>Soliton cases of section 01</th><th class="num-cell">Time</th></tr>
     <tr><td>ImperiumX (Python), default threads</td><td class="num-cell">115 s</td></tr>
+    <tr><td>ImperiumX (Python), five modes (15, 2, 2048), default threads</td><td class="num-cell">1 376 s</td></tr>
+    <tr class="hl"><td>runUPPE (C++), five modes (15, 2, 2048), 1 thread · 6 threads</td><td class="num-cell">549 s · 217 s</td></tr>
     <tr class="hl"><td>runUPPE (C++), 1 thread · 6 threads</td><td class="num-cell">10 s · 5 s</td></tr>
   </table></div>
 </section>
