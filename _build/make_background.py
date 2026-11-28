@@ -17,7 +17,8 @@
 @date    2026
 @copyright Copyright (c) 2026 Amadou DIALLO and Fabrice CATOIRE, CELIA (CEntre Lasers Intenses et Applications). All rights reserved.
 
-Usage: python3 make_background.py <data_*.h5 of runUPPE or ImperiumX> <NewTDSE tdse_*.h5> [out.webp]
+Usage: python3 make_background.py <data_*.h5 of runUPPE or ImperiumX> <NewTDSE tdse_*.h5> [out.webp] [tiles dir]
+       tiles: mode tiles of make_mode_tiles.py (default tiles/).
 """
 import sys, json
 import h5py
@@ -141,56 +142,34 @@ badge(.105, .93, "AD HOC  ·  ImperiumX & runUPPE", GOLD_UI, "Kerr · third harm
 badge(.895, .93, "AB INITIO  ·  UPPE_TDSE", OLIVE_UI, "one TDSE per transverse cell · MPI")
 
 # ---------------------------------------------------------------- 4. capillary modes and their OAM combinations, ad hoc side
-# transverse field (Marcatili), n = l - 1: EH_lm ~ J_n(u r)(cos nt, -sin nt), EH_lm^{pi/2} ~ J_n(u r)(sin nt, cos nt),
-# HE_lm ~ J_n(u r)(cos nt, sin nt), HE_lm^{pi/2} ~ J_n(u r)(-sin nt, cos nt), TE_0m ~ J_1 azimuthal, TM_0m ~ J_1 radial.
-# One line per Bessel order J_n (degenerate modes, same u), ending with the OAM mode of charge n, J_n(u r) exp(i n t).
-# Colour: E_x (E_y for the pi/2 orientation), bwr; cyan arrows: orientation of the field; OAM: phase (hue) and intensity.
-def mode_field(kind, l, m, rot=False):
-    if kind in ("TE", "TM"):
-        u = jn_zeros(1, m)[-1]; J = jv(1, u * RR)
-        return (-J * np.sin(TH), J * np.cos(TH)) if kind == "TE" else (J * np.cos(TH), J * np.sin(TH))
-    n = l - 1; u = jn_zeros(n, m)[-1]; J = jv(n, u * RR); c, s_ = np.cos(n * TH), np.sin(n * TH)
-    if kind == "EH": return (J * s_, J * c) if rot else (J * c, -J * s_)
-    return (-J * s_, J * c) if rot else (J * c, J * s_)
-qx = np.linspace(-.75, .75, 6); QX, QY = np.meshgrid(qx, qx); QR, QT = np.hypot(QX, QY), np.arctan2(QY, QX); qin = QR <= .86
-mw, mh, px = .034, .034 * W / H, .04
-def draw_mode(x0, y0, kind, l, m, rot=False):
-    Ex, Ey = mode_field(kind, l, m, rot); nrm = np.sqrt(Ex ** 2 + Ey ** 2)[RR <= 1].max()
-    a = ax_at(x0, y0, mw, mh); disk(a, (Ey if rot else Ex) / nrm, BWR, -1, 1)
-    RR_, TH_ = RR, TH                                            # arrows: field evaluated at the arrow positions
-    globals().update(RR=QR, TH=QT); qx_, qy_ = mode_field(kind, l, m, rot); globals().update(RR=RR_, TH=TH_)
-    qn = np.hypot(qx_, qy_) + 1e-12; big = qin & (qn > .25 * qn[qin].max())
-    a.quiver(QX[big], QY[big], (qx_ / qn)[big], (qy_ / qn)[big], color="#00b8d4", scale=9, width=.026, headwidth=3, alpha=.9)
-    sub = f"{l}{m}" if kind in ("EH", "HE") else f"0{m}"
-    label(x0 + mw / 2, y0 - .013, f"{kind}$_{{{sub}}}" + (r"^{\pi/2}$" if rot else "$"), 13, TEXT)
-def draw_oam(x0, y0, n, m):
-    u = jn_zeros(n, m)[-1]; F = jv(n, u * RR) * np.exp(1j * n * TH); I = np.abs(F) ** 2; I /= I[RR <= 1].max()
-    hue = matplotlib.colormaps["hsv"](np.mod(np.angle(F), 2 * np.pi) / (2 * np.pi))[..., :3]
-    rgb = 1 - I[..., None] * (1 - hue); img = np.dstack([rgb, np.where(RR <= 1, 1, 0)])
-    a = ax_at(x0, y0, mw, mh); a.imshow(img, extent=[-1, 1, -1, 1], interpolation="bilinear")
-    a.add_patch(Circle((0, 0), 1, fill=False, ec=MUTED, lw=1.2, alpha=.8)); a.set_xlim(-1.05, 1.05); a.set_ylim(-1.05, 1.05)
-    label(x0 + mw / 2, y0 - .014, f"OAM$_{{{n}{m}}}$", 13, TEXT)
+# Tiles drawn by make_mode_tiles.py in the style of the manuscript (EH_modes.png, OAM_modes.png), from FiberModes.Modes.
+# One line per Bessel order: EH11, EH11^{pi/2} -> OAM01, EH12 | EH21, EH21^{pi/2}, TE01, TM01 -> OAM11 |
+# EH31, EH31^{pi/2}, HE31, HE31^{pi/2} -> OAM21.
+TILES = sys.argv[4] if len(sys.argv) > 4 else "tiles"
+tw = .05; th = tw * W / H * 720 / 600                              # tile 600 x 720 px
+def tile(x, y, name):
+    im = Image.open(f"{TILES}/{name}.png").convert("RGBA").resize((round(tw * W), round(th * H)), Image.LANCZOS)   # premultiplied: no halo
+    a = ax_at(x, y, tw, th); a.imshow(np.asarray(im), interpolation="none")
 def arrow(x, y):
-    label(x, y + mh / 2, "→", 17, OLIVE)
-rows = [([("EH", 1, 1, False), ("EH", 1, 1, True)], 0, [("EH", 1, 2, False)]),
-        ([("EH", 2, 1, False), ("EH", 2, 1, True), ("TE", 0, 1, False), ("TM", 0, 1, False)], 1, []),
-        ([("EH", 3, 1, False), ("EH", 3, 1, True), ("HE", 3, 1, False), ("HE", 3, 1, True)], 2, [])]
-for r, (group, n_oam, after) in enumerate(rows):
-    y0 = .735 - r * .125; x = .01
-    for md in group: draw_mode(x, y0, *md); x += px
-    arrow(x + .006, y0); x += .026; draw_oam(x, y0, n_oam, 1); x += px + .012
-    for md in after: draw_mode(x, y0, *md); x += px
-label(.115, .845, "capillary modes → OAM modes (one line per Bessel order)", 14)
+    label(x, y + th * .4, "→", 20, OLIVE)
+lines = [(["l0_0", "l0_1"], "l0_oam", ["l0_2"]), (["l1_0", "l1_1", "l1_2", "l1_3"], "l1_oam", []),
+         (["l2_0", "l2_1", "l2_2", "l2_3"], "l2_oam", [])]
+for r, (group, oam, after) in enumerate(lines):
+    y0 = .705 - r * (th + .008); x = .006
+    for n in group: tile(x, y0, n); x += tw
+    arrow(x + .007, y0); x += .014; tile(x, y0, oam); x += tw + .01
+    for n in after: tile(x, y0, n); x += tw
+label(.135, .845, "capillary modes → OAM modes, one line per Bessel order", 14)
 
 # ---------------------------------------------------------------- 5. OAM beam (lg_vortex_beams style), ad hoc side
-ax3 = fig.add_axes([.03, .27, .12, .15], projection="3d"); ax3.set_axis_off(); ax3.patch.set_alpha(0)
+ax3 = fig.add_axes([.035, .27, .1, .12], projection="3d"); ax3.set_axis_off(); ax3.patch.set_alpha(0)
 ax3.set_facecolor((0, 0, 0, 0))
 rr, pp = np.meshgrid(np.linspace(.35, 1, 18), np.linspace(0, 2 * np.pi, 160))
 for turn in range(3):
     ax3.plot_surface(rr * np.cos(pp), pp / (2 * np.pi) + turn, rr * np.sin(pp), facecolors=BWR(.5 + .5 * np.cos(2 * np.pi * rr)),
                      shade=False, rstride=2, cstride=1, linewidth=0, antialiased=True, alpha=.95)
 ax3.view_init(elev=14, azim=-62); ax3.set_box_aspect((1, 2.4, 1))
-label(.09, .435, "OAM beam · helical wavefront", 12.5)
+label(.16, .335, "OAM beam ·\nhelical wavefront", 12.5, ha="left")
 
 # ---------------------------------------------------------------- 6. MPI_TDSE style, ab initio side
 a = ax_at(.835, .64, .11, .19); a.set_xlim(-1.25, 1.25); a.set_ylim(-1.25, 1.25)

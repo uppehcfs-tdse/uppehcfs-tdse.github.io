@@ -1,0 +1,55 @@
+#!/usr/bin/env python3
+"""
+@file    make_rates_fig.py
+@brief   Ionization rates of the "Physical model" page, drawn as Fig. 1.12 of the manuscript
+         (Manuscript_ConfigsandData/Tools/chapter1_formulation/plot_ionization_gases.py, whose rate functions are used):
+         He, Ar, Ne and Kr at 800 nm, cycle-averaged PPT (blue), ADK (red) and ADK-type, Tong-Lin corrected (green),
+         with the channel closures (dashed). ADK is the Tong-Lin rate without the barrier-suppression factor (alpha = 0).
+@author  Amadou DIALLO (PhD, CELIA)
+@supervisors Fabrice CATOIRE and Dominique DESCAMPS
+@date    2026
+@copyright Copyright (c) 2026 Amadou DIALLO and Fabrice CATOIRE, CELIA (CEntre Lasers Intenses et Applications). All rights reserved.
+
+Usage: python3 make_rates_fig.py <Manuscript_ConfigsandData/Tools/chapter1_formulation> [out.webp]
+       (about one minute: PPT sums on 1001 intensities x 4 gases)
+"""
+import sys, os, io
+import numpy as np
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from PIL import Image
+
+tools = os.path.abspath(sys.argv[1])
+out = sys.argv[2] if len(sys.argv) > 2 else "../assets/img/rates_ppt_adk_tl.webp"
+sys.path.insert(0, tools)
+cwd = os.getcwd(); os.chdir(tools)                     # the manuscript script resolves its paths from its folder
+import plot_ionization_gases as M
+os.chdir(cwd)
+from Ionization_toolkits import Closure_channel
+
+plt.rcParams.update({"font.size": 12.5, "axes.labelsize": 15.5, "axes.titlesize": 15.5,
+                     "xtick.labelsize": 12.5, "ytick.labelsize": 12.5, "legend.fontsize": 13})
+intensity = np.linspace(M.I_MIN, M.I_MAX, M.N_I)
+x = intensity * 1e-4 * 1e-15                            # 10^15 W/cm^2
+fig, axes = plt.subplots(2, 2, figsize=(12, 26 / 3))
+for ax, gas, letter in zip(axes.ravel(), M.GASES, "abcd"):
+    ppt = M.ppt_rate(gas, intensity) * 1e-15           # fs^-1
+    tl = M.tong_lin_rate(gas, intensity) * 1e-15
+    C, alpha = M.TONG_LIN[gas]; M.TONG_LIN[gas] = (C, 0.0)
+    adk = M.tong_lin_rate(gas, intensity) * 1e-15; M.TONG_LIN[gas] = (C, alpha)
+    print(f"{gas}: PPT {ppt[-1]:.4g}, ADK {adk[-1]:.4g}, ADK-type {tl[-1]:.4g} fs^-1 at {x[-1]:.2f}e15 W/cm^2")
+    ax.plot(x, ppt, color="blue", lw=3, label="PPT", zorder=3)
+    ax.plot(x, adk, color="red", lw=1.6, label="ADK", zorder=3)
+    ax.plot(x, tl, color="green", lw=1.6, label="ADK-type (TL)", zorder=3)
+    cl = Closure_channel(gas, M.LAMBDA0, M.N_CHANNELS) * 1e-4 * 1e-15
+    for k, xc in enumerate(cl[(cl > 0) & (cl < x[-1])]):
+        ax.axvline(xc, color="black", ls="--", lw=.6, zorder=1, label="Closure chan." if k == 0 else None)
+    ax.set_xlim(0, 1.05 * x[-1]); ax.set_ylim(0, 1.05 * max(ppt.max(), adk.max(), tl.max()))
+    ax.set_xlabel(r"Intensity [$10^{15}$ W/cm$^2$]"); ax.set_ylabel(r"Ionization rate W [fs$^{-1}$]")
+    ax.set_title(f"Ionization rate of {gas} at {M.LAMBDA0 * 1e9:.0f} nm", fontweight="bold")
+    ax.legend(loc="upper left", framealpha=.9)
+    ax.text(.03, .5, f"({letter})", transform=ax.transAxes, fontsize=21, fontweight="bold", ha="left", va="center", zorder=6)
+fig.tight_layout()
+buf = io.BytesIO(); fig.savefig(buf, dpi=150); plt.close(fig)
+Image.open(buf).convert("RGB").save(out, "WEBP", quality=90, method=6); print("written", out)

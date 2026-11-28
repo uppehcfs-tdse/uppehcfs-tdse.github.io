@@ -17,6 +17,8 @@ _src/                 page contents (HTML fragments with a metadata line)
 _build/build.py       generator: layout, navigation, code highlighting (Python 3 + Pygments)
 _build/make_background.py   landing image, made from results of the codes
 _build/make_physics_fig.py  dispersion figure of the "Physical model" page (Interface kernel data)
+_build/make_rates_fig.py    ionization rates (PPT, ADK, ADK-type), as Fig. 1.12 of the manuscript
+_build/make_mode_tiles.py   mode tiles of the landing image (FiberModes of ImperiumX, manuscript style)
 assets/               style sheet, scripts, images, screenshots, manuscript figures (assets/img/manuscript)
 ```
 
@@ -26,6 +28,8 @@ assets/               style sheet, scripts, images, screenshots, manuscript figu
 cd _build
 python3 build.py                     # regenerates docs/, tutorials/ and source.html
 python3 make_physics_fig.py          # assets/img/physics_dispersion.webp
+python3 make_rates_fig.py <Manuscript_ConfigsandData/Tools/chapter1_formulation>
+python3 make_mode_tiles.py <ImperiumX/src>                         # tiles/ (not versioned)
 python3 make_background.py <runUPPE data_*.h5> <NewTDSE tdse_*.h5>   # assets/img/hero.webp
 ```
 
