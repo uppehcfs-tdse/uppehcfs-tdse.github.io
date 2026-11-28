@@ -162,6 +162,9 @@ for r, line in enumerate(lines):
         for n in group: tile(x, y0, n); x += tw
         arrow(x + .007, y0); x += .014; tile(x, y0, oam); x += tw + .006
     dots(x - .002, y0)
+    if r == 1: x_oam = x - .006 - tw                             # OAM column (lines 2 and 3)
+label(.006 + tw / 2, y0 - .03, r"$\vdots$", 22, "black", fontweight="bold")   # more Bessel orders below
+label(x_oam + tw / 2, y0 - .03, r"$\vdots$", 22, "black", fontweight="bold")
 label(.135, .845, "capillary modes → OAM modes, one line per Bessel order", 14)
 
 # ---------------------------------------------------------------- 5. OAM beam (lg_vortex_beams style), ad hoc side
