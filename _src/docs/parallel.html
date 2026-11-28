@@ -1,0 +1,33 @@
+<!--meta title="Parallel runs" kicker="🧵 Reference" subtitle="Which settings make each code fast, on a laptop and on a cluster." -->
+
+<section>
+  <div class="sec-head"><span class="sec-num">01</span><h2>Rules of thumb</h2></div>
+  <div class="grid3">
+    <div class="card glass"><span class="ico">🌈</span><h3>runUPPE</h3><p>4–8 OpenMP threads, packed on the physical (performance) cores: <code>OMP_PROC_BIND=close OMP_PLACES=cores</code>.</p></div>
+    <div class="card glass"><span class="ico">🔗</span><h3>runABINITIO</h3><p>1 thread per TDSE and as many MPI processes as cores; a number of processes that divides n<sub>r</sub> × n<sub>θ</sub>.</p></div>
+    <div class="card glass"><span class="ico">⚛️</span><h3>NewTDSE</h3><p>1 thread per atom; run many atoms in parallel (batch executables or MPI).</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">02</span><h2>Why one thread per TDSE</h2></div>
+  <p>The work of runABINITIO is the TDSEs of the cells, which are independent. One TDSE is a 1D grid of about 2000 points:
+    starting and synchronizing threads costs more than the work they share. Since November 2026 the loops of a time step
+    use threads only on grids larger than 2¹⁵ points, so extra threads no longer slow a TDSE down — but they do not
+    speed it up either.</p>
+  <div class="callout warn"><b class="ct">Thread pinning and MPI</b><p>Do not export <code>OMP_PROC_BIND</code> / <code>OMP_PLACES</code> in a terminal and then run <code>mpirun --bind-to none</code>: every process pins itself on the same core (6 processes were only 1.5× faster instead of 7×). Let mpirun bind the processes (its default), or use <code>--map-by core --bind-to core</code> on a cluster.</p></div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">03</span><h2>Load balance</h2></div>
+  <p>The cells are dealt round-robin to the processes. With 30 cells, 6, 10, 15 or 30 processes give the same number of
+    TDSEs to every process; with 7 processes, two of them run one more TDSE and the others wait. On a laptop, stay on the
+    performance cores: a process on a slow core delays every step.</p>
+<pre data-lang="bash"># laptop: 6 performance cores, 30 cells → 6 processes, 5 TDSEs each per step
+OMP_NUM_THREADS=1 mpirun -n 6 runABINITIO macro.yaml tdse.yaml
+
+# cluster: one cell per core
+#SBATCH --ntasks=30
+export OMP_NUM_THREADS=1 OMP_PLACES=cores OMP_PROC_BIND=close
+mpirun -n 30 --map-by core --bind-to core runABINITIO macro.yaml tdse.yaml</pre>
+</section>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tutorial 2 · High harmonics · UPPEHCFs-TDSE</title>
+<meta name="description" content="Solve the TDSE of argon in an 8-cycle, 800 nm pulse at 10¹⁴ W/cm², and look at the harmonic spectrum, the time–frequency map and the Ehrenfest check.">
+<meta name="author" content="Amadou DIALLO">
+<link rel="icon" href="../assets/img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;700&family=Noto+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="stylesheet" href="../assets/css/code.css">
+<script src="../assets/js/site.js"></script>
+</head>
+<body>
+<div class="progress-bar"></div>
+<div class="backdrop"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div></div>
+<aside class="sidebar glass">
+  <a class="brand" href="../index.html"><img src="../assets/img/mark.svg" alt=""><span><b>UPPEHCFs-TDSE</b><small>UPPE for gas-filled hollow-core fibers, coupled to the TDSE</small></span></a>
+  <nav class="side-nav"><div class="nav-title">Tutorials</div><a href="../tutorials/index.html"><span class="ix">🎓</span>All tutorials</a><a href="../tutorials/t1_soliton.html"><span class="ix">1</span>Soliton in helium (ImperiumX)</a><a href="../tutorials/t2_hhg.html" class="active"><span class="ix">2</span>High harmonics (NewTDSE)</a><a href="../tutorials/t3_tise.html"><span class="ix">3</span>Atomic states (TISE)</a><a href="../tutorials/t4_runuppe.html"><span class="ix">4</span>Fast scans with runUPPE</a><a href="../tutorials/t5_abinitio.html"><span class="ix">5</span>Ab initio coupled run</a><a href="../tutorials/t6_interface.html"><span class="ix">6</span>A tour of the Interface</a><a href="../tutorials/t7_cluster.html"><span class="ix">7</span>Running on a cluster</a><div class="nav-title">Elsewhere</div><a href="../docs/index.html"><span class="ix">📚</span>Documentation</a><a href="../source.html"><span class="ix">🔒</span>Source code (upon request)</a><a href="../index.html"><span class="ix">🏠</span>Home page</a></nav>
+  <div class="side-foot">Amadou DIALLO · CELIA<br>Supervisors: F. Catoire, D. Descamps</div>
+</aside>
+<header class="topbar glass">
+  <div class="top-left" style="display:flex;align-items:center;gap:8px">
+    <button class="top-icon menu-btn" id="menu-btn" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="tabs glass-inner"><a class="tab-link opt" href="../index.html">Home</a><a class="tab-link" href="../docs/index.html">Documentation</a><a class="tab-link active" href="../tutorials/index.html">Tutorials</a><a class="tab-link opt" href="../source.html">Source</a></nav>
+  </div>
+  <div class="top-right">
+    <a class="top-btn" href="https://amadou38.github.io" target="_blank" rel="noopener">👤 <span>Author</span></a>
+    <button class="top-icon" id="theme-toggle" aria-label="Light / dark theme"><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+</header>
+<main class="main">
+  <div class="crumbs"><a href="../index.html">Home</a> / <a href="../tutorials/index.html">Tutorials</a> / Tutorial 2 · High harmonics</div>
+  <div class="page-head">
+    <div class="kicker">🎓 Tutorial 2 · NewTDSE</div>
+    <h1 class="title">High <span class='g1'>harmonics</span> from one atom</h1>
+    <p class="subtitle">Solve the TDSE of argon in an 8-cycle, 800 nm pulse at 10¹⁴ W/cm², and look at the harmonic spectrum, the time–frequency map and the Ehrenfest check.</p>
+    <div class="pills"><span class="pill">10 min</span><span class="pill">NewTDSE</span><span class="pill">C++</span></div>
+  </div>
+
+
+<section>
+  <div class="sec-head"><span class="sec-num">01</span><h2>Steps</h2></div>
+  <ol class="steps-list">
+    <li><h3>Build NewTDSE</h3><p>See <a href="../docs/installation.html">Installation</a>; the executables are in <code>NewTDSE/BuildFolder/build/src/</code>.</p></li>
+    <li><h3>The input</h3>
+<pre data-lang="yaml"><code class="hl"><span class="nt">gas</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;Ar&quot;</span>
+<span class="nt">potchoice</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;SC&quot;</span><span class="w">        </span><span class="c1"># soft-core potential</span>
+<span class="nt">E_guess</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">-0.58</span>
+<span class="nt">xmax</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">400.0</span><span class="w">            </span><span class="c1"># box [-400, 400] a.u.</span>
+<span class="nt">Nx</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2000</span>
+<span class="nt">F0</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.0534</span><span class="w">             </span><span class="c1"># 1e14 W/cm²</span>
+<span class="nt">omega</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.057</span><span class="w">           </span><span class="c1"># 800 nm</span>
+<span class="nt">Nc</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">8</span>
+<span class="nt">param_env</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span><span class="w">           </span><span class="c1"># sin² envelope</span>
+<span class="nt">dt</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">3e-2</span>
+<span class="nt">TDSEtype</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;Numerov&quot;</span>
+<span class="nt">epsabs</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">-1.0</span><span class="w">           </span><span class="c1"># fixed step</span>
+<span class="nt">output_file</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;tdse_hhg_1e14.h5&quot;</span>
+</code></pre></li>
+    <li><h3>Run</h3>
+<pre data-lang="bash"><code class="hl"><span class="nb">cd</span><span class="w"> </span>NewTDSE/docs/examples
+<span class="nv">OMP_NUM_THREADS</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>../../BuildFolder/build/src/runSingleTDSE<span class="w"> </span>tdse_hhg_1e14.yaml<span class="w">     </span><span class="c1"># 1.3 s</span>
+</code></pre></li>
+    <li><h3>Analyze</h3><p>Interface: <b>NewTDSE → Analyze data → tdse_hhg_1e14.h5</b>, then <i>Source term (harmonics)</i>, <i>Time-frequency map</i>, <i>Ehrenfest theorem</i>.</p></li>
+  </ol>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">02</span><h2>Results</h2></div>
+  <figure><img src="../assets/img/screens/tdse_results_hhg.webp" alt="Harmonic spectrum"><figcaption><b>Harmonic spectrum.</b> Odd harmonics, a plateau, and the cut-off near I<sub>p</sub> + 3.17 U<sub>p</sub> ≈ 35 eV, i.e. harmonic ≈ 22.</figcaption></figure>
+  <div class="grid2">
+    <figure><img src="../assets/img/screens/tdse_results_gabor.webp" alt="Gabor map"><figcaption><b>Time–frequency map</b>: a burst of harmonics every half cycle, highest at the center of the pulse.</figcaption></figure>
+    <figure><img src="../assets/img/screens/tdse_results_psi.webp" alt="Wave functions"><figcaption><b>Ground state and final wave function</b>: the ionized part spreads over the box.</figcaption></figure>
+  </div>
+  <div class="callout tip"><b class="ct">Check your run</b><p>The <i>Ehrenfest theorem</i> plot compares the second derivative of the dipole with the source term. On this run they agree to about 3·10⁻⁴.</p></div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">03</span><h2>Try next</h2></div>
+  <ul class="clean">
+    <li><b>Intensity</b>: <code>F0</code> 0.04 or 0.065 moves the cut-off (it grows with U<sub>p</sub> ∝ I λ²).</li>
+    <li><b>Gas</b>: <code>gas: "He"</code> (with <code>E_guess: -0.9</code>) gives a higher cut-off and a weaker signal.</li>
+    <li><b>Solver</b>: <code>TDSEtype: "DVR"</code> with <code>method: "Lanczos"</code> for the reference solver.</li>
+  </ul>
+</section>
+
+  <nav class="pager"><a class="glass prev" href="../tutorials/t1_soliton.html"><small>← Previous</small>Soliton in helium (ImperiumX)</a><a class="glass next" href="../tutorials/t3_tise.html"><small>Next →</small>Atomic states (TISE)</a></nav>
+  <footer class="glass"><span>© 2026 Amadou DIALLO, CELIA (CEntre Lasers Intenses et Applications). All rights reserved.</span><span class="foot-links"><a href="../docs/index.html">Documentation</a><a href="../tutorials/index.html">Tutorials</a><a href="../source.html">Source (upon request)</a><a href="https://amadou38.github.io" target="_blank" rel="noopener">Author</a></span></footer>
+</main>
+<button class="back-to-top glass" aria-label="Back to top">↑</button>
+</body>
+</html>

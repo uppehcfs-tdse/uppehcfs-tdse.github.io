@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interface · UPPEHCFs-TDSE</title>
+<meta name="description" content="Write the inputs, run the codes on your computer or on a cluster, and analyze the results without writing a line of code. Linux, Windows and macOS.">
+<meta name="author" content="Amadou DIALLO">
+<link rel="icon" href="../assets/img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;700&family=Noto+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="stylesheet" href="../assets/css/code.css">
+<script src="../assets/js/site.js"></script>
+</head>
+<body>
+<div class="progress-bar"></div>
+<div class="backdrop"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div></div>
+<aside class="sidebar glass">
+  <a class="brand" href="../index.html"><img src="../assets/img/mark.svg" alt=""><span><b>UPPEHCFs-TDSE</b><small>UPPE for gas-filled hollow-core fibers, coupled to the TDSE</small></span></a>
+  <nav class="side-nav"><div class="nav-title">Getting started</div><a href="../docs/index.html"><span class="ix">🧭</span>Overview</a><a href="../docs/installation.html"><span class="ix">📦</span>Installation</a><a href="../docs/quickstart.html"><span class="ix">⚡</span>Quick start</a><div class="nav-title">The codes</div><a href="../docs/imperiumx.html"><span class="ix">🌈</span>ImperiumX</a><a href="../docs/newtdse.html"><span class="ix">⚛️</span>NewTDSE</a><a href="../docs/uppe_tdse.html"><span class="ix">🔗</span>UPPE_TDSE</a><a href="../docs/interface.html" class="active"><span class="ix">🖥️</span>Interface</a><div class="nav-title">Reference</div><a href="../docs/physics.html"><span class="ix">📐</span>Physical model</a><a href="../docs/inputs.html"><span class="ix">📝</span>Input files</a><a href="../docs/outputs.html"><span class="ix">🗂️</span>Output files</a><a href="../docs/benchmarks.html"><span class="ix">⏱️</span>Benchmarks</a><a href="../docs/parallel.html"><span class="ix">🧵</span>Parallel runs</a><a href="../docs/troubleshooting.html"><span class="ix">🩺</span>Troubleshooting</a><div class="nav-title">Developers</div><a href="../docs/developers.html"><span class="ix">🛠️</span>Architecture & build</a><a href="../docs/validation.html"><span class="ix">✅</span>Checking a change</a><div class="nav-title">Elsewhere</div><a href="../tutorials/index.html"><span class="ix">🎓</span>Tutorials</a><a href="../source.html"><span class="ix">🔒</span>Source code (upon request)</a><a href="../index.html"><span class="ix">🏠</span>Home page</a></nav>
+  <div class="side-foot">Amadou DIALLO · CELIA<br>Supervisors: F. Catoire, D. Descamps</div>
+</aside>
+<header class="topbar glass">
+  <div class="top-left" style="display:flex;align-items:center;gap:8px">
+    <button class="top-icon menu-btn" id="menu-btn" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="tabs glass-inner"><a class="tab-link opt" href="../index.html">Home</a><a class="tab-link active" href="../docs/index.html">Documentation</a><a class="tab-link" href="../tutorials/index.html">Tutorials</a><a class="tab-link opt" href="../source.html">Source</a></nav>
+  </div>
+  <div class="top-right">
+    <a class="top-btn" href="https://amadou38.github.io" target="_blank" rel="noopener">👤 <span>Author</span></a>
+    <button class="top-icon" id="theme-toggle" aria-label="Light / dark theme"><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+</header>
+<main class="main">
+  <div class="crumbs"><a href="../index.html">Home</a> / <a href="../docs/index.html">Documentation</a> / Interface</div>
+  <div class="page-head">
+    <div class="kicker">🖥️ The codes</div>
+    <h1 class="title">The <span class='g1'>Interface</span> — one desktop application for the three codes</h1>
+    <p class="subtitle">Write the inputs, run the codes on your computer or on a cluster, and analyze the results without writing a line of code. Linux, Windows and macOS.</p>
+    <div class="pills"><span class="pill">Electron 45</span><span class="pill">TypeScript</span><span class="pill">Python kernels</span><span class="pill">Linux · Windows · macOS</span></div>
+  </div>
+
+
+<div class="badges">
+  <img alt="platforms" src="https://img.shields.io/badge/platforms-linux%20%7C%20win%20%7C%20macOS%20(x64%20%7C%20arm64)-2e86c1"> <img alt="Electron 45.3.1" src="https://img.shields.io/badge/Electron-45.3.1-e67e22"> <img alt="TypeScript 5.9" src="https://img.shields.io/badge/language-TypeScript%205.9-e67e22"> <img alt="Plotly.js 3.1" src="https://img.shields.io/badge/Plotly.js-3.1-3b6fb6"> <img alt="packages" src="https://img.shields.io/badge/packages-AppImage%20%7C%20zip-2e86c1">
+</div>
+
+<section>
+  <div class="sec-head"><span class="sec-num">01</span><h2>The pages</h2></div>
+  <div class="tabset glass">
+    <div class="tab-panel" data-title="Home">
+      <p>Workspace, Python environment, executables found, latest results and inputs of the chosen code.</p>
+      <figure><img src="../assets/img/screens/cpl_home.webp" alt="Home page"><figcaption><b>Home</b> of UPPE_TDSE.</figcaption></figure>
+    </div>
+    <div class="tab-panel" data-title="Inputs">
+      <p>The form of the input with units, help (i), checks and estimates; <i>scan</i> buttons; <b>Preview</b> of the
+        pulse, the dispersion, the modes, the grid; <b>YAML</b> shows the file itself, comments kept.</p>
+      <figure><img src="../assets/img/screens/imx_preview.webp" alt="Pulse preview"><figcaption><b>Preview</b> of the input pulse before running.</figcaption></figure>
+    </div>
+    <div class="tab-panel" data-title="Runs">
+      <p>Every run with its status, its parallel settings (MPI processes · OpenMP threads), its progress and its live log;
+        cluster jobs too.</p>
+      <figure><img src="../assets/img/screens/runs.webp" alt="Runs page"><figcaption><b>Runs.</b></figcaption></figure>
+    </div>
+    <div class="tab-panel" data-title="Analyze data">
+      <p>The results of the workspace; plots grouped by theme, each with an (i) button (how it is computed) and a large
+        window with zoom, log axes, colormaps and PNG / SVG / CSV export.</p>
+      <figure><img src="../assets/img/screens/tdse_results_gabor.webp" alt="Analyze data"><figcaption><b>Analyze data</b>: Gabor map of a NewTDSE run.</figcaption></figure>
+    </div>
+    <div class="tab-panel" data-title="Settings">
+      <p>Workspace, Python, folders of the codes, default threads and processes, cluster, interface size.</p>
+      <figure><img src="../assets/img/screens/settings.webp" alt="Settings"><figcaption><b>Settings.</b></figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">02</span><h2>Three applications, one code base</h2></div>
+  <div class="table-wrap glass">
+  <div class="table-wrap glass"><table>
+    <tr><th>Application</th><th>Codes</th><th>Packages</th></tr>
+    <tr><td><b>Interface</b> (recommended)</td><td>ImperiumX, NewTDSE, UPPE_TDSE</td><td><code>interface.AppImage</code>, <code>interface-{linux-x64, windows-x64, macos-x64, macos-arm64}.zip</code></td></tr>
+    <tr><td>PyadhocInterface</td><td>ImperiumX</td><td><code>pyadhoc-interface.*</code></td></tr>
+    <tr><td>TDSEinterface</td><td>NewTDSE</td><td><code>tdse-interface.*</code></td></tr>
+  </table></div>
+  </div>
+  <p>The codes are not inside the application. Without them it is a viewer of results; give their folders in
+    <b>Settings</b> to create and run inputs. Nothing is written in the home folder: settings, runs and the private
+    Python environment live in <code>InterfaceData/</code> next to the application.</p>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">03</span><h2>How runs are started</h2></div>
+  <div class="table-wrap glass">
+  <div class="table-wrap glass"><table>
+    <tr><th>Code</th><th>Command</th><th>Environment</th></tr>
+    <tr><td>ImperiumX</td><td><code>python runUPPE.py &lt;input&gt; [--midx i]</code></td><td><code>PYTHONUNBUFFERED=1</code></td></tr>
+    <tr><td>NewTDSE</td><td><code>runSingleTDSE &lt;input&gt;</code> or <code>runTISE &lt;input&gt;</code></td><td><code>OMP_NUM_THREADS</code></td></tr>
+    <tr><td>UPPE_TDSE ad hoc</td><td><code>runUPPE &lt;input&gt;</code></td><td><code>OMP_NUM_THREADS</code>, <code>OMP_PROC_BIND=close</code>, <code>OMP_PLACES=cores</code></td></tr>
+    <tr><td>UPPE_TDSE ab initio</td><td><code>mpirun -n &lt;N&gt; runABINITIO &lt;input&gt; &lt;TDSE input&gt;</code></td><td><code>OMP_NUM_THREADS=1</code></td></tr>
+  </table></div>
+  </div>
+  <p><b>Cluster</b> writes a Slurm script next to the input, copies the input with ssh and submits it; scans become one
+    array job. See <a href="../tutorials/t7_cluster.html">Tutorial 7</a>.</p>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">04</span><h2>Size and narrow windows</h2></div>
+  <p>The interface opens at 1880 × 1175 (or the size of the screen) with its default size of 100 %. Change it in
+    <b>Settings → Interface size</b>, or with Ctrl + / Ctrl − (Ctrl 0: back to the chosen size). On a narrow window the
+    Inputs page puts the checks and estimates above the form.</p>
+</section>
+
+  <nav class="pager"><a class="glass prev" href="../docs/uppe_tdse.html"><small>← Previous</small>UPPE_TDSE</a><a class="glass next" href="../docs/physics.html"><small>Next →</small>Physical model</a></nav>
+  <footer class="glass"><span>© 2026 Amadou DIALLO, CELIA (CEntre Lasers Intenses et Applications). All rights reserved.</span><span class="foot-links"><a href="../docs/index.html">Documentation</a><a href="../tutorials/index.html">Tutorials</a><a href="../source.html">Source (upon request)</a><a href="https://amadou38.github.io" target="_blank" rel="noopener">Author</a></span></footer>
+</main>
+<button class="back-to-top glass" aria-label="Back to top">↑</button>
+</body>
+</html>

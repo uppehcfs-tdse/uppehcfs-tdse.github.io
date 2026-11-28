@@ -1,0 +1,45 @@
+<!--meta title="Tutorial 2 · High harmonics" htitle="High <span class='g1'>harmonics</span> from one atom" kicker="🎓 Tutorial 2 · NewTDSE" subtitle="Solve the TDSE of argon in an 8-cycle, 800 nm pulse at 10¹⁴ W/cm², and look at the harmonic spectrum, the time–frequency map and the Ehrenfest check." pills="10 min|NewTDSE|C++" -->
+
+<section>
+  <div class="sec-head"><span class="sec-num">01</span><h2>Steps</h2></div>
+  <ol class="steps-list">
+    <li><h3>Build NewTDSE</h3><p>See <a href="../docs/installation.html">Installation</a>; the executables are in <code>NewTDSE/BuildFolder/build/src/</code>.</p></li>
+    <li><h3>The input</h3>
+<pre data-lang="yaml">gas: "Ar"
+potchoice: "SC"        # soft-core potential
+E_guess: -0.58
+xmax: 400.0            # box [-400, 400] a.u.
+Nx: 2000
+F0: 0.0534             # 1e14 W/cm²
+omega: 0.057           # 800 nm
+Nc: 8
+param_env: 2           # sin² envelope
+dt: 3e-2
+TDSEtype: "Numerov"
+epsabs: -1.0           # fixed step
+output_file: "tdse_hhg_1e14.h5"</pre></li>
+    <li><h3>Run</h3>
+<pre data-lang="bash">cd NewTDSE/docs/examples
+OMP_NUM_THREADS=1 ../../BuildFolder/build/src/runSingleTDSE tdse_hhg_1e14.yaml     # 1.3 s</pre></li>
+    <li><h3>Analyze</h3><p>Interface: <b>NewTDSE → Analyze data → tdse_hhg_1e14.h5</b>, then <i>Source term (harmonics)</i>, <i>Time-frequency map</i>, <i>Ehrenfest theorem</i>.</p></li>
+  </ol>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">02</span><h2>Results</h2></div>
+  <figure><img src="../assets/img/screens/tdse_results_hhg.webp" alt="Harmonic spectrum"><figcaption><b>Harmonic spectrum.</b> Odd harmonics, a plateau, and the cut-off near I<sub>p</sub> + 3.17 U<sub>p</sub> ≈ 35 eV, i.e. harmonic ≈ 22.</figcaption></figure>
+  <div class="grid2">
+    <figure><img src="../assets/img/screens/tdse_results_gabor.webp" alt="Gabor map"><figcaption><b>Time–frequency map</b>: a burst of harmonics every half cycle, highest at the center of the pulse.</figcaption></figure>
+    <figure><img src="../assets/img/screens/tdse_results_psi.webp" alt="Wave functions"><figcaption><b>Ground state and final wave function</b>: the ionized part spreads over the box.</figcaption></figure>
+  </div>
+  <div class="callout tip"><b class="ct">Check your run</b><p>The <i>Ehrenfest theorem</i> plot compares the second derivative of the dipole with the source term. On this run they agree to about 3·10⁻⁴.</p></div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">03</span><h2>Try next</h2></div>
+  <ul class="clean">
+    <li><b>Intensity</b>: <code>F0</code> 0.04 or 0.065 moves the cut-off (it grows with U<sub>p</sub> ∝ I λ²).</li>
+    <li><b>Gas</b>: <code>gas: "He"</code> (with <code>E_guess: -0.9</code>) gives a higher cut-off and a weaker signal.</li>
+    <li><b>Solver</b>: <code>TDSEtype: "DVR"</code> with <code>method: "Lanczos"</code> for the reference solver.</li>
+  </ul>
+</section>

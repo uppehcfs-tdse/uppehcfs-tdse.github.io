@@ -1,0 +1,95 @@
+<!--meta title="Installation" kicker="📦 Getting started" subtitle="ImperiumX needs only Python. NewTDSE and UPPE_TDSE are compiled once on your machine, after a single script has installed their libraries. The Interface is a ready-made application for Linux, Windows and macOS." -->
+
+<section>
+  <div class="sec-head"><span class="sec-num">01</span><h2>What you need</h2></div>
+  <div class="table-wrap glass">
+  <table>
+    <tr><th>Tool</th><th>Requirements</th><th>Platforms</th></tr>
+    <tr><td><b>ImperiumX</b></td><td>Python ≥ 3.10 (tested with 3.12)</td><td>Linux · macOS · Windows</td></tr>
+    <tr><td><b>NewTDSE</b></td><td>GCC ≥ 11 with gfortran, CMake ≥ 3.16, make</td><td>Linux · clusters (macOS and Windows/WSL: see below)</td></tr>
+    <tr><td><b>UPPE_TDSE</b></td><td>the same, plus MPI (Open MPI, installed by the script)</td><td>Linux · clusters (macOS and Windows/WSL: see below)</td></tr>
+    <tr><td><b>Interface</b></td><td>nothing to compile; Python ≥ 3.10 for its analysis kernels</td><td>Linux · Windows · macOS (Intel and Apple silicon)</td></tr>
+  </table>
+  </div>
+  <div class="badges">
+    <img alt="Kokkos 4.7.4" src="https://img.shields.io/badge/Kokkos-4.7.4-3b6fb6"> <img alt="Kokkos-Kernels 4.7.4" src="https://img.shields.io/badge/Kokkos--Kernels-4.7.4-3b6fb6"> <img alt="Kokkos-FFT 1.1.0" src="https://img.shields.io/badge/Kokkos--FFT-1.1.0-3b6fb6"> <img alt="FFTW 3.3.10" src="https://img.shields.io/badge/FFTW-3.3.10-3b6fb6"> <img alt="HDF5 1.14.0" src="https://img.shields.io/badge/HDF5-1.14.0-3b6fb6"> <img alt="OpenBLAS 0.3.29" src="https://img.shields.io/badge/OpenBLAS-0.3.29-3b6fb6"> <img alt="ARPACK-ng 3.9.1" src="https://img.shields.io/badge/ARPACK--ng-3.9.1-3b6fb6"> <img alt="yaml-cpp 0.7.0" src="https://img.shields.io/badge/yaml--cpp-0.7.0-3b6fb6"> <img alt="GSL 2.7.1" src="https://img.shields.io/badge/GSL-2.7.1-3b6fb6"> <img alt="Open MPI 4.1.6" src="https://img.shields.io/badge/Open%20MPI-4.1.6-3b6fb6">
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">02</span><h2>The libraries (C++ codes)</h2></div>
+  <p class="lead">One script builds every library of NewTDSE and UPPE_TDSE into <code>CodePhDAmadou/Libraries/</code>.
+    Libraries that are already there are skipped; each build writes its log in <code>Libraries/logs/</code>.</p>
+  <div class="tabset glass">
+    <div class="tab-panel" data-title="Linux">
+<pre data-lang="bash">cd CodePhDAmadou
+bash Libraries/Install_libs/install_local.sh     # 30–60 min the first time
+# OpenBLAS 0.3.29 · HDF5 1.14 · yaml-cpp 0.7.0 · GSL 2.7.1 · FFTW 3.3.10
+# Kokkos 4.7.4 (Serial + OpenMP) · Kokkos-Kernels 4.7.4 · Kokkos-FFT 1.1.0 · ARPACK-ng · Open MPI 4.1.6</pre>
+    </div>
+    <div class="tab-panel" data-title="macOS">
+      <p>Not tested during the PhD. Install GCC (with gfortran), CMake and Open MPI with Homebrew, then follow the
+        Linux steps with the GCC compilers (Apple clang has no OpenMP by default):</p>
+<pre data-lang="bash">brew install gcc cmake open-mpi
+export CC=gcc-14 CXX=g++-14 FC=gfortran-14
+bash Libraries/Install_libs/install_local.sh</pre>
+    </div>
+    <div class="tab-panel" data-title="Windows (WSL)">
+      <p>Not tested during the PhD. Install WSL 2 with Ubuntu and follow the Linux steps inside it. The Interface for
+        Windows can then read the results from the WSL folder (<code>\\wsl$\Ubuntu\home\…</code>).</p>
+<pre data-lang="powershell">wsl --install -d Ubuntu</pre>
+    </div>
+    <div class="tab-panel" data-title="Cluster">
+      <p>Load the compiler and MPI modules of the cluster first; <code>scripts/necessary_modules.sh</code> of each code
+        lists those used on the PhD clusters. The installer skips libraries that a module already provides.</p>
+<pre data-lang="bash">module load compilers/gcc/13.2.0 mpi/openmpi/4.1.6     # example
+bash Libraries/Install_libs/install_externals.sh</pre>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">03</span><h2>Compile the codes</h2></div>
+  <div class="grid2">
+    <div class="card glass">
+      <h3>NewTDSE</h3>
+<pre data-lang="bash">cd CodePhDAmadou/NewTDSE
+scripts/build.sh -b openmp
+ls BuildFolder/build/bin_openmp/
+# runSingleTDSE runTISE runFieldTDSE …</pre>
+    </div>
+    <div class="card glass">
+      <h3>UPPE_TDSE</h3>
+<pre data-lang="bash">cd CodePhDAmadou/UPPE_TDSE
+scripts/build_project.sh openmp
+ls BuildFolder/build_local/bin_OPENMP/
+# runUPPE runABINITIO</pre>
+    </div>
+  </div>
+  <div class="callout warn"><b class="ct">Guix or Conda compilers in your shell</b><p>If the build stops with errors in <code>~/.guix-profile/include/c++/…</code> (or another foreign compiler), build in a clean environment that keeps only the library path:</p>
+<pre data-lang="bash">env -i PATH=/usr/bin:/bin HOME=$HOME LIBRARY_PATH=$LIBRARY_PATH scripts/build_project.sh openmp</pre></div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">04</span><h2>ImperiumX (Python)</h2></div>
+<pre data-lang="bash">cd CodePhDAmadou/ImperiumX
+python3 -m venv .venv &amp;&amp; . .venv/bin/activate        # optional
+python3 -m pip install -r requirements.txt
+# numpy 2.3.3 · scipy 1.16.2 · h5py 3.14.0 · PyYAML 6.0.2 · matplotlib 3.10.6 · CoolProp 7.0.0 · alive-progress · customtkinter</pre>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">05</span><h2>The Interface</h2></div>
+  <div class="table-wrap glass">
+  <table>
+    <tr><th>Platform</th><th>Package</th><th>Start</th></tr>
+    <tr><td>Linux</td><td><code>interface.AppImage</code> (135 MB) or <code>interface-linux-x64.zip</code></td><td><code>chmod +x interface.AppImage &amp;&amp; ./interface.AppImage</code>, or <code>Interface/run-interface.sh</code></td></tr>
+    <tr><td>Windows 10 / 11</td><td><code>interface-windows-x64.zip</code> (170 MB)</td><td>unzip, double-click <code>Interface.exe</code> (SmartScreen: <i>More info → Run anyway</i>)</td></tr>
+    <tr><td>macOS Intel / Apple silicon</td><td><code>interface-macos-x64.zip</code> / <code>-arm64.zip</code></td><td>unzip; first time: right-click → <i>Open</i>, or <code>xattr -dr com.apple.quarantine Interface.app</code></td></tr>
+  </table>
+  </div>
+  <p>At the first start, open <b>Settings</b>: choose the workspace, press <b>Set up Python environment</b>, and give the
+    folders of the codes (ImperiumX <code>src/</code>, the NewTDSE and UPPE_TDSE build folders). Without them the
+    application is a viewer of results. See <a href="interface.html">the Interface page</a>.</p>
+  <figure><img src="../assets/img/screens/settings.webp" alt="Settings page"><figcaption><b>Settings.</b> Workspace, Python, folders of the codes, default threads and MPI processes, cluster.</figcaption></figure>
+</section>

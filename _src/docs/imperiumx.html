@@ -1,0 +1,101 @@
+<!--meta title="ImperiumX" htitle="<span class='g1'>ImperiumX</span> — multimode UPPE with ad hoc sources" kicker="🌈 The codes" subtitle="The Python solver of the propagation of ultrashort pulses in gas-filled capillaries, with phenomenological nonlinear source terms. It produced the propagations of Chapters 1 to 3 of the manuscript." pills="Python ≥ 3.10|NumPy · SciPy · h5py|Kerr · THG · ionization · plasma|OAM" -->
+
+<div class="badges">
+  <img alt="language Python" src="https://img.shields.io/badge/language-Python%20%E2%89%A5%203.10-e67e22"> <img alt="platforms" src="https://img.shields.io/badge/platforms-linux%20%7C%20osx%20%7C%20win-2e86c1"> <img alt="NumPy 2.3.3" src="https://img.shields.io/badge/NumPy-2.3.3-3b6fb6"> <img alt="SciPy 1.16.2" src="https://img.shields.io/badge/SciPy-1.16.2-3b6fb6"> <img alt="h5py 3.14.0" src="https://img.shields.io/badge/h5py-3.14.0-3b6fb6"> <img alt="CoolProp 7.0.0" src="https://img.shields.io/badge/CoolProp-7.0.0-3b6fb6">
+</div>
+
+<section>
+  <div class="sec-head"><span class="sec-num">01</span><h2>What it does</h2></div>
+  <div class="grid2">
+    <div class="card glass">
+      <p class="mini-title">Physics</p>
+      <ul class="clean">
+        <li><b>Modal basis</b> of the capillary: EH, HE, TE, TM, or fixed-charge LP / OAM modes, with their propagation and loss constants.</li>
+        <li><b>Nonlinear terms</b> on the transverse grid: Kerr effect, third harmonic, photo-ionization (PPT, ADK-type "TL", Malvache tables), plasma dispersion and losses.</li>
+        <li><b>Gases</b> He, Ne, Ar, Kr, Xe; constant pressure or gradients; fused-silica cladding.</li>
+      </ul>
+    </div>
+    <div class="card glass">
+      <p class="mini-title">Numerics</p>
+      <ul class="clean">
+        <li><b>Split-step</b> scheme: linear part in the spectral domain, nonlinear terms on the (r, θ) grid, projection back on the modes.</li>
+        <li><b>Step control</b> by step-wise convergence (<code>swc</code>) or by the nonlinear phase per step (<code>intB</code>).</li>
+        <li><b>Order</b>: first order by default; RK2 and Richardson variants are second order.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">02</span><h2>Run it</h2></div>
+  <div class="tabset glass">
+    <div class="tab-panel" data-title="Command line">
+<pre data-lang="bash">cd ImperiumX/src
+python3 runUPPE.py ../configs/config_He_400mbar_400uJ.yaml     # one run
+python3 runUPPE.py scan.yaml --midx 3                          # element 3 of a scan (multirun section)
+python3 UPPE_GUI_new.py &lt;data_*.h5&gt;                            # stand-alone post-processing window</pre>
+    </div>
+    <div class="tab-panel" data-title="Interface">
+      <p>Choose <b>ImperiumX</b> in the sidebar. The Inputs page shows every parameter with its unit and help, checks the
+        input and estimates the soliton order, fission length and dispersive-wave wavelength. <b>Preview</b> draws the
+        pulse, the dispersion, the modes, the grid and the ionization rates.</p>
+      <figure><img src="../assets/img/screens/imx_inputs.webp" alt="ImperiumX input form"><figcaption><b>Inputs.</b> The form of an ImperiumX input, with checks and estimates on the right.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">03</span><h2>Input file</h2></div>
+<pre data-lang="yaml">simulation:
+  lambda0:   800e-9      # central wavelength (m)
+  gas:       "He"
+  radius:    125e-6      # core radius (m)
+  L:         3.0         # fiber length (m)
+  tfwhm:     10e-15      # pulse duration (s)
+  energy:    400e-6      # J
+  pressure:  0.4         # bar
+  env_shape: "Sech"
+  nEH:       1           # EH11 mode
+  nr: 5
+  ntheta: 2
+  nt: 2048
+  Tmax: 200e-15
+  Nz_max: 401            # recorded positions
+  with_kerr: true
+  withTHG: false
+  with_ion: true
+  ion_model: "PPT"
+  withLPA: true
+  cv_type: "swc"
+  eps_abs: 0.2
+  Folder: "../Data/Soliton_He_800nm_python/"
+multirun:                # optional: one element per run (--midx i)
+  energy: [200e-6, 300e-6, 400e-6]</pre>
+  <p>Every key, with its type and default, is in <a href="inputs.html">Input files</a>.</p>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">04</span><h2>Results</h2></div>
+  <div class="grid2">
+    <figure><img src="../assets/img/screens/imx_results_spectrum_z.webp" alt="Spectrum versus z"><figcaption><b>Spectrum versus z</b>: broadening, compression near 2 m, dispersive wave at 150 nm.</figcaption></figure>
+    <figure><img src="../assets/img/screens/imx_results_intensity_z.webp" alt="Intensity versus z"><figcaption><b>Intensity versus z</b>: self-compression and soliton fission.</figcaption></figure>
+    <figure><img src="../assets/img/screens/imx_results_spectrogram.webp" alt="Spectrogram"><figcaption><b>Spectrogram</b> of the output pulse.</figcaption></figure>
+    <figure><img src="../assets/img/screens/imx_results_transmission.webp" alt="Transmission"><figcaption><b>Transmission</b> along the fiber (34 % at 3 m).</figcaption></figure>
+    <figure><img src="../assets/img/screens/imx_results_phases.webp" alt="Nonlinear phases"><figcaption><b>Nonlinear phases</b>: Kerr and plasma.</figcaption></figure>
+    <figure><img src="../assets/img/screens/imx_results_transverse.webp" alt="Fluence map"><figcaption><b>Fluence</b> in the fiber section at the output.</figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">05</span><h2>Performance</h2></div>
+  <div class="table-wrap glass">
+  <table>
+    <tr><th>Soliton case (1 mode, n<sub>r</sub> 5 × n<sub>θ</sub> 2, n<sub>t</sub> 2048, 3 m)</th><th class="num-cell">Wall-clock time</th></tr>
+    <tr><td>ImperiumX, default threads</td><td class="num-cell">145 s</td></tr>
+    <tr><td>ImperiumX, 1 thread</td><td class="num-cell">138 s</td></tr>
+    <tr class="hl"><td>UPPE_TDSE runUPPE (same physics, n<sub>r</sub> 8), 6 threads</td><td class="num-cell">7 s</td></tr>
+  </table>
+  </div>
+  <p>Multithreaded BLAS does not speed ImperiumX up: run independent cases in parallel, or use
+    <a href="uppe_tdse.html">runUPPE</a>, which reads the same input keys.</p>
+</section>

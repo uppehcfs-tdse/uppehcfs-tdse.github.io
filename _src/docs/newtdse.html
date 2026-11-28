@@ -1,0 +1,88 @@
+<!--meta title="NewTDSE" htitle="<span class='g1'>NewTDSE</span> — one atom in a strong laser field" kicker="⚛️ The codes" subtitle="A one-dimensional single-active-electron solver of the time-independent and time-dependent Schrödinger equations, used alone and as the atom of every cell of the coupled code UPPE_TDSE." pills="C++20|Kokkos|Numerov · FE-DVR|High harmonics|χ⁽¹⁾ · χ⁽³⁾" -->
+
+<div class="badges">
+  <img alt="language C++20" src="https://img.shields.io/badge/language-C%2B%2B20-e67e22"> <img alt="platforms" src="https://img.shields.io/badge/platforms-linux%20%7C%20macOS%20%7C%20Windows%20(WSL)%20%7C%20clusters-2e86c1"> <img alt="Kokkos 4.7.4" src="https://img.shields.io/badge/Kokkos-4.7.4-3b6fb6"> <img alt="Kokkos-FFT 1.1.0" src="https://img.shields.io/badge/Kokkos--FFT-1.1.0-3b6fb6"> <img alt="HDF5 1.14.0" src="https://img.shields.io/badge/HDF5-1.14.0-3b6fb6"> <img alt="ARPACK-ng 3.9.1" src="https://img.shields.io/badge/ARPACK--ng-3.9.1-3b6fb6">
+</div>
+
+<section>
+  <div class="sec-head"><span class="sec-num">01</span><h2>Two solvers</h2></div>
+  <div class="grid2">
+    <div class="card glass"><span class="num">production</span><h3 style="margin-top:10px">Numerov</h3>
+      <p>Uniform grid, split-step Crank–Nicolson propagator (tridiagonal products and solves, unitary). Used in all the
+        coupled runs of the manuscript. About a second for 29 000 time steps on 2000 points.</p></div>
+    <div class="card glass"><span class="num">reference</span><h3 style="margin-top:10px">FE-DVR</h3>
+      <p>Finite elements with Gauss–Lobatto points, optional exterior complex scaling, short-iterative Lanczos
+        propagator. Ground state by full diagonalization (cached per process in the coupled code).</p></div>
+  </div>
+  <p>Model potentials: soft-core (<code>SC</code>), soft-core with one bound state (<code>MSC</code>), screened
+    soft-core (<code>SSC</code>), modulated soft-core (<code>SCMOD</code>), for H, He, Ne, Ar, Kr and Xe.</p>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">02</span><h2>Executables</h2></div>
+  <div class="table-wrap glass">
+  <table>
+    <tr><th>Executable</th><th>Purpose</th></tr>
+    <tr><td><code>runTISE</code>, <code>runTISEfromHDF5</code></td><td>eigenstates, eigenvalues, oscillator strengths, χ⁽¹⁾ and χ⁽³⁾</td></tr>
+    <tr><td><code>runSingleTDSE</code></td><td>one atom, analytical pulse or field file</td></tr>
+    <tr><td><code>runFieldTDSE</code>, <code>runNumFieldTDSE</code>, <code>runSingleTDSEfromHDF5</code></td><td>one atom, tabulated field</td></tr>
+    <tr><td><code>runMultipleTDSEjob</code>, <code>runMultipleOMPTDSE</code>, <code>runMultipleMPITDSE</code>, <code>runHybridMPIOMPTDSE</code></td><td>batches of independent atoms (threads, MPI, MPI + OpenMP)</td></tr>
+  </table>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">03</span><h2>Run it</h2></div>
+  <div class="tabset glass">
+    <div class="tab-panel" data-title="Command line">
+<pre data-lang="bash">cd NewTDSE/docs/examples
+B=../../BuildFolder/build/src
+OMP_NUM_THREADS=1 $B/runTISE       tise_default.yaml
+OMP_NUM_THREADS=1 $B/runSingleTDSE tdse_hhg_1e14.yaml</pre>
+    </div>
+    <div class="tab-panel" data-title="Interface">
+      <p>Choose <b>NewTDSE</b>; the form groups the atom and potential, the grid, the pulse, the time grid and the solver.
+        The right column gives the peak intensity, the ponderomotive energy, the Keldysh parameter, the cut-off and the grid spacing.</p>
+      <div class="grid2">
+        <figure><img src="../assets/img/screens/tdse_inputs.webp" alt="TDSE input"><figcaption><b>TDSE input.</b></figcaption></figure>
+        <figure><img src="../assets/img/screens/tdse_inputs_tise.webp" alt="TISE input"><figcaption><b>TISE input.</b></figcaption></figure>
+      </div>
+    </div>
+  </div>
+<pre data-lang="yaml">gas: "Ar"
+potchoice: "SC"
+E_guess: -0.58
+xmax: 400.0
+Nx: 2000
+F0: 0.0534          # peak field (a.u.), 1e14 W/cm²
+omega: 0.057        # 800 nm
+Nc: 8               # optical cycles (time window: Nc cycles when Tmax is not given)
+param_env: 2        # sin² envelope
+dt: 3e-2
+TDSEtype: "Numerov"
+epsabs: -1.0        # fixed step
+output_file: "tdse_hhg_1e14.h5"</pre>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">04</span><h2>Results</h2></div>
+  <div class="grid2">
+    <figure><img src="../assets/img/screens/tdse_results_hhg.webp" alt="Harmonic spectrum"><figcaption><b>Harmonic spectrum</b> of argon at 10¹⁴ W/cm²: plateau and cut-off near harmonic 22.</figcaption></figure>
+    <figure><img src="../assets/img/screens/tdse_results_gabor.webp" alt="Gabor map"><figcaption><b>Time–frequency map</b>: one burst of harmonics per half cycle.</figcaption></figure>
+    <figure><img src="../assets/img/screens/tdse_results_ehrenfest.webp" alt="Ehrenfest check"><figcaption><b>Ehrenfest check</b>: the second derivative of the dipole against the source term.</figcaption></figure>
+    <figure><img src="../assets/img/screens/tdse_results_tise_osc.webp" alt="Oscillator strengths"><figcaption><b>Oscillator strengths</b> and the sum rule (TISE).</figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">05</span><h2>Performance</h2></div>
+  <div class="table-wrap glass">
+  <table>
+    <tr><th>runSingleTDSE, 8-cycle pulse, 29 400 steps</th><th class="num-cell">1 thread</th><th class="num-cell">2 threads</th><th class="num-cell">4 threads</th></tr>
+    <tr><td>Numerov, 2000 points</td><td class="num-cell">1.45 s</td><td class="num-cell">1.31 s</td><td class="num-cell">1.35 s</td></tr>
+    <tr><td>FE-DVR, 1599 points (includes ≈ 16 s of diagonalization)</td><td class="num-cell">23.3 s</td><td class="num-cell">20.5 s</td><td class="num-cell">19.7 s</td></tr>
+    <tr><td>TISE (runTISE, 1000 points)</td><td class="num-cell">0.6 s</td><td class="num-cell">—</td><td class="num-cell">—</td></tr>
+  </table>
+  </div>
+  <div class="callout tip"><b class="ct">One thread per atom</b><p>A 1D grid of a few thousand points is too small for threads. Run many atoms in parallel instead (batch executables, or UPPE_TDSE with MPI).</p></div>
+</section>

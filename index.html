@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<!--
+  @file    index.html
+  @brief   Landing page of the UPPEHCFs-TDSE website.
+  @author  Amadou DIALLO (PhD, CELIA)
+  @supervisors Fabrice CATOIRE and Dominique DESCAMPS
+  @copyright Copyright (c) 2026 Amadou DIALLO, CELIA (CEntre Lasers Intenses et Applications). All rights reserved.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UPPEHCFs-TDSE · ultrashort pulses in gas-filled hollow-core fibers</title>
+<meta name="description" content="UPPEHCFs-TDSE: multimode UPPE solvers for gas-filled hollow-core fibers, with ad hoc nonlinear models or ab initio coupling to the time-dependent Schrödinger equation.">
+<meta name="author" content="Amadou DIALLO">
+<link rel="icon" href="assets/img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;700&family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+<style>
+  .wordmark { display: flex; align-items: center; gap: 22px; }
+  .wordmark img { width: clamp(64px, 8vw, 104px); filter: drop-shadow(0 6px 22px rgba(0,0,0,.6)); }
+  .wordmark h1 { font-family: Ubuntu, sans-serif; font-weight: 700; font-size: clamp(2.4rem, 6.2vw, 5rem); letter-spacing: .01em; margin: 0; color: #f7f3e6; text-shadow: 0 4px 26px rgba(0,0,0,.65); }
+  .wordmark h1 span { background: linear-gradient(95deg, #e1b94a 0%, #b7b54a 50%, #8da44a 100%); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; filter: drop-shadow(0 4px 18px rgba(0,0,0,.55)); }
+  .two { display: inline-flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  .two b { padding: 2px 12px; border-radius: 999px; font-weight: 700; font-size: .92em; }
+  .two .ah { background: rgba(225,185,74,.22); color: #f0d27a; border: 1px solid rgba(225,185,74,.45); }
+  .two .ai { background: rgba(181,196,106,.20); color: #d4e08e; border: 1px solid rgba(181,196,106,.45); }
+</style>
+</head>
+<body class="landing">
+<div class="hero-bg" role="img" aria-label="Simulation results: spectrum of a soliton in a helium-filled capillary, capillary modes, an OAM beam, a hollow-core fiber with a breathing soliton, and TDSE dipole response and harmonic spectrum"></div>
+<main class="landing-wrap">
+  <div class="wordmark"><img src="assets/img/mark.svg" alt=""><h1>UPPE<span>HCFs</span>-TDSE</h1></div>
+  <p class="landing-tag">Ultrashort laser pulses in gas-filled hollow-core fibers, simulated with a multimode unidirectional
+    propagation equation — with <span class="two"><b class="ah">ad hoc</b></span> nonlinear models, or
+    <span class="two"><b class="ai">ab initio</b></span> with one Schrödinger equation per point of the fiber.</p>
+  <div class="landing-btns">
+    <a class="lbtn" href="docs/index.html">documentation</a>
+    <a class="lbtn" href="tutorials/index.html">tutorials</a>
+    <a class="lbtn" href="source.html">source repository <small>(upon request)</small></a>
+    <a class="lbtn ghost" href="docs/interface.html">desktop interface <small>(Linux · Windows · macOS)</small></a>
+  </div>
+  <div class="landing-codes"><span>ImperiumX</span><span>NewTDSE</span><span>UPPE_TDSE</span><span>Interface</span></div>
+  <p class="landing-note">Developed at <a href="https://www.celia.u-bordeaux.fr" target="_blank" rel="noopener">CELIA</a>
+    (CEntre Lasers Intenses et Applications, University of Bordeaux – CNRS – CEA) by
+    <a href="https://amadou38.github.io" target="_blank" rel="noopener">Amadou DIALLO</a> during the PhD supervised by
+    Fabrice CATOIRE and Dominique DESCAMPS.</p>
+</main>
+<div class="landing-foot">© 2026 Amadou DIALLO, CELIA (CEntre Lasers Intenses et Applications). All rights reserved.</div>
+</body>
+</html>

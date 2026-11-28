@@ -1,0 +1,78 @@
+<!--meta title="Architecture & build" kicker="🛠️ Developers" subtitle="How the codes are organized, how a run proceeds inside them, and how to rebuild them after a change. For people who have the sources (available upon request)." -->
+
+<section>
+  <div class="sec-head"><span class="sec-num">01</span><h2>Repository layout</h2></div>
+<pre data-lang="text">CodePhDAmadou/
+├── ImperiumX/     src/ (runUPPE.py, ImperiumX.py, FiberModes.py, Numericaltoolkits.py, …), srcinterface/, configs/
+├── NewTDSE/       src/ (tdse_solver_numerov.*, tdse_solver_dvr.*, tridiag.*, run*.cpp), includes/, scripts/
+├── UPPE_TDSE/     src/adhoc/ (runUPPE), src/abinitio/ (runABINITIO), src/fibermodes, meshgrid, inputfields,
+│                  TDSE/ (builds tdse_lib from the NewTDSE sources), scripts/build_project.sh
+├── Interfaces/    Interface/ (electron/, src/, python/ kernels), TDSEinterface/, PyadhocInterface/
+└── Libraries/     Install_libs/install_local.sh and the installed libraries</pre>
+  <p>Each code folder has a <code>Readme_userOnly.md</code> (install and use) and a <code>Readme_dev.md</code> (architecture,
+    build, checks), and every source file carries a Doxygen header (<code>doxygen Doxyfile</code> → <code>docs/html</code>).</p>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">02</span><h2>Inside the codes</h2></div>
+  <div class="tabset glass">
+    <div class="tab-panel" data-title="runUPPE / ImperiumX">
+<pre data-lang="text">input YAML (+ multirun[i]) → output folder, copy of the input
+  → grids (t, ω, r Gauss–Legendre, θ) → modal basis, β(ω), α(ω) → gas → input pulse projected on the modes
+  → loop over z (step-wise control):
+       half dispersion (spectral) → modes → grid → Kerr + THG + ionization + plasma → grid → modes → half dispersion
+  → data_&lt;input&gt;.h5</pre>
+      <p>runUPPE implements the same scheme with Kokkos: loops over (…, n<sub>t</sub>) use tiles along t, FFTs reuse cached
+        FFTW plans, and the time derivative is fused into the nonlinear kernels.</p>
+    </div>
+    <div class="tab-panel" data-title="runABINITIO">
+<pre data-lang="text">MPI_Init → inputs (macroscopic + TDSE) → grid, modes, field, χ⁽¹⁾ model
+  → loop over z (scheme swc_new):
+       linear part → field on the grid → cells dealt round-robin to the ranks
+       → each rank: TDSE of its cells (tdse_lib) → MPI_Gatherv → broadcast of the response
+       → linear subtraction → projection on the modes → windows → step control → checkpoint
+  → MPI_Finalize</pre>
+    </div>
+    <div class="tab-panel" data-title="NewTDSE">
+<pre data-lang="text">create_tdse_solver(yaml)  →  Numerov | DVR (std::variant)
+  initialize → ground state (inverse iteration | diagonalization, cached per process)
+  → set_external_field(E, t) → Fourier interpolation, vector potential
+  → time loop: Strang split (phase · Crank–Nicolson / Lanczos · phase) → observables on the kept steps
+  → get_Sourceterm / get_Dipole / get_Momentum, HDF5 output</pre>
+    </div>
+    <div class="tab-panel" data-title="Interface">
+<pre data-lang="text">Electron main process: settings, window, runs (local queue, logs), cluster (ssh, sbatch)
+  ⇄ one Python kernel per code (JSON lines): form schema, read / write YAML, run command, plots
+  ⇄ TypeScript page: Home, Inputs, Runs, Analyze data, Settings</pre>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">03</span><h2>Building after a change</h2></div>
+  <div class="tabset glass">
+    <div class="tab-panel" data-title="UPPE_TDSE">
+<pre data-lang="bash">cd UPPE_TDSE
+scripts/build_project.sh openmp              # configure once, then make; → BuildFolder/build_local/bin_OPENMP/
+scripts/build_project.sh --clean openmp      # after adding or removing source files</pre>
+    </div>
+    <div class="tab-panel" data-title="NewTDSE">
+<pre data-lang="bash">cd NewTDSE
+scripts/build.sh -b openmp                   # or: cd BuildFolder/build &amp;&amp; make -j8
+# keep UPPE_TDSE/TDSE/src identical to NewTDSE/src (only CMakeLists.txt differs)
+diff -rq ../NewTDSE/src ../UPPE_TDSE/TDSE/src</pre>
+    </div>
+    <div class="tab-panel" data-title="ImperiumX">
+<pre data-lang="bash">cd ImperiumX
+python3 tools/sync_srcinterface.py --check   # differences between src/ and the copy used by the Interface
+python3 tools/sync_srcinterface.py           # copy them</pre>
+    </div>
+    <div class="tab-panel" data-title="Interface">
+<pre data-lang="bash">cd Interfaces/Interface
+npm install                # once (Node.js ≥ 20)
+npm run app                # development run
+npm test                   # kernel + first step of runABINITIO
+npm run dist               # AppImage + Linux / Windows / macOS zips</pre>
+    </div>
+  </div>
+</section>

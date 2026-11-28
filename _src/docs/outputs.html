@@ -1,0 +1,41 @@
+<!--meta title="Output files" kicker="🗂️ Reference" subtitle="All the results are HDF5 files, read by the Interface and easy to open with h5py." -->
+
+<section>
+  <div class="sec-head"><span class="sec-num">01</span><h2>ImperiumX and runUPPE</h2></div>
+  <p><code>&lt;Folder&gt;/data_&lt;input&gt;.h5</code> and a copy of the input (scan run <i>i</i>: <code>_midx_&lt;i&gt;</code>).</p>
+  <table>
+    <tr><th>Dataset</th><th>Content</th></tr>
+    <tr><td><code>UPPE_inputs/*</code></td><td>every input key, dispersion and nonlinear lengths, soliton order, input energy, number of modes</td></tr>
+    <tr><td><code>UPPE_outputs/Uzmt</code></td><td>modal amplitudes U<sub>m</sub>(z, t), shape (N<sub>z</sub>, n<sub>mode</sub>, n<sub>t</sub>)</td></tr>
+    <tr><td><code>UPPE_outputs/z</code>, <code>z_cv</code>, <code>Nzstep_cv</code>, <code>Errors_cv</code></td><td>positions and step-control diagnostics</td></tr>
+    <tr><td><code>UPPE_outputs/Emode</code>, <code>E_guided_v</code>, <code>Transmission</code></td><td>energy per mode, guided energy, transmission (%)</td></tr>
+    <tr><td><code>UPPE_outputs/NE</code>, <code>Izr_t0</code>, <code>Nezr_tmax</code></td><td>electron density, radial profiles</td></tr>
+    <tr><td><code>UPPE_outputs/IntB_Kerr</code>, <code>IntB_Ion</code>, <code>EnergyDUV</code>, <code>CPUtime</code></td><td>nonlinear phases, energy in the dispersive-wave band, run time</td></tr>
+  </table>
+<pre data-lang="python">import h5py, numpy as np
+f = h5py.File("data_config_He_400mbar_400uJ.h5")
+U = np.asarray(f["UPPE_outputs/Uzmt"])            # (Nz, nmode, nt)
+z = np.asarray(f["UPPE_outputs/z"])
+spectrum = (np.abs(np.fft.fftshift(np.fft.fft(U, axis=-1), axes=-1))**2).sum(axis=1)</pre>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">02</span><h2>runABINITIO</h2></div>
+  <table>
+    <tr><th>File</th><th>Content</th></tr>
+    <tr><td><code>checkpoints/maxwell_checkpoint_step_&lt;k&gt;.h5</code></td><td>modal amplitudes after step k (<code>outputs/Uzmt</code>, <code>outputs/Uzmt_field</code>), position</td></tr>
+    <tr><td><code>dataSimulation.h5</code></td><td>inputs, grid, accepted steps</td></tr>
+    <tr><td><code>config.yaml</code>, <code>tdse_config.yaml</code>, <code>ngas_sq.txt</code></td><td>copies of the inputs, refractive index of the gas</td></tr>
+    <tr><td><code>log_&lt;input&gt;.out</code></td><td>progress (<code>step = k/N</code>) and time per process (Interface runs)</td></tr>
+  </table>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">03</span><h2>NewTDSE</h2></div>
+  <table>
+    <tr><th>Group</th><th>Datasets</th></tr>
+    <tr><td><code>TDSE_inputs</code></td><td><code>Efield</code>, <code>tgrid</code>, <code>x</code>, <code>potential</code>, <code>psi_gs</code>, parameters</td></tr>
+    <tr><td><code>TDSE_outputs</code></td><td><code>Position</code>, <code>Momentum</code>, <code>GradV</code>, <code>Sourceterm</code>, <code>Population</code>, <code>Ionproba</code>, <code>psi</code></td></tr>
+    <tr><td><code>TISE_outputs</code></td><td><code>E_states</code>, <code>Psi_states</code>, <code>x</code></td></tr>
+  </table>
+</section>

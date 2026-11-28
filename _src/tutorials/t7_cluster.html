@@ -1,0 +1,42 @@
+<!--meta title="Tutorial 7 · Running on a cluster" htitle="Running on a <span class='g1'>cluster</span>" kicker="🎓 Tutorial 7 · Slurm · MPI" subtitle="Write and submit Slurm jobs for the three codes, turn a scan into an array job, place the MPI processes, and bring the results back." pills="20 min|Slurm|MPI" -->
+
+<section>
+  <div class="sec-head"><span class="sec-num">01</span><h2>From the Interface</h2></div>
+  <ol class="steps-list">
+    <li><h3>Configure</h3><p><b>Settings → Cluster</b>: host, local and remote folders, partition, time, memory, CPUs. An ssh key must allow a password-less connection.</p></li>
+    <li><h3>Submit</h3><p>Open an input, press <b>Cluster</b>: the Interface writes <code>slurm/&lt;input&gt;.sh</code>, copies the input and runs <code>sbatch</code>. A scan becomes one array job.</p></li>
+    <li><h3>Follow and fetch</h3><p><b>Runs</b> shows the job (<i>Refresh cluster</i>); the download button copies the results and logs back.</p></li>
+  </ol>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">02</span><h2>By hand</h2></div>
+  <div class="tabset glass">
+    <div class="tab-panel" data-title="runABINITIO">
+<pre data-lang="bash">#!/bin/bash
+#SBATCH -J abinitio
+#SBATCH --ntasks=30               # one process per cell (nr 15 × ntheta 2)
+#SBATCH --cpus-per-task=1
+#SBATCH -t 1-00:00:00
+export OMP_NUM_THREADS=1 OMP_PLACES=cores OMP_PROC_BIND=close
+mpirun -n 30 --map-by core --bind-to core runABINITIO macro.yaml tdse.yaml
+# resubmit with "restart: latest" if the time limit stops the job</pre>
+    </div>
+    <div class="tab-panel" data-title="ImperiumX scan">
+<pre data-lang="bash">#!/bin/bash
+#SBATCH -J scan
+#SBATCH --array=0-9
+#SBATCH -c 1
+cd ImperiumX/src
+python3 runUPPE.py scan.yaml --midx $SLURM_ARRAY_TASK_ID</pre>
+    </div>
+    <div class="tab-panel" data-title="runUPPE">
+<pre data-lang="bash">#!/bin/bash
+#SBATCH -J runuppe
+#SBATCH -c 8
+export OMP_NUM_THREADS=8 OMP_PROC_BIND=close OMP_PLACES=cores
+runUPPE input.yaml</pre>
+    </div>
+  </div>
+  <div class="callout tip"><b class="ct">Rebuild on the cluster</b><p>Compile the codes on the cluster itself (its compilers and MPI): <code>scripts/build_project.sh openmp</code> after loading the modules listed in <code>scripts/necessary_modules.sh</code>.</p></div>
+</section>

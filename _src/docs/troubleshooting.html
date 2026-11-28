@@ -1,0 +1,37 @@
+<!--meta title="Troubleshooting" kicker="🩺 Reference" subtitle="The problems met most often, and their solutions." -->
+
+<section>
+  <div class="sec-head"><span class="sec-num">01</span><h2>Building</h2></div>
+  <table>
+    <tr><th>Problem</th><th>Solution</th></tr>
+    <tr><td>errors in <code>~/.guix-profile/include/c++/type_traits</code>, glibc symbol errors</td><td>build in a clean environment: <code>env -i PATH=/usr/bin:/bin HOME=$HOME LIBRARY_PATH=$LIBRARY_PATH scripts/build_project.sh openmp</code></td></tr>
+    <tr><td><code>cannot find -llapackpp</code> / <code>-lblaspp</code> at link time</td><td>keep <code>LIBRARY_PATH</code> of your shell (it contains the LAPACK++ / BLAS++ folders)</td></tr>
+    <tr><td>a new source file is not compiled</td><td>re-run CMake: <code>scripts/build_project.sh --clean openmp</code></td></tr>
+  </table>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">02</span><h2>Running</h2></div>
+  <table>
+    <tr><th>Problem</th><th>Solution</th></tr>
+    <tr><td><code>Cannot open oscillator strengths file</code> (runABINITIO)</td><td>set <code>subtraction.oscillator_file</code>; the Interface fills it with the file of the TDSE input</td></tr>
+    <tr><td>an ab initio run is much slower than the benchmarks</td><td>check 1 thread per TDSE, processes ≤ physical cores, no conflicting <code>OMP_PROC_BIND</code></td></tr>
+    <tr><td>NewTDSE: the time axis stops after one optical cycle</td><td>build older than 2026-11-28: rebuild, or give <code>Tmax</code></td></tr>
+    <tr><td>ImperiumX: <code>ModuleNotFoundError</code></td><td><code>python3 -m pip install -r requirements.txt</code></td></tr>
+    <tr><td>the result folder is not where expected</td><td>a relative <code>Folder</code> is taken from the folder where the code runs</td></tr>
+  </table>
+  <div class="callout danger"><b class="ct">Results made before 2026-11-28</b><p>Three bugs were fixed: the Numerov TDSE used the argon potential gradient for every gas in the acceleration form; the FE-DVR source term was missing its atomic term; FE-DVR arrays could contain uninitialized points when <code>Nx</code> was larger than the DVR grid. Acceleration-form runs with gases other than argon, or with the FE-DVR solver, must be redone.</p></div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">03</span><h2>The Interface</h2></div>
+  <table>
+    <tr><th>Problem</th><th>Solution</th></tr>
+    <tr><td>Linux: the AppImage does not start (FUSE)</td><td>install <code>libfuse2</code>, or use the zip and <code>run-interface.sh</code></td></tr>
+    <tr><td>Linux: sandbox helper error</td><td>start with <code>run-interface.sh</code> (it passes <code>--no-sandbox</code>)</td></tr>
+    <tr><td>macOS: "Interface is damaged"</td><td><code>xattr -dr com.apple.quarantine Interface.app</code></td></tr>
+    <tr><td>Windows: SmartScreen blocks the app</td><td><i>More info → Run anyway</i></td></tr>
+    <tr><td>viewer mode, no Run button</td><td>give the folder of the code in Settings, then restart</td></tr>
+    <tr><td>Python kernel error</td><td>Settings → Set up Python environment</td></tr>
+  </table>
+</section>

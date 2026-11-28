@@ -1,0 +1,73 @@
+<!--meta title="Overview" htitle="Simulating ultrashort pulses in <span class='g1'>gas-filled hollow-core fibers</span>" kicker="📚 Documentation" subtitle="UPPEHCFs-TDSE is a family of codes written during the PhD of Amadou DIALLO at CELIA: multimode propagation of intense, few-cycle pulses in capillaries filled with a noble gas, from fast ad hoc models to an ab initio coupling with the time-dependent Schrödinger equation." pills="Multimode UPPE|Hollow-core capillaries|Soliton dynamics|High harmonics|OAM beams|MPI + Kokkos" -->
+
+<section>
+  <div class="sec-head"><span class="sec-num">01</span><h2>Two ways to describe the gas</h2></div>
+  <div class="grid2">
+    <div class="card glass">
+      <span class="ico">🌈</span>
+      <div class="pills" style="margin:0 0 8px"><span class="pill" style="color:#a0701a">ad hoc</span></div>
+      <h3>Phenomenological source terms</h3>
+      <p>The nonlinear response of the gas is written with models: optical Kerr effect, third-harmonic generation,
+        photo-ionization rates (PPT, ADK-type, tabulated), plasma dispersion and absorption. Fast, and accurate as
+        long as the models are. This is what <b>ImperiumX</b> (Python) and <b>runUPPE</b> (C++) do.</p>
+      <div class="chips"><span class="chip">soliton self-compression</span><span class="chip">dispersive waves</span><span class="chip">SPM</span><span class="chip">ionization</span><span class="chip">OAM</span></div>
+    </div>
+    <div class="card glass">
+      <span class="ico">⚛️</span>
+      <div class="pills" style="margin:0 0 8px"><span class="pill" style="color:#5f7a2e">ab initio</span></div>
+      <h3>One Schrödinger equation per point</h3>
+      <p>The response of the gas is computed: in every cell of the fiber section, an atom is driven by the local field
+        and its time-dependent Schrödinger equation (TDSE) is solved at every propagation step. No phenomenological
+        model; the cost is one TDSE per cell, spread over MPI processes. This is <b>runABINITIO</b> of <b>UPPE_TDSE</b>,
+        with the atom of <b>NewTDSE</b>.</p>
+      <div class="chips"><span class="chip">high harmonics</span><span class="chip">bound and free electrons</span><span class="chip">linear-response subtraction</span><span class="chip">MPI</span></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">02</span><h2>The codes</h2></div>
+  <div class="grid4">
+    <a class="card glass" href="imperiumx.html"><span class="ico">🌈</span><h3>ImperiumX</h3><p>Python multimode UPPE with ad hoc source terms. Chapters 1–3 of the manuscript: solitons, dispersive waves, ionization, OAM.</p><div class="chips"><span class="chip">Python</span><span class="chip">NumPy · SciPy</span></div></a>
+    <a class="card glass" href="newtdse.html"><span class="ico">⚛️</span><h3>NewTDSE</h3><p>1D single-active-electron TISE / TDSE: Numerov and FE-DVR solvers, harmonic spectra, susceptibilities. The atom of the coupled code.</p><div class="chips"><span class="chip">C++20</span><span class="chip">Kokkos</span></div></a>
+    <a class="card glass" href="uppe_tdse.html"><span class="ico">🔗</span><h3>UPPE_TDSE</h3><p><b>runUPPE</b>: compiled ad hoc UPPE (10–20× faster than ImperiumX). <b>runABINITIO</b>: Maxwell–TDSE coupling, one TDSE per cell.</p><div class="chips"><span class="chip">C++20</span><span class="chip">MPI</span><span class="chip">Kokkos</span></div></a>
+    <a class="card glass" href="interface.html"><span class="ico">🖥️</span><h3>Interface</h3><p>Desktop application for the three codes: write inputs, run locally or on a cluster, analyze the results. Linux, Windows, macOS.</p><div class="chips"><span class="chip">Electron</span><span class="chip">TypeScript</span></div></a>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">03</span><h2>How they fit together</h2></div>
+  <div class="card glass">
+    <div class="table-wrap" style="margin:0">
+    <table>
+      <tr><th>You want to…</th><th>Use</th><th>Typical cost</th></tr>
+      <tr><td>explore soliton dynamics, dispersive waves, SPM, ionization in a capillary</td><td>ImperiumX, or runUPPE for scans</td><td>seconds (runUPPE) to minutes (ImperiumX)</td></tr>
+      <tr><td>study the response of one atom: harmonics, ionization, wave packets, χ⁽¹⁾, χ⁽³⁾</td><td>NewTDSE</td><td>about a second per atom (Numerov)</td></tr>
+      <tr><td>propagate a pulse with the response computed from first principles</td><td>UPPE_TDSE · runABINITIO</td><td>one TDSE per cell and per step, in parallel (MPI)</td></tr>
+      <tr><td>do all of that without writing input files by hand</td><td>the Interface</td><td>—</td></tr>
+    </table>
+    </div>
+  </div>
+  <div class="callout tip"><b class="ct">Same conventions everywhere</b><p>The codes share the modal basis of the capillary (EH, HE, TE, TM, OAM modes), the Gauss–Legendre radial grid, the YAML input files and the HDF5 output files. An ImperiumX input runs in runUPPE unchanged, and the Interface reads the results of all of them with the same plots.</p></div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">04</span><h2>At a glance</h2></div>
+  <div class="facts">
+    <div class="fact glass"><b>4</b><span>tools: 3 codes and 1 desktop application</span></div>
+    <div class="fact glass"><b>7 s</b><span>a 3 m soliton propagation with runUPPE (6 threads)</span></div>
+    <div class="fact glass"><b>1 s</b><span>one atom (TDSE, Numerov, 29 000 time steps)</span></div>
+    <div class="fact glass"><b>7×</b><span>speed-up of the coupled code on 6 MPI processes</span></div>
+  </div>
+  <figure><img src="../assets/img/screens/imx_results_spectrum_z.webp" alt="Spectrum versus z in the Interface"><figcaption><b>A soliton in helium.</b> Spectrum versus propagation distance computed by ImperiumX and shown in the Interface: spectral broadening, self-compression and dispersive-wave emission near 150 nm.</figcaption></figure>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">05</span><h2>Where to start</h2></div>
+  <div class="grid3">
+    <a class="card glass" href="installation.html"><span class="ico">📦</span><h3>Install</h3><p>Libraries, compilation, Python environment, the Interface packages.</p></a>
+    <a class="card glass" href="quickstart.html"><span class="ico">⚡</span><h3>Quick start</h3><p>Your first run of each code in a few commands.</p></a>
+    <a class="card glass" href="../tutorials/index.html"><span class="ico">🎓</span><h3>Tutorials</h3><p>Seven step-by-step tutorials, from a soliton in helium to an ab initio run on a cluster.</p></a>
+  </div>
+  <div class="callout note"><b class="ct">Source code</b><p>The codes and the Interface are not public yet. They are available <a href="../source.html">upon request</a>.</p></div>
+</section>

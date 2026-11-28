@@ -1,0 +1,43 @@
+<!--meta title="Physical model" kicker="📐 Reference" math="1" subtitle="The equations solved by the codes, in short. The manuscript (Chapters 1 and 4) gives the full derivations, the normalizations and the validations." -->
+
+<section>
+  <div class="sec-head"><span class="sec-num">01</span><h2>Modal propagation in a capillary</h2></div>
+  <p>The field is expanded on the modes \(\mathbf{e}_m(r,\theta)\) of the hollow capillary (EH, HE, TE, TM, or OAM modes),
+    with Marcatili–Schmeltzer propagation constants \(\beta_m(\omega)\) and losses \(\alpha_m(\omega)\):</p>
+  $$\mathbf{E}(r,\theta,z,t)=\sum_m U_m(z,t)\,\mathbf{e}_m(r,\theta).$$
+  <p>Each modal amplitude obeys a unidirectional propagation equation in the spectral domain, written here schematically
+    in a frame moving at the velocity \(v\):</p>
+  $$\partial_z \tilde U_m(z,\omega)=\Big[i\big(\beta_m(\omega)-\tfrac{\omega}{v}\big)-\tfrac{\alpha_m(\omega)}{2}\Big]\tilde U_m
+    +\,\frac{i\,\omega}{4\,\mathcal N_m}\iint \tilde{\mathbf P}_{\rm NL}(r,\theta,z,\omega)\cdot\mathbf{e}_m^{*}\,{\rm d}S ,$$
+  <p>where \(\mathcal N_m\) is the normalization of the mode. The nonlinear polarization \(\mathbf P_{\rm NL}\) is evaluated on the
+    transverse grid (Gauss–Legendre in \(r\)) and projected back on the modes. A split-step scheme alternates the linear
+    and nonlinear parts; the step is controlled by step-wise convergence or by the nonlinear phase per step.</p>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">02</span><h2>Ad hoc source terms</h2></div>
+  <div class="grid2">
+    <div class="card glass"><p class="mini-title">Bound electrons</p>
+      <p>Optical Kerr effect and third harmonic from the instantaneous cubic response \(P_{\rm Kerr}\propto \varepsilon_0\chi^{(3)}E^3\),
+        with the nonlinear index \(n_2\) of the gas scaled by the pressure.</p></div>
+    <div class="card glass"><p class="mini-title">Free electrons</p>
+      <p>Photo-ionization rate \(W(|E|)\) (PPT, ADK-type or tabulated), electron density \(\partial_t n_e=W\,(n_g-n_e)\),
+        plasma current and the energy lost to ionization.</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">03</span><h2>Ab initio source: one TDSE per cell</h2></div>
+  <p>In each cell \((r_i,\theta_j)\), a single active electron in a one-dimensional soft-core potential
+    \(V(x)=-Z/\sqrt{a^2+x^2}\) is driven by the local field (length gauge, atomic units):</p>
+  $$i\,\partial_t\psi(x,t)=\Big[-\tfrac12\partial_x^2+V(x)+x\,E(r_i,\theta_j,t)\Big]\psi(x,t).$$
+  <p>The response fed back to the propagation is one of three equivalent forms: the dipole \(\langle x\rangle\), the velocity
+    \(\langle p\rangle\), or the acceleration given by the Ehrenfest theorem,</p>
+  $$\frac{{\rm d}^2\langle x\rangle}{{\rm d}t^2}=\big\langle -\partial_x V\big\rangle - E(t).$$
+  <p>The polarization of the gas is \(P=-n_g\langle x\rangle\) (number density \(n_g\)). Its linear part, already contained in
+    \(\beta_m(\omega)\), is subtracted with the linear susceptibility of the same atom, built from its oscillator strengths:</p>
+  $$P_{\rm NL}=P_{\rm TDSE}-\varepsilon_0\,\chi^{(1)}\!\ast E ,\qquad
+    \chi^{(1)}(\omega)\propto n_g\sum_n\frac{f_n}{\Omega_n^2-\omega^2},$$
+  <p>in its causal (Green-function) form by default.</p>
+  <div class="callout note"><b class="ct">Why subtract</b><p>Without the subtraction the linear response of the gas would be counted twice: once in the propagation constants and once in the TDSE source.</p></div>
+</section>

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ImperiumX · UPPEHCFs-TDSE</title>
+<meta name="description" content="The Python solver of the propagation of ultrashort pulses in gas-filled capillaries, with phenomenological nonlinear source terms. It produced the propagations of Chapters 1 to 3 of the manuscript.">
+<meta name="author" content="Amadou DIALLO">
+<link rel="icon" href="../assets/img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;700&family=Noto+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="stylesheet" href="../assets/css/code.css">
+<script src="../assets/js/site.js"></script>
+</head>
+<body>
+<div class="progress-bar"></div>
+<div class="backdrop"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div></div>
+<aside class="sidebar glass">
+  <a class="brand" href="../index.html"><img src="../assets/img/mark.svg" alt=""><span><b>UPPEHCFs-TDSE</b><small>UPPE for gas-filled hollow-core fibers, coupled to the TDSE</small></span></a>
+  <nav class="side-nav"><div class="nav-title">Getting started</div><a href="../docs/index.html"><span class="ix">🧭</span>Overview</a><a href="../docs/installation.html"><span class="ix">📦</span>Installation</a><a href="../docs/quickstart.html"><span class="ix">⚡</span>Quick start</a><div class="nav-title">The codes</div><a href="../docs/imperiumx.html" class="active"><span class="ix">🌈</span>ImperiumX</a><a href="../docs/newtdse.html"><span class="ix">⚛️</span>NewTDSE</a><a href="../docs/uppe_tdse.html"><span class="ix">🔗</span>UPPE_TDSE</a><a href="../docs/interface.html"><span class="ix">🖥️</span>Interface</a><div class="nav-title">Reference</div><a href="../docs/physics.html"><span class="ix">📐</span>Physical model</a><a href="../docs/inputs.html"><span class="ix">📝</span>Input files</a><a href="../docs/outputs.html"><span class="ix">🗂️</span>Output files</a><a href="../docs/benchmarks.html"><span class="ix">⏱️</span>Benchmarks</a><a href="../docs/parallel.html"><span class="ix">🧵</span>Parallel runs</a><a href="../docs/troubleshooting.html"><span class="ix">🩺</span>Troubleshooting</a><div class="nav-title">Developers</div><a href="../docs/developers.html"><span class="ix">🛠️</span>Architecture & build</a><a href="../docs/validation.html"><span class="ix">✅</span>Checking a change</a><div class="nav-title">Elsewhere</div><a href="../tutorials/index.html"><span class="ix">🎓</span>Tutorials</a><a href="../source.html"><span class="ix">🔒</span>Source code (upon request)</a><a href="../index.html"><span class="ix">🏠</span>Home page</a></nav>
+  <div class="side-foot">Amadou DIALLO · CELIA<br>Supervisors: F. Catoire, D. Descamps</div>
+</aside>
+<header class="topbar glass">
+  <div class="top-left" style="display:flex;align-items:center;gap:8px">
+    <button class="top-icon menu-btn" id="menu-btn" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="tabs glass-inner"><a class="tab-link opt" href="../index.html">Home</a><a class="tab-link active" href="../docs/index.html">Documentation</a><a class="tab-link" href="../tutorials/index.html">Tutorials</a><a class="tab-link opt" href="../source.html">Source</a></nav>
+  </div>
+  <div class="top-right">
+    <a class="top-btn" href="https://amadou38.github.io" target="_blank" rel="noopener">👤 <span>Author</span></a>
+    <button class="top-icon" id="theme-toggle" aria-label="Light / dark theme"><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+</header>
+<main class="main">
+  <div class="crumbs"><a href="../index.html">Home</a> / <a href="../docs/index.html">Documentation</a> / ImperiumX</div>
+  <div class="page-head">
+    <div class="kicker">🌈 The codes</div>
+    <h1 class="title"><span class='g1'>ImperiumX</span> — multimode UPPE with ad hoc sources</h1>
+    <p class="subtitle">The Python solver of the propagation of ultrashort pulses in gas-filled capillaries, with phenomenological nonlinear source terms. It produced the propagations of Chapters 1 to 3 of the manuscript.</p>
+    <div class="pills"><span class="pill">Python ≥ 3.10</span><span class="pill">NumPy · SciPy · h5py</span><span class="pill">Kerr · THG · ionization · plasma</span><span class="pill">OAM</span></div>
+  </div>
+
+
+<div class="badges">
+  <img alt="language Python" src="https://img.shields.io/badge/language-Python%20%E2%89%A5%203.10-e67e22"> <img alt="platforms" src="https://img.shields.io/badge/platforms-linux%20%7C%20osx%20%7C%20win-2e86c1"> <img alt="NumPy 2.3.3" src="https://img.shields.io/badge/NumPy-2.3.3-3b6fb6"> <img alt="SciPy 1.16.2" src="https://img.shields.io/badge/SciPy-1.16.2-3b6fb6"> <img alt="h5py 3.14.0" src="https://img.shields.io/badge/h5py-3.14.0-3b6fb6"> <img alt="CoolProp 7.0.0" src="https://img.shields.io/badge/CoolProp-7.0.0-3b6fb6">
+</div>
+
+<section>
+  <div class="sec-head"><span class="sec-num">01</span><h2>What it does</h2></div>
+  <div class="grid2">
+    <div class="card glass">
+      <p class="mini-title">Physics</p>
+      <ul class="clean">
+        <li><b>Modal basis</b> of the capillary: EH, HE, TE, TM, or fixed-charge LP / OAM modes, with their propagation and loss constants.</li>
+        <li><b>Nonlinear terms</b> on the transverse grid: Kerr effect, third harmonic, photo-ionization (PPT, ADK-type "TL", Malvache tables), plasma dispersion and losses.</li>
+        <li><b>Gases</b> He, Ne, Ar, Kr, Xe; constant pressure or gradients; fused-silica cladding.</li>
+      </ul>
+    </div>
+    <div class="card glass">
+      <p class="mini-title">Numerics</p>
+      <ul class="clean">
+        <li><b>Split-step</b> scheme: linear part in the spectral domain, nonlinear terms on the (r, θ) grid, projection back on the modes.</li>
+        <li><b>Step control</b> by step-wise convergence (<code>swc</code>) or by the nonlinear phase per step (<code>intB</code>).</li>
+        <li><b>Order</b>: first order by default; RK2 and Richardson variants are second order.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">02</span><h2>Run it</h2></div>
+  <div class="tabset glass">
+    <div class="tab-panel" data-title="Command line">
+<pre data-lang="bash"><code class="hl"><span class="nb">cd</span><span class="w"> </span>ImperiumX/src
+python3<span class="w"> </span>runUPPE.py<span class="w"> </span>../configs/config_He_400mbar_400uJ.yaml<span class="w">     </span><span class="c1"># one run</span>
+python3<span class="w"> </span>runUPPE.py<span class="w"> </span>scan.yaml<span class="w"> </span>--midx<span class="w"> </span><span class="m">3</span><span class="w">                          </span><span class="c1"># element 3 of a scan (multirun section)</span>
+python3<span class="w"> </span>UPPE_GUI_new.py<span class="w"> </span>&lt;data_*.h5&gt;<span class="w">                            </span><span class="c1"># stand-alone post-processing window</span>
+</code></pre>
+    </div>
+    <div class="tab-panel" data-title="Interface">
+      <p>Choose <b>ImperiumX</b> in the sidebar. The Inputs page shows every parameter with its unit and help, checks the
+        input and estimates the soliton order, fission length and dispersive-wave wavelength. <b>Preview</b> draws the
+        pulse, the dispersion, the modes, the grid and the ionization rates.</p>
+      <figure><img src="../assets/img/screens/imx_inputs.webp" alt="ImperiumX input form"><figcaption><b>Inputs.</b> The form of an ImperiumX input, with checks and estimates on the right.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">03</span><h2>Input file</h2></div>
+<pre data-lang="yaml"><code class="hl"><span class="nt">simulation</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">lambda0</span><span class="p">:</span><span class="w">   </span><span class="l l-Scalar l-Scalar-Plain">800e-9</span><span class="w">      </span><span class="c1"># central wavelength (m)</span>
+<span class="w">  </span><span class="nt">gas</span><span class="p">:</span><span class="w">       </span><span class="s">&quot;He&quot;</span>
+<span class="w">  </span><span class="nt">radius</span><span class="p">:</span><span class="w">    </span><span class="l l-Scalar l-Scalar-Plain">125e-6</span><span class="w">      </span><span class="c1"># core radius (m)</span>
+<span class="w">  </span><span class="nt">L</span><span class="p">:</span><span class="w">         </span><span class="l l-Scalar l-Scalar-Plain">3.0</span><span class="w">         </span><span class="c1"># fiber length (m)</span>
+<span class="w">  </span><span class="nt">tfwhm</span><span class="p">:</span><span class="w">     </span><span class="l l-Scalar l-Scalar-Plain">10e-15</span><span class="w">      </span><span class="c1"># pulse duration (s)</span>
+<span class="w">  </span><span class="nt">energy</span><span class="p">:</span><span class="w">    </span><span class="l l-Scalar l-Scalar-Plain">400e-6</span><span class="w">      </span><span class="c1"># J</span>
+<span class="w">  </span><span class="nt">pressure</span><span class="p">:</span><span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">0.4</span><span class="w">         </span><span class="c1"># bar</span>
+<span class="w">  </span><span class="nt">env_shape</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;Sech&quot;</span>
+<span class="w">  </span><span class="nt">nEH</span><span class="p">:</span><span class="w">       </span><span class="l l-Scalar l-Scalar-Plain">1</span><span class="w">           </span><span class="c1"># EH11 mode</span>
+<span class="w">  </span><span class="nt">nr</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5</span>
+<span class="w">  </span><span class="nt">ntheta</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span>
+<span class="w">  </span><span class="nt">nt</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2048</span>
+<span class="w">  </span><span class="nt">Tmax</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">200e-15</span>
+<span class="w">  </span><span class="nt">Nz_max</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">401</span><span class="w">            </span><span class="c1"># recorded positions</span>
+<span class="w">  </span><span class="nt">with_kerr</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">  </span><span class="nt">withTHG</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
+<span class="w">  </span><span class="nt">with_ion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">  </span><span class="nt">ion_model</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;PPT&quot;</span>
+<span class="w">  </span><span class="nt">withLPA</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">  </span><span class="nt">cv_type</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;swc&quot;</span>
+<span class="w">  </span><span class="nt">eps_abs</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.2</span>
+<span class="w">  </span><span class="nt">Folder</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;../Data/Soliton_He_800nm_python/&quot;</span>
+<span class="nt">multirun</span><span class="p">:</span><span class="w">                </span><span class="c1"># optional: one element per run (--midx i)</span>
+<span class="w">  </span><span class="nt">energy</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">200e-6</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">300e-6</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">400e-6</span><span class="p p-Indicator">]</span>
+</code></pre>
+  <p>Every key, with its type and default, is in <a href="inputs.html">Input files</a>.</p>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">04</span><h2>Results</h2></div>
+  <div class="grid2">
+    <figure><img src="../assets/img/screens/imx_results_spectrum_z.webp" alt="Spectrum versus z"><figcaption><b>Spectrum versus z</b>: broadening, compression near 2 m, dispersive wave at 150 nm.</figcaption></figure>
+    <figure><img src="../assets/img/screens/imx_results_intensity_z.webp" alt="Intensity versus z"><figcaption><b>Intensity versus z</b>: self-compression and soliton fission.</figcaption></figure>
+    <figure><img src="../assets/img/screens/imx_results_spectrogram.webp" alt="Spectrogram"><figcaption><b>Spectrogram</b> of the output pulse.</figcaption></figure>
+    <figure><img src="../assets/img/screens/imx_results_transmission.webp" alt="Transmission"><figcaption><b>Transmission</b> along the fiber (34 % at 3 m).</figcaption></figure>
+    <figure><img src="../assets/img/screens/imx_results_phases.webp" alt="Nonlinear phases"><figcaption><b>Nonlinear phases</b>: Kerr and plasma.</figcaption></figure>
+    <figure><img src="../assets/img/screens/imx_results_transverse.webp" alt="Fluence map"><figcaption><b>Fluence</b> in the fiber section at the output.</figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">05</span><h2>Performance</h2></div>
+  <div class="table-wrap glass">
+  <div class="table-wrap glass"><table>
+    <tr><th>Soliton case (1 mode, n<sub>r</sub> 5 × n<sub>θ</sub> 2, n<sub>t</sub> 2048, 3 m)</th><th class="num-cell">Wall-clock time</th></tr>
+    <tr><td>ImperiumX, default threads</td><td class="num-cell">145 s</td></tr>
+    <tr><td>ImperiumX, 1 thread</td><td class="num-cell">138 s</td></tr>
+    <tr class="hl"><td>UPPE_TDSE runUPPE (same physics, n<sub>r</sub> 8), 6 threads</td><td class="num-cell">7 s</td></tr>
+  </table></div>
+  </div>
+  <p>Multithreaded BLAS does not speed ImperiumX up: run independent cases in parallel, or use
+    <a href="uppe_tdse.html">runUPPE</a>, which reads the same input keys.</p>
+</section>
+
+  <nav class="pager"><a class="glass prev" href="../docs/quickstart.html"><small>← Previous</small>Quick start</a><a class="glass next" href="../docs/newtdse.html"><small>Next →</small>NewTDSE</a></nav>
+  <footer class="glass"><span>© 2026 Amadou DIALLO, CELIA (CEntre Lasers Intenses et Applications). All rights reserved.</span><span class="foot-links"><a href="../docs/index.html">Documentation</a><a href="../tutorials/index.html">Tutorials</a><a href="../source.html">Source (upon request)</a><a href="https://amadou38.github.io" target="_blank" rel="noopener">Author</a></span></footer>
+</main>
+<button class="back-to-top glass" aria-label="Back to top">↑</button>
+</body>
+</html>

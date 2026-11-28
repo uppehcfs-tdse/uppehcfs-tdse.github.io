@@ -1,0 +1,93 @@
+<!--meta title="UPPE_TDSE" htitle="<span class='g1'>UPPE_TDSE</span> — compiled UPPE and ab initio coupling" kicker="🔗 The codes" subtitle="Two executables built from the same C++ code: runUPPE, the compiled twin of ImperiumX with ad hoc sources, and runABINITIO, where the response of the gas is computed by one TDSE in every cell of the fiber section." pills="C++20|MPI|Kokkos OpenMP|ad hoc · ab initio|checkpoints" -->
+
+<div class="badges">
+  <img alt="language C++20" src="https://img.shields.io/badge/language-C%2B%2B20-e67e22"> <img alt="parallel" src="https://img.shields.io/badge/parallel-MPI%20%2B%20Kokkos%20OpenMP-2e86c1"> <img alt="Kokkos 4.7.4" src="https://img.shields.io/badge/Kokkos-4.7.4-3b6fb6"> <img alt="FFTW 3.3.10" src="https://img.shields.io/badge/FFTW-3.3.10-3b6fb6"> <img alt="GSL 2.7.1" src="https://img.shields.io/badge/GSL-2.7.1-3b6fb6"> <img alt="Open MPI 4.1.6" src="https://img.shields.io/badge/Open%20MPI-4.1.6-3b6fb6">
+</div>
+
+<section>
+  <div class="sec-head"><span class="sec-num">01</span><h2>Two executables</h2></div>
+  <div class="grid2">
+    <div class="card glass"><div class="pills" style="margin:0 0 8px"><span class="pill" style="color:#a0701a">ad hoc</span></div><h3>runUPPE</h3>
+      <p>The ImperiumX scheme compiled with Kokkos: same input keys, same outputs, read by the same Analyze page.
+        10–20 times faster than the Python code, so the tool for scans and long fibers.</p>
+      <div class="chips"><span class="chip">OpenMP threads</span><span class="chip">cached FFTW plans</span><span class="chip">7 s for 3 m</span></div></div>
+    <div class="card glass"><div class="pills" style="margin:0 0 8px"><span class="pill" style="color:#5f7a2e">ab initio</span></div><h3>runABINITIO</h3>
+      <p>At every step, the field in each cell (r, θ) drives one atom, whose TDSE is solved by the NewTDSE library
+        linked in each MPI process. The linear response, already in the propagation constants, is subtracted from the
+        TDSE source with the oscillator strengths of the very same atom.</p>
+      <div class="chips"><span class="chip">one TDSE per cell</span><span class="chip">MPI</span><span class="chip">causal χ⁽¹⁾ subtraction</span><span class="chip">restart</span></div></div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">02</span><h2>Run them</h2></div>
+  <div class="tabset glass">
+    <div class="tab-panel" data-title="runUPPE">
+<pre data-lang="bash">OMP_NUM_THREADS=6 OMP_PROC_BIND=close OMP_PLACES=cores \
+  BuildFolder/build_local/bin_OPENMP/runUPPE docs/examples/adhoc_default.yaml
+# scan: runUPPE scan.yaml 3   →  &lt;Folder&gt;_midx_3/data_scan_midx_3.h5</pre>
+    </div>
+    <div class="tab-panel" data-title="runABINITIO">
+<pre data-lang="bash">OMP_NUM_THREADS=1 mpirun -n 6 BuildFolder/build_local/bin_OPENMP/runABINITIO \
+  docs/examples/coupled_default.yaml docs/examples/TDSEcell_default.yaml
+
+# cluster, one process per core
+export OMP_NUM_THREADS=1 OMP_PLACES=cores OMP_PROC_BIND=close
+mpirun -n 30 --map-by core --bind-to core runABINITIO macro.yaml tdse.yaml</pre>
+    </div>
+    <div class="tab-panel" data-title="Interface">
+      <p>Choose <b>UPPE_TDSE</b>. The form is the ImperiumX form for both models; <i>UPPE model</i> switches between
+        ad hoc and ab initio. For ab initio, give the number of MPI processes, the threads per TDSE (keep 1) and the
+        TDSE input of each cell. Rows that depend on an option appear only when it is selected.</p>
+      <div class="grid2">
+        <figure><img src="../assets/img/screens/cpl_inputs_abinitio.webp" alt="ab initio input"><figcaption><b>Ab initio input.</b></figcaption></figure>
+        <figure><img src="../assets/img/screens/cpl_inputs_adhoc.webp" alt="ad hoc input"><figcaption><b>Ad hoc input.</b></figcaption></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">03</span><h2>How a step of runABINITIO works</h2></div>
+  <ol class="steps-list">
+    <li><h3>Linear part</h3><p>Dispersion and losses of the capillary and the linear response of the gas, applied to the modal amplitudes.</p></li>
+    <li><h3>Field on the grid</h3><p>The modes are summed on the transverse grid: one field E(t) per cell (r, θ).</p></li>
+    <li><h3>One TDSE per cell</h3><p>The cells are dealt to the MPI processes; each process runs the TDSE of its cells and returns the dipole response (acceleration, position or velocity form).</p></li>
+    <li><h3>Subtraction and projection</h3><p>The linear part of the response is subtracted (causal χ⁽¹⁾ recommended), and the nonlinear source is projected back on the modes.</p></li>
+    <li><h3>Step control and checkpoint</h3><p>Absorbing windows, accepted or refined step, and a checkpoint file per step (a run can be restarted from it).</p></li>
+  </ol>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">04</span><h2>Results</h2></div>
+  <div class="grid2">
+    <figure><img src="../assets/img/screens/cpl_results_adhoc_spectrum_z.webp" alt="runUPPE spectrum versus z"><figcaption><b>runUPPE</b>: soliton in helium, spectrum versus z with the dispersive wave.</figcaption></figure>
+    <figure><img src="../assets/img/screens/cpl_results_abinitio_spectrum_z.webp" alt="runABINITIO spectrum versus z"><figcaption><b>runABINITIO</b>: argon in the linear regime; the spectrum stays at the fundamental, as it must once the linear response is subtracted.</figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">05</span><h2>Performance</h2></div>
+  <div class="grid2">
+    <div class="table-wrap glass" style="margin:0">
+    <table>
+      <tr><th>runUPPE threads</th><th class="num-cell">3 m soliton</th><th class="num-cell">5 modes, n<sub>t</sub> 4096</th></tr>
+      <tr><td>1</td><td class="num-cell">15.4 s</td><td class="num-cell">9.3 s</td></tr>
+      <tr><td>4</td><td class="num-cell">7.8 s</td><td class="num-cell">4.3 s</td></tr>
+      <tr class="hl"><td>6</td><td class="num-cell">7.2 s</td><td class="num-cell">3.7 s</td></tr>
+      <tr><td>12</td><td class="num-cell">7.2 s</td><td class="num-cell">3.5 s</td></tr>
+    </table>
+    </div>
+    <div class="table-wrap glass" style="margin:0">
+    <table>
+      <tr><th>runABINITIO, 6 cells</th><th class="num-cell">one step</th><th class="num-cell">speed-up</th></tr>
+      <tr><td>1 process</td><td class="num-cell">22.2 s</td><td class="num-cell">1×</td></tr>
+      <tr><td>2 processes</td><td class="num-cell">10.8 s</td><td class="num-cell">2.1×</td></tr>
+      <tr><td>3 processes</td><td class="num-cell">6.2 s</td><td class="num-cell">3.6×</td></tr>
+      <tr class="hl"><td>6 processes</td><td class="num-cell">3.2 s</td><td class="num-cell">7.0×</td></tr>
+    </table>
+    </div>
+  </div>
+  <p>Scaling measured before the TDSE optimizations; with the current version one step on 6 processes takes 1.7 s.
+    All the numbers are on <a href="benchmarks.html">Benchmarks</a>.</p>
+</section>

@@ -1,0 +1,63 @@
+<!--meta title="Benchmarks" kicker="⏱️ Reference" subtitle="Wall-clock times measured on a laptop (Intel Core Ultra 7 165H: 6 performance cores with hyper-threading, 8 efficient, 2 low-power cores; Linux, GCC 13), best of 2 runs, after the November 2026 optimizations." -->
+
+<section>
+  <div class="sec-head"><span class="sec-num">01</span><h2>runUPPE (ad hoc, OpenMP)</h2></div>
+  <p>Threads packed on the performance cores (<code>OMP_PROC_BIND=close OMP_PLACES=cores</code>); earlier values in parentheses.</p>
+  <table>
+    <tr><th>Threads</th><th class="num-cell">Soliton in He (1 mode, n<sub>r</sub> 8 × n<sub>θ</sub> 2, n<sub>t</sub> 2048, 3 m)</th><th class="num-cell">Heavy case (5 modes, n<sub>r</sub> 16, n<sub>t</sub> 4096, 0.3 m)</th></tr>
+    <tr><td>1</td><td class="num-cell">15.4 s (17.6)</td><td class="num-cell">9.3 s (14.1)</td></tr>
+    <tr><td>2</td><td class="num-cell">11.3 s (13.0)</td><td class="num-cell">6.5 s (8.8)</td></tr>
+    <tr><td>4</td><td class="num-cell">7.8 s (10.8)</td><td class="num-cell">4.3 s (6.1)</td></tr>
+    <tr class="hl"><td>6</td><td class="num-cell">7.2 s (11.8)</td><td class="num-cell">3.7 s (5.2)</td></tr>
+    <tr><td>8</td><td class="num-cell">7.6 s (12.9)</td><td class="num-cell">3.8 s (5.1)</td></tr>
+    <tr><td>12</td><td class="num-cell">7.2 s (16.4)</td><td class="num-cell">3.5 s (6.0)</td></tr>
+  </table>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">02</span><h2>ImperiumX versus runUPPE</h2></div>
+  <table>
+    <tr><th>Soliton case</th><th class="num-cell">Time</th></tr>
+    <tr><td>ImperiumX (Python), default threads · 1 thread</td><td class="num-cell">145 s · 138 s</td></tr>
+    <tr class="hl"><td>runUPPE (C++), 1 thread · 6 threads</td><td class="num-cell">15 s · 7 s</td></tr>
+  </table>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">03</span><h2>runABINITIO (ab initio, MPI)</h2></div>
+  <div class="grid2">
+    <div>
+      <p class="mini-title">Scaling with the MPI processes (6 cells, one step)</p>
+      <table>
+        <tr><th>Processes × threads</th><th class="num-cell">Step</th><th class="num-cell">Speed-up</th></tr>
+        <tr><td>1 × 1</td><td class="num-cell">22.2 s</td><td class="num-cell">1×</td></tr>
+        <tr><td>2 × 1</td><td class="num-cell">10.8 s</td><td class="num-cell">2.1×</td></tr>
+        <tr><td>3 × 1</td><td class="num-cell">6.2 s</td><td class="num-cell">3.6×</td></tr>
+        <tr class="hl"><td>6 × 1</td><td class="num-cell">3.2 s</td><td class="num-cell">7.0×</td></tr>
+        <tr><td>3 × 2</td><td class="num-cell">9.4 s</td><td class="num-cell">2.4×</td></tr>
+      </table>
+    </div>
+    <div>
+      <p class="mini-title">One TDSE (one cell, 4096 field samples)</p>
+      <table>
+        <tr><th>Solver</th><th class="num-cell">Before</th><th class="num-cell">Now</th></tr>
+        <tr><td>Numerov, adaptive steps</td><td class="num-cell">2.8 s</td><td class="num-cell">1.5 s</td></tr>
+        <tr class="hl"><td>Numerov, fixed steps</td><td class="num-cell">—</td><td class="num-cell">1.0 s</td></tr>
+        <tr><td>FE-DVR (Lanczos)</td><td class="num-cell">65 s</td><td class="num-cell">7.4 s</td></tr>
+        <tr><td>Step with DVR cells, 6 processes</td><td class="num-cell">160 s</td><td class="num-cell">12.8 s</td></tr>
+      </table>
+    </div>
+  </div>
+  <p>With the current version, one step of the 6-cell case on 6 processes takes 1.7 s; about 0.7 s of it is the
+    propagation itself and the MPI exchanges.</p>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">04</span><h2>NewTDSE (one atom)</h2></div>
+  <table>
+    <tr><th>runSingleTDSE, 8 cycles, 29 400 steps</th><th class="num-cell">1 thread</th><th class="num-cell">2 threads</th><th class="num-cell">4 threads</th></tr>
+    <tr><td>Numerov (2000 points)</td><td class="num-cell">1.45 s</td><td class="num-cell">1.31 s</td><td class="num-cell">1.35 s</td></tr>
+    <tr><td>FE-DVR (1599 points)</td><td class="num-cell">23.3 s</td><td class="num-cell">20.5 s</td><td class="num-cell">19.7 s</td></tr>
+    <tr><td>TISE (1000 points)</td><td class="num-cell">0.6 s</td><td class="num-cell">—</td><td class="num-cell">—</td></tr>
+  </table>
+</section>

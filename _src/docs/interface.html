@@ -1,0 +1,71 @@
+<!--meta title="Interface" htitle="The <span class='g1'>Interface</span> — one desktop application for the three codes" kicker="🖥️ The codes" subtitle="Write the inputs, run the codes on your computer or on a cluster, and analyze the results without writing a line of code. Linux, Windows and macOS." pills="Electron 45|TypeScript|Python kernels|Linux · Windows · macOS" -->
+
+<div class="badges">
+  <img alt="platforms" src="https://img.shields.io/badge/platforms-linux%20%7C%20win%20%7C%20macOS%20(x64%20%7C%20arm64)-2e86c1"> <img alt="Electron 45.3.1" src="https://img.shields.io/badge/Electron-45.3.1-e67e22"> <img alt="TypeScript 5.9" src="https://img.shields.io/badge/language-TypeScript%205.9-e67e22"> <img alt="Plotly.js 3.1" src="https://img.shields.io/badge/Plotly.js-3.1-3b6fb6"> <img alt="packages" src="https://img.shields.io/badge/packages-AppImage%20%7C%20zip-2e86c1">
+</div>
+
+<section>
+  <div class="sec-head"><span class="sec-num">01</span><h2>The pages</h2></div>
+  <div class="tabset glass">
+    <div class="tab-panel" data-title="Home">
+      <p>Workspace, Python environment, executables found, latest results and inputs of the chosen code.</p>
+      <figure><img src="../assets/img/screens/cpl_home.webp" alt="Home page"><figcaption><b>Home</b> of UPPE_TDSE.</figcaption></figure>
+    </div>
+    <div class="tab-panel" data-title="Inputs">
+      <p>The form of the input with units, help (i), checks and estimates; <i>scan</i> buttons; <b>Preview</b> of the
+        pulse, the dispersion, the modes, the grid; <b>YAML</b> shows the file itself, comments kept.</p>
+      <figure><img src="../assets/img/screens/imx_preview.webp" alt="Pulse preview"><figcaption><b>Preview</b> of the input pulse before running.</figcaption></figure>
+    </div>
+    <div class="tab-panel" data-title="Runs">
+      <p>Every run with its status, its parallel settings (MPI processes · OpenMP threads), its progress and its live log;
+        cluster jobs too.</p>
+      <figure><img src="../assets/img/screens/runs.webp" alt="Runs page"><figcaption><b>Runs.</b></figcaption></figure>
+    </div>
+    <div class="tab-panel" data-title="Analyze data">
+      <p>The results of the workspace; plots grouped by theme, each with an (i) button (how it is computed) and a large
+        window with zoom, log axes, colormaps and PNG / SVG / CSV export.</p>
+      <figure><img src="../assets/img/screens/tdse_results_gabor.webp" alt="Analyze data"><figcaption><b>Analyze data</b>: Gabor map of a NewTDSE run.</figcaption></figure>
+    </div>
+    <div class="tab-panel" data-title="Settings">
+      <p>Workspace, Python, folders of the codes, default threads and processes, cluster, interface size.</p>
+      <figure><img src="../assets/img/screens/settings.webp" alt="Settings"><figcaption><b>Settings.</b></figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">02</span><h2>Three applications, one code base</h2></div>
+  <div class="table-wrap glass">
+  <table>
+    <tr><th>Application</th><th>Codes</th><th>Packages</th></tr>
+    <tr><td><b>Interface</b> (recommended)</td><td>ImperiumX, NewTDSE, UPPE_TDSE</td><td><code>interface.AppImage</code>, <code>interface-{linux-x64, windows-x64, macos-x64, macos-arm64}.zip</code></td></tr>
+    <tr><td>PyadhocInterface</td><td>ImperiumX</td><td><code>pyadhoc-interface.*</code></td></tr>
+    <tr><td>TDSEinterface</td><td>NewTDSE</td><td><code>tdse-interface.*</code></td></tr>
+  </table>
+  </div>
+  <p>The codes are not inside the application. Without them it is a viewer of results; give their folders in
+    <b>Settings</b> to create and run inputs. Nothing is written in the home folder: settings, runs and the private
+    Python environment live in <code>InterfaceData/</code> next to the application.</p>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">03</span><h2>How runs are started</h2></div>
+  <div class="table-wrap glass">
+  <table>
+    <tr><th>Code</th><th>Command</th><th>Environment</th></tr>
+    <tr><td>ImperiumX</td><td><code>python runUPPE.py &lt;input&gt; [--midx i]</code></td><td><code>PYTHONUNBUFFERED=1</code></td></tr>
+    <tr><td>NewTDSE</td><td><code>runSingleTDSE &lt;input&gt;</code> or <code>runTISE &lt;input&gt;</code></td><td><code>OMP_NUM_THREADS</code></td></tr>
+    <tr><td>UPPE_TDSE ad hoc</td><td><code>runUPPE &lt;input&gt;</code></td><td><code>OMP_NUM_THREADS</code>, <code>OMP_PROC_BIND=close</code>, <code>OMP_PLACES=cores</code></td></tr>
+    <tr><td>UPPE_TDSE ab initio</td><td><code>mpirun -n &lt;N&gt; runABINITIO &lt;input&gt; &lt;TDSE input&gt;</code></td><td><code>OMP_NUM_THREADS=1</code></td></tr>
+  </table>
+  </div>
+  <p><b>Cluster</b> writes a Slurm script next to the input, copies the input with ssh and submits it; scans become one
+    array job. See <a href="../tutorials/t7_cluster.html">Tutorial 7</a>.</p>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">04</span><h2>Size and narrow windows</h2></div>
+  <p>The interface opens at 1880 × 1175 (or the size of the screen) with its default size of 100 %. Change it in
+    <b>Settings → Interface size</b>, or with Ctrl + / Ctrl − (Ctrl 0: back to the chosen size). On a narrow window the
+    Inputs page puts the checks and estimates above the form.</p>
+</section>

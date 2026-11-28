@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tutorials · UPPEHCFs-TDSE</title>
+<meta name="description" content="Seven step-by-step tutorials, each built on a real run with its input, its commands and its figures. Start with the first one; the others can be taken in any order.">
+<meta name="author" content="Amadou DIALLO">
+<link rel="icon" href="../assets/img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;700&family=Noto+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="stylesheet" href="../assets/css/code.css">
+<script src="../assets/js/site.js"></script>
+</head>
+<body>
+<div class="progress-bar"></div>
+<div class="backdrop"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div></div>
+<aside class="sidebar glass">
+  <a class="brand" href="../index.html"><img src="../assets/img/mark.svg" alt=""><span><b>UPPEHCFs-TDSE</b><small>UPPE for gas-filled hollow-core fibers, coupled to the TDSE</small></span></a>
+  <nav class="side-nav"><div class="nav-title">Tutorials</div><a href="../tutorials/index.html" class="active"><span class="ix">🎓</span>All tutorials</a><a href="../tutorials/t1_soliton.html"><span class="ix">1</span>Soliton in helium (ImperiumX)</a><a href="../tutorials/t2_hhg.html"><span class="ix">2</span>High harmonics (NewTDSE)</a><a href="../tutorials/t3_tise.html"><span class="ix">3</span>Atomic states (TISE)</a><a href="../tutorials/t4_runuppe.html"><span class="ix">4</span>Fast scans with runUPPE</a><a href="../tutorials/t5_abinitio.html"><span class="ix">5</span>Ab initio coupled run</a><a href="../tutorials/t6_interface.html"><span class="ix">6</span>A tour of the Interface</a><a href="../tutorials/t7_cluster.html"><span class="ix">7</span>Running on a cluster</a><div class="nav-title">Elsewhere</div><a href="../docs/index.html"><span class="ix">📚</span>Documentation</a><a href="../source.html"><span class="ix">🔒</span>Source code (upon request)</a><a href="../index.html"><span class="ix">🏠</span>Home page</a></nav>
+  <div class="side-foot">Amadou DIALLO · CELIA<br>Supervisors: F. Catoire, D. Descamps</div>
+</aside>
+<header class="topbar glass">
+  <div class="top-left" style="display:flex;align-items:center;gap:8px">
+    <button class="top-icon menu-btn" id="menu-btn" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="tabs glass-inner"><a class="tab-link opt" href="../index.html">Home</a><a class="tab-link" href="../docs/index.html">Documentation</a><a class="tab-link active" href="../tutorials/index.html">Tutorials</a><a class="tab-link opt" href="../source.html">Source</a></nav>
+  </div>
+  <div class="top-right">
+    <a class="top-btn" href="https://amadou38.github.io" target="_blank" rel="noopener">👤 <span>Author</span></a>
+    <button class="top-icon" id="theme-toggle" aria-label="Light / dark theme"><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+</header>
+<main class="main">
+  <div class="crumbs"><a href="../index.html">Home</a> / <a href="../tutorials/index.html">Tutorials</a> / Tutorials</div>
+  <div class="page-head">
+    <div class="kicker">🎓 Tutorials</div>
+    <h1 class="title">Learn by <span class='g1'>running</span></h1>
+    <p class="subtitle">Seven step-by-step tutorials, each built on a real run with its input, its commands and its figures. Start with the first one; the others can be taken in any order.</p>
+    
+  </div>
+
+
+<section>
+  <div class="sec-head"><span class="sec-num">01</span><h2>Ad hoc propagation</h2></div>
+  <div class="grid3">
+    <a class="card glass" href="t1_soliton.html"><span class="num">1 · 20 min</span><h3 style="margin-top:10px">A soliton in helium</h3><p>ImperiumX: self-compression of a 10 fs pulse and emission of a dispersive wave in the deep UV.</p><div class="chips"><span class="chip">ImperiumX</span><span class="chip">ad hoc</span></div></a>
+    <a class="card glass" href="t4_runuppe.html"><span class="num">4 · 15 min</span><h3 style="margin-top:10px">Fast scans with runUPPE</h3><p>The compiled UPPE: the same input in seconds, and a scan of the pulse energy.</p><div class="chips"><span class="chip">UPPE_TDSE</span><span class="chip">ad hoc</span></div></a>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">02</span><h2>The atom</h2></div>
+  <div class="grid3">
+    <a class="card glass" href="t2_hhg.html"><span class="num">2 · 10 min</span><h3 style="margin-top:10px">High harmonics</h3><p>NewTDSE: argon in an 800 nm field at 10¹⁴ W/cm², harmonic spectrum and time–frequency map.</p><div class="chips"><span class="chip">NewTDSE</span><span class="chip">TDSE</span></div></a>
+    <a class="card glass" href="t3_tise.html"><span class="num">3 · 10 min</span><h3 style="margin-top:10px">Atomic states</h3><p>The TISE: bound states, continuum, oscillator strengths and the file used by the coupled code.</p><div class="chips"><span class="chip">NewTDSE</span><span class="chip">TISE</span></div></a>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">03</span><h2>Ab initio propagation and tools</h2></div>
+  <div class="grid3">
+    <a class="card glass" href="t5_abinitio.html"><span class="num">5 · 30 min</span><h3 style="margin-top:10px">An ab initio run</h3><p>runABINITIO: one TDSE per cell, MPI processes, checkpoints and restart.</p><div class="chips"><span class="chip">UPPE_TDSE</span><span class="chip">ab initio</span></div></a>
+    <a class="card glass" href="t6_interface.html"><span class="num">6 · 15 min</span><h3 style="margin-top:10px">A tour of the Interface</h3><p>From a new input to an exported figure, without a terminal.</p><div class="chips"><span class="chip">Interface</span></div></a>
+    <a class="card glass" href="t7_cluster.html"><span class="num">7 · 20 min</span><h3 style="margin-top:10px">Running on a cluster</h3><p>Slurm scripts, array jobs for scans, MPI placement, fetching the results.</p><div class="chips"><span class="chip">Slurm</span><span class="chip">MPI</span></div></a>
+  </div>
+</section>
+
+  <nav class="pager"><a class="glass next" href="../tutorials/t1_soliton.html"><small>Next →</small>Soliton in helium (ImperiumX)</a></nav>
+  <footer class="glass"><span>© 2026 Amadou DIALLO, CELIA (CEntre Lasers Intenses et Applications). All rights reserved.</span><span class="foot-links"><a href="../docs/index.html">Documentation</a><a href="../tutorials/index.html">Tutorials</a><a href="../source.html">Source (upon request)</a><a href="https://amadou38.github.io" target="_blank" rel="noopener">Author</a></span></footer>
+</main>
+<button class="back-to-top glass" aria-label="Back to top">↑</button>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!--meta title="Input files" kicker="📝 Reference" subtitle="All the codes read YAML files. ImperiumX and runUPPE share the same keys; runABINITIO adds the TDSE source and the linear subtraction; NewTDSE has its own flat or nested format." -->
+
+<section>
+  <div class="sec-head"><span class="sec-num">01</span><h2>ImperiumX and runUPPE</h2></div>
+  <p>Sections <code>simulation</code> (required), <code>multirun</code> (lists, one element per run) and <code>GUI</code>.</p>
+  <table>
+    <tr><th>Keys</th><th>Meaning</th></tr>
+    <tr><td><code>lambda0</code>, <code>tfwhm</code> (or <code>t0</code>), <code>energy</code> (or <code>intensity</code>, <code>power</code>), <code>env_shape</code>, <code>pol</code>, <code>CEP</code></td><td>input pulse, SI units; shapes Gauss, Sech, LG, experimental spectra</td></tr>
+    <tr><td><code>gas</code>, <code>pressure</code>, <code>pressure_kind</code>, <code>pressurein</code>, <code>pressureout</code>, <code>radius</code>, <code>L</code>, <code>material</code></td><td>capillary and gas; constant pressure or gradients</td></tr>
+    <tr><td><code>nEH</code>, <code>nHE</code>, <code>nTE</code>, <code>nTM</code>, <code>nLP</code>, <code>nOAM</code>, <code>Topologicalcharge2fix</code>, <code>GS_on</code></td><td>modal basis</td></tr>
+    <tr><td><code>nr</code>, <code>ntheta</code>, <code>nt</code>, <code>Tmax</code>, <code>Nz_max</code></td><td>grids and number of recorded positions</td></tr>
+    <tr><td><code>with_kerr</code>, <code>withTHG</code>, <code>with_ion</code>, <code>ion_model</code>, <code>withLPA</code></td><td>nonlinear physics (PPT, TL, Malvache rates; plasma absorption)</td></tr>
+    <tr><td><code>cv_type</code> (<code>swc</code>, <code>intB</code>), <code>eps_abs</code>, <code>rk2</code>, <code>richardson</code></td><td>step control and order of the scheme</td></tr>
+    <tr><td><code>Folder</code></td><td>output folder (relative to the folder where the code runs)</td></tr>
+  </table>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">02</span><h2>runABINITIO</h2></div>
+  <p>A macroscopic file (sections <code>simulation</code>, <code>subtraction</code>, <code>boundary</code>, <code>kerr</code>)
+    and a TDSE file for the atom of each cell.</p>
+  <table>
+    <tr><th>Keys</th><th>Meaning</th></tr>
+    <tr><td><code>withTDSE</code>, <code>tdse_choice</code>, <code>response_form</code> (<code>acceleration</code>, <code>length</code>, <code>velocity</code>, <code>kerr</code>), <code>cutoff_factor</code></td><td>the TDSE source</td></tr>
+    <tr><td><code>substract_linear</code>, <code>subtraction.chi1_form</code> (<code>green_conv</code>, <code>full</code>, <code>taylor</code>), <code>subtraction.oscillator_file</code></td><td>subtraction of the linear response (causal χ⁽¹⁾ recommended)</td></tr>
+    <tr><td><code>cv_type</code> (<code>swc_new</code>), <code>eps_abs</code> (≤ 0: fixed steps), <code>Nzmax</code>, <code>rk2</code>, <code>Richardson</code></td><td>step control</td></tr>
+    <tr><td><code>boundary.temporal_window</code>, <code>spectral_window</code>, <code>highpass_H_*</code>, <code>lowpass_H</code></td><td>absorbing boundaries</td></tr>
+    <tr><td><code>checkpoints</code>, <code>restart</code> (<code>none</code>, <code>latest</code>, a step)</td><td>checkpoints and restart</td></tr>
+  </table>
+<pre data-lang="yaml"># TDSE file of each cell (atomic units)
+xmin: -400.0
+xmax: 400.0
+Nx: 2000              # Numerov grid
+potchoice: "SC"
+gas: "Ar"
+dt: 1.92              # coarse step; sub-steps of dt / use_fourier_interp
+use_fourier_interp: 8
+epsabs: -1            # fixed TDSE steps (recommended)
+TDSEtype: "Numerov"   # or "DVR" (grid of Nseq (NDVR - 1) - 1 points)</pre>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">03</span><h2>NewTDSE</h2></div>
+  <table>
+    <tr><th>Keys</th><th>Meaning</th></tr>
+    <tr><td><code>gas</code>, <code>potchoice</code>, <code>E_guess</code></td><td>atom and model potential</td></tr>
+    <tr><td><code>xmin</code>, <code>xmax</code>, <code>Nx</code> · <code>Nseq</code>, <code>NDVR</code>, <code>TISEmethod</code></td><td>Numerov grid · FE-DVR grid and eigen-solver</td></tr>
+    <tr><td><code>F0</code>, <code>omega</code>, <code>Nc</code>, <code>phi_CEP</code>, <code>param_env</code>, <code>tfwhm</code>, <code>Tmax</code></td><td>pulse (a.u.); without <code>Tmax</code> the window is <code>Nc</code> cycles</td></tr>
+    <tr><td><code>dt</code>, <code>epsabs</code>, <code>icvmax</code>, <code>use_fourier_interp</code></td><td>time step and its control</td></tr>
+    <tr><td><code>TDSEtype</code>, <code>method</code>, <code>Nlanczos</code> · <code>output_file</code>, <code>TISEfile</code></td><td>solver · outputs</td></tr>
+  </table>
+</section>

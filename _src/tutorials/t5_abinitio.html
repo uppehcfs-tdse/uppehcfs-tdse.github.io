@@ -1,0 +1,68 @@
+<!--meta title="Tutorial 5 · An ab initio run" htitle="An <span class='g1'>ab initio</span> run" kicker="🎓 Tutorial 5 · UPPE_TDSE · ab initio" subtitle="Propagate a pulse in argon with the response of the gas computed by one TDSE in every cell of the fiber section, on several MPI processes, with checkpoints and restart." pills="30 min|runABINITIO|MPI" -->
+
+<section>
+  <div class="sec-head"><span class="sec-num">01</span><h2>The inputs</h2></div>
+  <div class="tabset glass">
+    <div class="tab-panel" data-title="Fiber and pulse">
+<pre data-lang="yaml">simulation:
+  lambda0: 800e-9
+  gas: "Ar"
+  radius: 90e-6
+  L: 0.0026
+  tfwhm: 13.4e-15
+  energy: 7.2e-9            # linear regime
+  pressure: 1.0
+  nEH: 5
+  nr: 15
+  ntheta: 2                 # 30 cells → 30 TDSEs per step
+  nt: 4096
+  cv_type: "swc_new"
+  eps_abs: -1e-6            # fixed steps L / (Nzmax - 1)
+  Nzmax: 1001
+  withTDSE: true
+  substract_linear: true
+  response_form: "acceleration"
+  checkpoints: true
+  restart: none
+subtraction:
+  chi1_form: green_conv     # causal chi(1)
+boundary:
+  temporal_window: true
+  spectral_window: true</pre>
+    </div>
+    <div class="tab-panel" data-title="Atom of each cell">
+<pre data-lang="yaml">xmin: -400.0
+xmax: 400.0
+Nx: 2000
+potchoice: "SC"
+gas: "Ar"
+dt: 1.92
+use_fourier_interp: 8
+epsabs: -1                  # fixed TDSE steps
+TDSEtype: "Numerov"</pre>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">02</span><h2>Steps</h2></div>
+  <ol class="steps-list">
+    <li><h3>Choose the processes</h3><p>30 cells: 6, 10, 15 or 30 processes give each the same number of TDSEs. On a laptop with 6 performance cores, take 6.</p></li>
+    <li><h3>Run</h3>
+<pre data-lang="bash">cd CodePhDAmadou/UPPE_TDSE
+OMP_NUM_THREADS=1 mpirun -n 6 BuildFolder/build_local/bin_OPENMP/runABINITIO \
+  docs/examples/coupled_default.yaml docs/examples/TDSEcell_default.yaml</pre>
+      <p>Each step prints <code>step = k/1001</code> and the TDSE time of every process (≈ 5 s with 6 processes).</p></li>
+    <li><h3>Follow and stop</h3><p>Every step writes <code>checkpoints/maxwell_checkpoint_step_&lt;k&gt;.h5</code>. Stop at any time; set <code>restart: latest</code> and run again to continue.</p></li>
+    <li><h3>Analyze</h3><p>Interface: <b>UPPE_TDSE → Analyze data</b>, click the run folder. The field is rebuilt from the checkpoints.</p></li>
+  </ol>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">03</span><h2>Results</h2></div>
+  <div class="grid2">
+    <figure><img src="../assets/img/screens/cpl_results_abinitio_spectrum_z.webp" alt="ab initio spectrum versus z"><figcaption><b>Spectrum versus z</b> in the linear regime: unchanged along the fiber, the check that the linear response is subtracted correctly.</figcaption></figure>
+    <figure><img src="../assets/img/screens/cpl_results_abinitio_spectrum.webp" alt="ab initio spectrum"><figcaption><b>Spectrum</b> at the last checkpoint.</figcaption></figure>
+  </div>
+  <div class="callout note"><b class="ct">Going nonlinear</b><p>Raise <code>energy</code> to reach the nonlinear regime: the harmonics of the TDSE source appear in the spectrum, without any phenomenological model of the gas.</p></div>
+</section>

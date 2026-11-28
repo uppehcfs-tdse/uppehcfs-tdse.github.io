@@ -1,0 +1,33 @@
+<!--meta title="Checking a change" kicker="✅ Developers" subtitle="Three checks that catch most problems after a modification: same results, the Ehrenfest theorem, and the end-to-end test of the Interface." -->
+
+<section>
+  <div class="sec-head"><span class="sec-num">01</span><h2>Same results</h2></div>
+  <p>Run the same input with the old and the new executable and compare the HDF5 files dataset by dataset. For a
+    refactoring or an optimization the relative differences stay around 10⁻¹²–10⁻¹⁴.</p>
+<pre data-lang="python">import sys, h5py, numpy as np
+a, b = h5py.File(sys.argv[1]), h5py.File(sys.argv[2])
+def visit(name, o):
+    if isinstance(o, h5py.Dataset) and o.dtype.kind in "fc" and name in b and o.shape == b[name].shape and o.size:
+        x, y = np.asarray(o), np.asarray(b[name])
+        print(f"{np.max(np.abs(x - y)) / max(np.max(np.abs(x)), 1e-300):.2e}  {name}")
+a.visititems(visit)</pre>
+  <p>For runABINITIO, compare <code>checkpoints/maxwell_checkpoint_step_1.h5</code> (field after one step).</p>
+  <div class="callout warn"><b class="ct">FE-DVR and round-off</b><p>With a sub-step of 0.17 a.u. and 10 Lanczos vectors, the DVR propagation amplifies round-off after ionization: two runs that differ by 10⁻¹³ end up differing by 10⁻³. Compare DVR runs on the first half of the pulse, or reduce the step.</p></div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">02</span><h2>Ehrenfest theorem</h2></div>
+  <p>The second derivative of the dipole must equal the source term ⟨−∇V − E⟩. With a smooth derivative the residual is
+    3·10⁻⁴ (Numerov) to 10⁻² (DVR) of the source term on a NewTDSE run, a few % on the coarse grid of the coupled code.</p>
+<pre data-lang="python">import h5py, numpy as np
+f = h5py.File("tdse_hhg_1e14.h5"); o, i = f["TDSE_outputs"], f["TDSE_inputs"]
+t, x, s = np.asarray(i["tgrid"]), np.asarray(o["Position"]), np.asarray(o["Sourceterm"])
+acc = np.gradient(np.gradient(x, t[1] - t[0]), t[1] - t[0])
+print(np.abs(acc - s)[10:-10].max() / np.abs(s)[10:-10].max())</pre>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">03</span><h2>End-to-end test</h2></div>
+<pre data-lang="bash">cd Interfaces/Interface &amp;&amp; npm test
+# writes an input with the Interface kernel and runs the first step of runABINITIO on 2 processes → "all checks passed"</pre>
+</section>

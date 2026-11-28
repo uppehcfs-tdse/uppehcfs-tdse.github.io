@@ -1,0 +1,70 @@
+<!--meta title="Tutorial 1 · A soliton in helium" htitle="A <span class='g1'>soliton</span> in helium" kicker="🎓 Tutorial 1 · ImperiumX · ad hoc" subtitle="Propagate a 10 fs, 400 µJ pulse at 800 nm in 3 m of capillary filled with 0.4 bar of helium, and watch it self-compress and emit a dispersive wave in the deep ultraviolet." pills="20 min|ImperiumX|Python" -->
+
+<section>
+  <div class="sec-head"><span class="sec-num">01</span><h2>What you will see</h2></div>
+  <p class="lead">In the anomalous-dispersion regime of the gas-filled capillary, a pulse with a soliton order N ≈ 2.6
+    compresses after about 1.5 m (the fission length) and, phase-matched with the fiber, sheds energy into a narrow
+    band near 150 nm: the resonant dispersive wave.</p>
+  <div class="facts">
+    <div class="fact glass"><b>N ≈ 2.6</b><span>soliton order</span></div>
+    <div class="fact glass"><b>1.5 m</b><span>fission length</span></div>
+    <div class="fact glass"><b>150 nm</b><span>dispersive wave</span></div>
+    <div class="fact glass"><b>34 %</b><span>transmission at 3 m</span></div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">02</span><h2>Steps</h2></div>
+  <ol class="steps-list">
+    <li><h3>Install ImperiumX</h3>
+<pre data-lang="bash">cd CodePhDAmadou/ImperiumX
+python3 -m pip install -r requirements.txt</pre></li>
+    <li><h3>Look at the input</h3><p>The reference input of the manuscript, <code>configs/config_He_400mbar_400uJ.yaml</code>:</p>
+<pre data-lang="yaml">simulation:
+  lambda0: 800e-9      # m
+  gas: "He"
+  radius: 125e-6       # m
+  L: 3.0               # m
+  tfwhm: 10e-15        # s
+  energy: 400e-6       # J
+  pressure: 0.4        # bar
+  env_shape: "Sech"
+  nEH: 5               # EH11 … EH15
+  nr: 15
+  ntheta: 2
+  nt: 2048
+  Tmax: 200e-15
+  Nz_max: 401
+  with_kerr: true
+  with_ion: true
+  ion_model: "PPT"
+  withLPA: true
+  cv_type: "swc"
+  eps_abs: 0.2
+  Folder: "../Data/Soliton_He_800nm_python/"</pre></li>
+    <li><h3>Run it</h3>
+<pre data-lang="bash">cd src
+python3 runUPPE.py ../configs/config_He_400mbar_400uJ.yaml</pre>
+      <p>A progress bar follows z. The result is <code>../Data/Soliton_He_800nm_python/data_config_He_400mbar_400uJ.h5</code>.</p></li>
+    <li><h3>Open the result</h3><p>In the Interface: <b>ImperiumX → Analyze data</b>, click the result, choose <i>Spectrum S(z, λ)</i>.
+      Or without the Interface: <code>python3 UPPE_GUI_new.py &lt;file.h5&gt;</code>.</p></li>
+  </ol>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">03</span><h2>Results</h2></div>
+  <figure><img src="../assets/img/screens/imx_results_spectrum_z.webp" alt="Spectrum versus z"><figcaption><b>Spectrum versus z.</b> Self-phase modulation broadens the spectrum; near 2 m the compressed soliton emits the dispersive wave (narrow band on the left).</figcaption></figure>
+  <div class="grid2">
+    <figure><img src="../assets/img/screens/imx_results_intensity_z.webp" alt="Intensity versus z"><figcaption><b>Intensity versus z</b>: self-compression, then fission.</figcaption></figure>
+    <figure><img src="../assets/img/screens/imx_results_spectrogram.webp" alt="Spectrogram"><figcaption><b>Spectrogram</b> at the output: the dispersive wave trails the soliton.</figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">04</span><h2>Try next</h2></div>
+  <ul class="clean">
+    <li><b>Energy</b>: 300 µJ and 500 µJ shift the compression point and the dispersive-wave wavelength (scan button in the Interface).</li>
+    <li><b>Pressure</b>: higher pressure moves the zero-dispersion wavelength and the dispersive wave to longer wavelengths.</li>
+    <li><b>Speed</b>: the same input in seconds with runUPPE — <a href="t4_runuppe.html">Tutorial 4</a>.</li>
+  </ul>
+</section>
