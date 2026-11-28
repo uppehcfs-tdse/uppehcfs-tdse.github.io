@@ -3,7 +3,7 @@
 @file    make_background.py
 @brief   Landing image of the website, drawn in the style of the manuscript figures, with a transparent background so
          that the warm backdrop of the page (same as the author's website) shows through:
-         - a helium-filled hollow-core capillary of 3 m in perspective, a higher-order soliton breathing inside
+         - a helium-filled hollow-core capillary of 3 m, vertical beside the spectrum (same z axis), a higher-order soliton breathing inside
            (N = 3, as Fig. 2.1 "soliton maps", RdBu_r), helium atoms;
          - spectrum S(z, lambda) of the soliton run (sech pulse, no third harmonic, EH11, nr 8, ntheta 2, nt 2048) (RdBu_r, 30 dB) with
            the resonant dispersive wave;
@@ -109,29 +109,31 @@ a = ax_at(0.27, 0.625, 0.46, 0.32)
 a.imshow(rgba, origin="lower", aspect="auto", interpolation="bicubic")
 label(0.5, 0.965, "spectral broadening and dispersive-wave emission of a sech soliton in helium, without third harmonic", 14)
 
-# ---------------------------------------------------------------- 3. hollow-core capillary with a breathing soliton
-X0, X1, YC, H0, H1 = 0.045, 0.955, 0.17, 0.09, 0.028
-nx, ny = 1500, 420; xs = np.linspace(0, 1, nx); ys = np.linspace(-1, 1, ny); hx = (H0 + (H1 - H0) * xs) / H0
-zi = np.clip((xs ** 1.2) * (SOL.shape[0] - 1), 0, SOL.shape[0] - 1).astype(int)
-img = np.zeros((ny, nx, 4))
-for j in range(nx):
-    u = ys / hx[j]; inside = np.abs(u) <= 1
+# ---------------------------------------------------------------- 3. hollow-core capillary, vertical, beside the spectrum (same z axis)
+# z = 0 at the bottom, z = 3 m at the top, as the spectrum S(z, lambda); a higher-order soliton breathing inside, helium atoms
+YB, YT, XC, W0, W1 = 0.625, 0.945, 0.758, 0.02, 0.012                # bottom, top, centre, half-widths (figure fraction)
+nz, nw = 700, 200; zs = np.linspace(0, 1, nz); ws = np.linspace(-1, 1, nw); hz = (W0 + (W1 - W0) * zs) / W0
+zi = np.clip((zs ** 1.2) * (SOL.shape[0] - 1), 0, SOL.shape[0] - 1).astype(int)
+img = np.zeros((nz, nw, 4))
+for i in range(nz):
+    u = ws / hz[i]; inside = np.abs(u) <= 1
     ti = np.clip(((u + 1) / 2 * (SOL.shape[1] - 1)).astype(int), 0, SOL.shape[1] - 1)
-    col = RDBU(np.sqrt(SOL[zi[j], ti])); col[:, 3] = np.where(inside, .95 - .2 * xs[j], 0) * np.clip((1 - np.abs(u)) * 14, 0, 1)
-    img[:, j] = col
-a = ax_at(X0, YC - H0, X1 - X0, 2 * H0); a.set_xlim(0, 1); a.set_ylim(-1, 1)
-a.imshow(img, extent=[0, 1, -1, 1], aspect="auto", interpolation="bilinear", zorder=1)
+    col = RDBU(np.sqrt(SOL[zi[i], ti])); col[:, 3] = np.where(inside, .95 - .2 * zs[i], 0) * np.clip((1 - np.abs(u)) * 14, 0, 1)
+    img[i] = col
+a = ax_at(XC - 1.25 * W0, YB, 2.5 * W0, YT - YB); a.set_xlim(-1.25, 1.25); a.set_ylim(0, 1)
+a.imshow(img, extent=[-1, 1, 0, 1], origin="lower", aspect="auto", interpolation="bilinear", zorder=1)
 for sgn in (1, -1):
-    a.plot(xs, sgn * hx, color=TEXT, lw=1.8, alpha=.55, zorder=3)
-    a.plot(xs, sgn * hx * 1.14, color=GOLD, lw=1.1, alpha=.45, zorder=3)
-a.fill_between(xs, hx * .6, hx * .9, color="white", alpha=.18, zorder=2)
-for x, hh_ in ((0.0, hx[0]), (1.0, hx[-1])):
-    a.add_patch(Ellipse((x, 0), .018 * hh_, 2.28 * hh_, fill=False, ec=TEXT, lw=1.5, alpha=.55, zorder=4))
-rng = np.random.default_rng(3); n = 380
-px = rng.random(n) ** .8; py = (rng.random(n) * 2 - 1) * (H0 + (H1 - H0) * px) / H0 * .9; sz = 30 * (1 - .7 * px)
-a.scatter(px, py, s=sz * 3, color="#e0f2fe", alpha=.35, lw=0, zorder=5); a.scatter(px, py, s=sz * .45, color="#ffffff", alpha=.9, lw=0, zorder=6)
-label(X0 + .008, YC - H0 - .028, "z = 0", 15, TEXT, ha="left"); label(X1 - .004, YC - H1 - .026, "z = 3 m", 15, TEXT, ha="right")
-label(.5, YC - H0 - .028, "helium-filled hollow-core capillary · 3 m · a higher-order soliton breathing inside", 14)
+    a.plot(sgn * hz, zs, color=TEXT, lw=1.6, alpha=.55, zorder=3)
+    a.plot(sgn * hz * 1.14, zs, color=GOLD, lw=1.0, alpha=.45, zorder=3)
+a.fill_betweenx(zs, -hz * .9, -hz * .6, color="white", alpha=.18, zorder=2)
+for z_, hh_ in ((0.0, hz[0]), (1.0, hz[-1])):
+    a.add_patch(Ellipse((0, z_), 2.28 * hh_, .012 * hh_, fill=False, ec=TEXT, lw=1.4, alpha=.55, zorder=4))
+rng = np.random.default_rng(3); n = 160
+pz = rng.random(n) ** .8; pw = (rng.random(n) * 2 - 1) * (W0 + (W1 - W0) * pz) / W0 * .9; sz = 14 * (1 - .6 * pz)
+a.scatter(pw, pz, s=sz * 3, color="#e0f2fe", alpha=.35, lw=0, zorder=5); a.scatter(pw, pz, s=sz * .45, color="#ffffff", alpha=.9, lw=0, zorder=6)
+label(XC + W0 + .006, YB + .004, "z = 0", 13, TEXT, ha="left"); label(XC + W1 + .006, YT - .004, "z = 3 m", 13, TEXT, ha="left")
+fig.text(XC + 1.6 * W0 + .012, (YB + YT) / 2, "helium-filled hollow-core capillary · 3 m", rotation=90, color=MUTED, fontsize=12.5,
+         ha="center", va="center")
 
 # ---------------------------------------------------------------- badges: ad hoc (left) and ab initio (right)
 def badge(x, y, text, fc, sub):
@@ -203,7 +205,7 @@ fig.savefig("/tmp/_hero_raw.png", dpi=DPI, transparent=True); plt.close(fig)
 im = Image.open("/tmp/_hero_raw.png").convert("RGBA").resize((W, H))
 arr = np.asarray(im, dtype=float)
 yy, xx = np.mgrid[0:H, 0:W]
-clear = 1 - .78 * np.exp(-((xx - W / 2) ** 2 / (.25 * W) ** 2 + (yy - .40 * H) ** 2 / (.19 * H) ** 2))
+clear = 1 - .78 * np.exp(-((xx - .54 * W) ** 2 / (.25 * W) ** 2 + (yy - .66 * H) ** 2 / (.2 * H) ** 2))   # behind the title and the card
 arr[..., 3] *= clear
 Image.fromarray(arr.clip(0, 255).astype(np.uint8)).save(out, "WEBP", quality=88, method=6)
 print("written", out)
