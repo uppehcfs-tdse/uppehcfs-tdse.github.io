@@ -7,7 +7,7 @@
          inset (jet, 0 to 2 pi). The fields, Bessel zeros, labels and streamlines come from FiberModes.Modes of ImperiumX
          (the same code as Modes.plot_spatialcan_modes and Modes.plot_spatialOAM_modes).
          One line per Bessel order, each ending with its OAM mode:
-           EH11 (e_x), EH11^{pi/2} (e_y) -> OAM01, EH12
+           EH11 -> OAM01, EH12 -> OAM02 (OAM: x component)
            EH21, EH21^{pi/2}, TE01, TM01 -> OAM11
            EH31, EH31^{pi/2}, HE31, HE31^{pi/2} -> OAM21
 @author  Amadou DIALLO (PhD, CELIA)
@@ -72,18 +72,15 @@ def mode_tile(M, i, comp, name):
         M._add_streamlines(ax, grid, F, 0 * F) if comp == "x" else M._add_streamlines(ax, grid, 0 * F, F)
     radial_slice(ax, F); save(fig, name)
 
-def oam_tile(M, l, name):
-    """OAM mode of charge l from the degenerate modes of basis M (combinations of Modes.plot_spatialOAM_modes)."""
-    Lb = M.Labels2; Ox = np.zeros_like(M.Ax[0], dtype=complex); Oy = np.zeros_like(Ox)
-    for j in (range(1) if l == 0 else range(2)):
-        k = 2 * j
-        if "TE" in Lb[k]:
-            Ox += -1j * M.Ax[k] + M.Ax[k + 1]; Oy += -1j * M.Ay[k] + M.Ay[k + 1]
-        else:
-            Ox += M.Ax[k] - 1j * M.Ax[k + 1]; Oy += M.Ay[k] - 1j * M.Ay[k + 1]
-    I = np.abs(Ox) ** 2 + np.abs(Oy) ** 2; I /= I.max() + 1e-20
-    ph = np.mod(np.angle(Ox + 1j * Oy) + 2 * np.pi, 2 * np.pi)
-    fig, ax = polar_axes(rf"OAM$_{{{l},1}}$", M.ulm[0], bold=True)
+def oam_tile(M, l, m, firsts, name):
+    """x component of the OAM mode (l, m), built from the degenerate pairs of basis M starting at the indices
+    ``firsts`` (combinations of Modes.plot_spatialOAM_modes): intensity |O_x|^2 and phase arg(O_x)."""
+    Lb = M.Labels2; Ox = np.zeros_like(M.Ax[0], dtype=complex)
+    for k in firsts:
+        Ox += (-1j * M.Ax[k] + M.Ax[k + 1]) if "TE" in Lb[k] else (M.Ax[k] - 1j * M.Ax[k + 1])
+    I = np.abs(Ox) ** 2; I /= I.max() + 1e-20
+    ph = np.mod(np.angle(Ox) + 2 * np.pi, 2 * np.pi)
+    fig, ax = polar_axes(rf"OAM$_{{{l},{m}}}$" + r" $\cdot\,\,\mathbf{\hat{e}_x}$", M.ulm[firsts[0]], bold=True)
     ax.contourf(grid.THETA2gl, grid.R2gl * 1e6, grid.close_theta(I), 100, cmap=CMAP_OAM)
     radial_slice(ax, I)
     ip = ax.inset_axes([.74, .74, .4, .4], transform=ax.transAxes, projection="polar", zorder=11)
@@ -93,12 +90,12 @@ def oam_tile(M, l, name):
     for sp in ip.spines.values(): sp.set_edgecolor("white"); sp.set_linewidth(1)
     save(fig, name)
 
-# line 1: J0 (EH1m), line 2: J1 (EH2m, TE0m, TM0m), line 3: J2 (EH3m, HE3m)
+# line 1: J0 (EH1m -> OAM0m), line 2: J1 (EH2m, TE0m, TM0m -> OAM11), line 3: J2 (EH3m, HE3m -> OAM21)
 B0 = basis(nEH=2, Topologicalcharge2fix=0)
-mode_tile(B0, 0, "x", "l0_0"); mode_tile(B0, 1, "y", "l0_1"); oam_tile(basis(nOAM=1, Topologicalcharge2fix=0), 0, "l0_oam")
-mode_tile(B0, 2, "x", "l0_2")
+mode_tile(B0, 0, "x", "l0_0"); oam_tile(B0, 0, 1, [0], "l0_oam")
+mode_tile(B0, 2, "x", "l0_2"); oam_tile(B0, 0, 2, [2], "l0_oam2")
 for l in (1, 2):
     O = basis(nOAM=1, Topologicalcharge2fix=l)
     for i in range(4):
         mode_tile(O, i, "y" if "frac" in O.Labels2[i] else "x", f"l{l}_{i}")
-    oam_tile(O, l, f"l{l}_oam")
+    oam_tile(O, l, 1, [0, 2], f"l{l}_oam")

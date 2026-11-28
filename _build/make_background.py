@@ -143,22 +143,25 @@ badge(.895, .93, "AB INITIO  ·  UPPE_TDSE", OLIVE_UI, "one TDSE per transverse 
 
 # ---------------------------------------------------------------- 4. capillary modes and their OAM combinations, ad hoc side
 # Tiles drawn by make_mode_tiles.py in the style of the manuscript (EH_modes.png, OAM_modes.png), from FiberModes.Modes.
-# One line per Bessel order: EH11, EH11^{pi/2} -> OAM01, EH12 | EH21, EH21^{pi/2}, TE01, TM01 -> OAM11 |
-# EH31, EH31^{pi/2}, HE31, HE31^{pi/2} -> OAM21.
+# One line per Bessel order: EH11 -> OAM01, EH12 -> OAM02, ... | EH21, EH21^{pi/2}, TE01, TM01 -> OAM11, ... |
+# EH31, EH31^{pi/2}, HE31, HE31^{pi/2} -> OAM21, ...
 TILES = sys.argv[4] if len(sys.argv) > 4 else "tiles"
-tw = .05; th = tw * W / H * 720 / 600                              # tile 600 x 720 px
+tw = .048; th = tw * W / H * 720 / 600                             # tile 600 x 720 px
 def tile(x, y, name):
     im = Image.open(f"{TILES}/{name}.png").convert("RGBA").resize((round(tw * W), round(th * H)), Image.LANCZOS)   # premultiplied: no halo
     a = ax_at(x, y, tw, th); a.imshow(np.asarray(im), interpolation="none")
 def arrow(x, y):
     label(x, y + th * .4, "→", 20, OLIVE)
-lines = [(["l0_0", "l0_1"], "l0_oam", ["l0_2"]), (["l1_0", "l1_1", "l1_2", "l1_3"], "l1_oam", []),
-         (["l2_0", "l2_1", "l2_2", "l2_3"], "l2_oam", [])]
-for r, (group, oam, after) in enumerate(lines):
+def dots(x, y):
+    label(x, y + th * .4, r"$\cdots$", 22, "black", fontweight="bold", ha="left")
+lines = [[("l0_0",), "l0_oam", ("l0_2",), "l0_oam2"], [("l1_0", "l1_1", "l1_2", "l1_3"), "l1_oam"],
+         [("l2_0", "l2_1", "l2_2", "l2_3"), "l2_oam"]]
+for r, line in enumerate(lines):
     y0 = .705 - r * (th + .008); x = .006
-    for n in group: tile(x, y0, n); x += tw
-    arrow(x + .007, y0); x += .014; tile(x, y0, oam); x += tw + .01
-    for n in after: tile(x, y0, n); x += tw
+    for group, oam in zip(line[::2], line[1::2]):
+        for n in group: tile(x, y0, n); x += tw
+        arrow(x + .007, y0); x += .014; tile(x, y0, oam); x += tw + .006
+    dots(x - .002, y0)
 label(.135, .845, "capillary modes → OAM modes, one line per Bessel order", 14)
 
 # ---------------------------------------------------------------- 5. OAM beam (lg_vortex_beams style), ad hoc side
