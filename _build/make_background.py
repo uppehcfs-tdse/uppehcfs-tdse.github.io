@@ -7,8 +7,9 @@
            (N = 3, as Fig. 2.1 "soliton maps", RdBu_r), helium atoms;
          - spectrum S(z, lambda) of the soliton run (sech pulse, no third harmonic, EH11, nr 8, ntheta 2, nt 2048) (RdBu_r, 30 dB) with
            the resonant dispersive wave;
-         - capillary modes EH, TE, TM and HE (field E_x and orientation arrows, as "EH_modes", "TETM_modes", "HE_modes");
-         - an OAM beam (helical wavefront, phase, intensity, as "lg_vortex_beams");
+         - capillary modes EH, EH^{pi/2}, TE, TM, HE, HE^{pi/2}, one line per Bessel order, each ending with its OAM mode
+           (OAM01, OAM11, OAM21), field and orientation arrows as "EH_modes", "TETM_modes", "HE_modes";
+         - an OAM beam (helical wavefront, as "lg_vortex_beams");
          - the coupling of "MPI_TDSE": one TDSE per point of the fiber section, dipole response and harmonic spectrum.
          No equations in the labels; the two approaches (ad hoc, ab initio) are highlighted.
 @author  Amadou DIALLO (PhD, CELIA)
@@ -139,45 +140,57 @@ def badge(x, y, text, fc, sub):
 badge(.105, .93, "AD HOC  ·  ImperiumX & runUPPE", GOLD_UI, "Kerr · third harmonic · ionization")
 badge(.895, .93, "AB INITIO  ·  UPPE_TDSE", OLIVE_UI, "one TDSE per transverse cell · MPI")
 
-# ---------------------------------------------------------------- 4. capillary modes (EH_modes, TETM_modes, HE_modes style), ad hoc side
-# transverse field (Marcatili): EH_lm ~ J_{l-1}(u r)(cos((l-1)t), -sin((l-1)t)), HE_lm ~ J_{l-1}(u r)(cos((l-1)t), sin((l-1)t)),
-# TE_0m ~ J_1(u r) azimuthal, TM_0m ~ J_1(u r) radial; colour: E_x (bwr), cyan arrows: orientation of the field
-def mode_field(kind, l, m):
+# ---------------------------------------------------------------- 4. capillary modes and their OAM combinations, ad hoc side
+# transverse field (Marcatili), n = l - 1: EH_lm ~ J_n(u r)(cos nt, -sin nt), EH_lm^{pi/2} ~ J_n(u r)(sin nt, cos nt),
+# HE_lm ~ J_n(u r)(cos nt, sin nt), HE_lm^{pi/2} ~ J_n(u r)(-sin nt, cos nt), TE_0m ~ J_1 azimuthal, TM_0m ~ J_1 radial.
+# One line per Bessel order J_n (degenerate modes, same u), ending with the OAM mode of charge n, J_n(u r) exp(i n t).
+# Colour: E_x (E_y for the pi/2 orientation), bwr; cyan arrows: orientation of the field; OAM: phase (hue) and intensity.
+def mode_field(kind, l, m, rot=False):
     if kind in ("TE", "TM"):
         u = jn_zeros(1, m)[-1]; J = jv(1, u * RR)
         return (-J * np.sin(TH), J * np.cos(TH)) if kind == "TE" else (J * np.cos(TH), J * np.sin(TH))
-    u = jn_zeros(l - 1, m)[-1]; J = jv(l - 1, u * RR); sg = -1 if kind == "EH" else 1
-    return J * np.cos((l - 1) * TH), sg * J * np.sin((l - 1) * TH)
-qx = np.linspace(-.78, .78, 7); QX, QY = np.meshgrid(qx, qx); QR, QT = np.hypot(QX, QY), np.arctan2(QY, QX); qin = QR <= .86
-modes = [("EH", 1, 1), ("EH", 2, 1), ("EH", 3, 1), ("EH", 1, 2), ("TE", 0, 1), ("TM", 0, 1), ("HE", 3, 1), ("HE", 4, 1), ("HE", 5, 1)]
-mw, mh = .046, .046 * W / H
-for k, (kind, l, m) in enumerate(modes):
-    x0, y0 = .014 + (k % 3) * .056, .745 - (k // 3) * .118
-    Ex, Ey = mode_field(kind, l, m); nrm = np.sqrt(Ex ** 2 + Ey ** 2)[RR <= 1].max()
-    a = ax_at(x0, y0, mw, mh); disk(a, Ex / nrm, BWR, -1, 1)
-    # arrows on a coarse grid (field evaluated analytically at the arrow positions)
-    RR_, TH_ = RR, TH
-    globals().update(RR=QR, TH=QT); qx_, qy_ = mode_field(kind, l, m); globals().update(RR=RR_, TH=TH_)
+    n = l - 1; u = jn_zeros(n, m)[-1]; J = jv(n, u * RR); c, s_ = np.cos(n * TH), np.sin(n * TH)
+    if kind == "EH": return (J * s_, J * c) if rot else (J * c, -J * s_)
+    return (-J * s_, J * c) if rot else (J * c, J * s_)
+qx = np.linspace(-.75, .75, 6); QX, QY = np.meshgrid(qx, qx); QR, QT = np.hypot(QX, QY), np.arctan2(QY, QX); qin = QR <= .86
+mw, mh, px = .034, .034 * W / H, .04
+def draw_mode(x0, y0, kind, l, m, rot=False):
+    Ex, Ey = mode_field(kind, l, m, rot); nrm = np.sqrt(Ex ** 2 + Ey ** 2)[RR <= 1].max()
+    a = ax_at(x0, y0, mw, mh); disk(a, (Ey if rot else Ex) / nrm, BWR, -1, 1)
+    RR_, TH_ = RR, TH                                            # arrows: field evaluated at the arrow positions
+    globals().update(RR=QR, TH=QT); qx_, qy_ = mode_field(kind, l, m, rot); globals().update(RR=RR_, TH=TH_)
     qn = np.hypot(qx_, qy_) + 1e-12; big = qin & (qn > .25 * qn[qin].max())
-    a.quiver(QX[big], QY[big], (qx_ / qn)[big], (qy_ / qn)[big], color="#00b8d4", scale=11, width=.022, headwidth=3.2, alpha=.9)
+    a.quiver(QX[big], QY[big], (qx_ / qn)[big], (qy_ / qn)[big], color="#00b8d4", scale=9, width=.026, headwidth=3, alpha=.9)
     sub = f"{l}{m}" if kind in ("EH", "HE") else f"0{m}"
-    label(x0 + mw / 2, y0 - .014, f"{kind}$_{{{sub}}}$", 12.5, TEXT)
-label(.098, .852, "capillary modes · EH, TE, TM, HE", 13.5)
+    label(x0 + mw / 2, y0 - .013, f"{kind}$_{{{sub}}}" + (r"^{\pi/2}$" if rot else "$"), 11, TEXT)
+def draw_oam(x0, y0, n, m):
+    u = jn_zeros(n, m)[-1]; F = jv(n, u * RR) * np.exp(1j * n * TH); I = np.abs(F) ** 2; I /= I[RR <= 1].max()
+    hue = matplotlib.colormaps["hsv"](np.mod(np.angle(F), 2 * np.pi) / (2 * np.pi))[..., :3]
+    rgb = 1 - I[..., None] * (1 - hue); img = np.dstack([rgb, np.where(RR <= 1, 1, 0)])
+    a = ax_at(x0, y0, mw, mh); a.imshow(img, extent=[-1, 1, -1, 1], interpolation="bilinear")
+    a.add_patch(Circle((0, 0), 1, fill=False, ec=MUTED, lw=1.2, alpha=.8)); a.set_xlim(-1.05, 1.05); a.set_ylim(-1.05, 1.05)
+    label(x0 + mw / 2, y0 - .014, f"OAM$_{{{n}{m}}}$", 13, TEXT)
+def arrow(x, y):
+    label(x, y + mh / 2, "→", 17, OLIVE)
+rows = [([("EH", 1, 1, False), ("EH", 1, 1, True)], 0, [("EH", 1, 2, False)]),
+        ([("EH", 2, 1, False), ("EH", 2, 1, True), ("TE", 0, 1, False), ("TM", 0, 1, False)], 1, []),
+        ([("EH", 3, 1, False), ("EH", 3, 1, True), ("HE", 3, 1, False), ("HE", 3, 1, True)], 2, [])]
+for r, (group, n_oam, after) in enumerate(rows):
+    y0 = .735 - r * .125; x = .01
+    for md in group: draw_mode(x, y0, *md); x += px
+    arrow(x + .006, y0); x += .026; draw_oam(x, y0, n_oam, 1); x += px + .012
+    for md in after: draw_mode(x, y0, *md); x += px
+label(.115, .845, "capillary modes → OAM modes (one line per Bessel order)", 14)
 
 # ---------------------------------------------------------------- 5. OAM beam (lg_vortex_beams style), ad hoc side
-ax3 = fig.add_axes([.0, .275, .1, .16], projection="3d"); ax3.set_axis_off(); ax3.patch.set_alpha(0)
+ax3 = fig.add_axes([.03, .27, .12, .15], projection="3d"); ax3.set_axis_off(); ax3.patch.set_alpha(0)
 ax3.set_facecolor((0, 0, 0, 0))
 rr, pp = np.meshgrid(np.linspace(.35, 1, 18), np.linspace(0, 2 * np.pi, 160))
 for turn in range(3):
     ax3.plot_surface(rr * np.cos(pp), pp / (2 * np.pi) + turn, rr * np.sin(pp), facecolors=BWR(.5 + .5 * np.cos(2 * np.pi * rr)),
                      shade=False, rstride=2, cstride=1, linewidth=0, antialiased=True, alpha=.95)
 ax3.view_init(elev=14, azim=-62); ax3.set_box_aspect((1, 2.4, 1))
-lg = (RR / .7) ** 2 * np.exp(-2 * RR ** 2 / .49)
-ow, oh = .036, .036 * W / H
-a = ax_at(.098, .345, ow, oh); disk(a, np.mod(TH, 2 * np.pi), "jet", 0, 2 * np.pi)
-a = ax_at(.14, .345, ow, oh); disk(a, lg / lg.max(), BWR, 0, 1)
-label(.098 + ow / 2, .333, "phase", 11); label(.14 + ow / 2, .333, "intensity", 11)
-label(.098, .45, "OAM beam · helical wavefront", 13.5)
+label(.09, .435, "OAM beam · helical wavefront", 12.5)
 
 # ---------------------------------------------------------------- 6. MPI_TDSE style, ab initio side
 a = ax_at(.835, .64, .11, .19); a.set_xlim(-1.25, 1.25); a.set_ylim(-1.25, 1.25)
