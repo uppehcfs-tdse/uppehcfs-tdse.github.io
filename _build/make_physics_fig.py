@@ -26,7 +26,7 @@ from PIL import Image
 
 fib = sys.argv[1] if len(sys.argv) > 1 else "fiber_preview.json"
 out = sys.argv[2] if len(sys.argv) > 2 else "../assets/img"
-TEXT, MUTED = "#2a2822", "#5d5a4f"
+TEXT, MUTED = "#1b1b1b", "#555555"
 MODE_COLORS = ["#0000FF", "#008000", "#FF0000"]                      # manuscript colors of the modes
 plt.rcParams.update({"font.family": ["Noto Sans", "DejaVu Sans"], "axes.unicode_minus": False,
                      "mathtext.fontset": "dejavusans", "text.color": TEXT, "axes.labelcolor": MUTED,

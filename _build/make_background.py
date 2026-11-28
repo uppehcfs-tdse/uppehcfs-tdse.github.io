@@ -35,8 +35,8 @@ from PIL import Image
 imx, tdse = sys.argv[1], sys.argv[2]
 out = sys.argv[3] if len(sys.argv) > 3 else "../assets/img/hero.webp"
 W, H, DPI = 2560, 1440, 100
-TEXT, MUTED, OLIVE, GOLD = "#2a2822", "#5d5a4f", "#4e5f26", "#a0701a"     # light theme of the website
-GOLD_UI, OLIVE_UI = "#c99a2e", "#6f7d35"                                  # --gold and --olive of the website
+TEXT, MUTED, OLIVE, GOLD = "#1b1b1b", "#555555", "#2563eb", "#0ea5e9"     # palette of the website (monochrome + blue)
+GOLD_UI, OLIVE_UI = "#0ea5e9", "#4f46e5"                                  # ad hoc: sky, ab initio: indigo (accents of the website)
 MODE_COLORS = ["#0000FF", "#008000", "#FF0000"]                           # manuscript colors of the modes
 plt.rcParams["font.family"] = ["Noto Sans", "DejaVu Sans"]                 # fonts of the author's website (Noto Sans, Ubuntu)
 plt.rcParams["mathtext.fontset"] = "dejavusans"
@@ -129,7 +129,7 @@ for x, hh_ in ((0.0, hx[0]), (1.0, hx[-1])):
     a.add_patch(Ellipse((x, 0), .018 * hh_, 2.28 * hh_, fill=False, ec=TEXT, lw=1.5, alpha=.55, zorder=4))
 rng = np.random.default_rng(3); n = 380
 px = rng.random(n) ** .8; py = (rng.random(n) * 2 - 1) * (H0 + (H1 - H0) * px) / H0 * .9; sz = 30 * (1 - .7 * px)
-a.scatter(px, py, s=sz * 3, color="#f6e6a8", alpha=.35, lw=0, zorder=5); a.scatter(px, py, s=sz * .45, color="#fffaf0", alpha=.9, lw=0, zorder=6)
+a.scatter(px, py, s=sz * 3, color="#e0f2fe", alpha=.35, lw=0, zorder=5); a.scatter(px, py, s=sz * .45, color="#ffffff", alpha=.9, lw=0, zorder=6)
 label(X0 + .008, YC - H0 - .028, "z = 0", 15, TEXT, ha="left"); label(X1 - .004, YC - H1 - .026, "z = 3 m", 15, TEXT, ha="right")
 label(.5, YC - H0 - .028, "helium-filled hollow-core capillary · 3 m · a higher-order soliton breathing inside", 14)
 
