@@ -4,7 +4,8 @@
 @brief   Ionization rates of the "Physical model" page, drawn as Fig. 1.12 of the manuscript
          (Manuscript_ConfigsandData/Tools/chapter1_formulation/plot_ionization_gases.py, whose rate functions are used):
          He, Ar, Ne and Kr at 800 nm, cycle-averaged PPT (blue), ADK (red) and ADK-type, Tong-Lin corrected (green),
-         with the channel closures (dashed). ADK is the gamma -> 0 limit of the PPT rate (same C_{n*l*}, f_lm and m-average).
+         with the channel closures (dashed). ADK is the gamma -> 0 limit of the PPT rate (same C_{n*l*}, f_lm and m-average); ADK-type is the same ADK multiplied by
+         the Tong-Lin barrier-suppression factor exp(-alpha (Z^2/Ip)(F/kappa^3)), alpha of the manuscript table.
 @author  Amadou DIALLO (PhD, CELIA)
 @supervisors Fabrice CATOIRE and Dominique DESCAMPS
 @date    2026
@@ -52,8 +53,9 @@ x = intensity * 1e-4 * 1e-15                            # 10^15 W/cm^2
 fig, axes = plt.subplots(2, 2, figsize=(12, 26 / 3))
 for ax, gas, letter in zip(axes.ravel(), M.GASES, "abcd"):
     ppt = M.ppt_rate(gas, intensity) * 1e-15           # fs^-1
-    tl = M.tong_lin_rate(gas, intensity) * 1e-15
-    adk = adk_rate(gas, intensity) * 1e-15
+    intensity = np.asarray(intensity); adk = adk_rate(gas, intensity) * 1e-15
+    C_tl, alpha_tl = M.TONG_LIN[gas]; Ip_ = Ion_potential(gas, 1, "au"); F_ = M.peak_field_au(intensity)
+    tl = adk * np.exp(-alpha_tl / Ip_ * F_ / (2 * Ip_) ** 1.5)    # ADK-type: same ADK (C_{n*l*}, f_lm, m-average) x Tong-Lin factor
     print(f"{gas}: PPT {ppt[-1]:.4g}, ADK {adk[-1]:.4g}, ADK-type {tl[-1]:.4g} fs^-1 at {x[-1]:.2f}e15 W/cm^2")
     ax.plot(x, ppt, color="blue", lw=3, label="PPT", zorder=3)
     ax.plot(x, adk, color="red", lw=1.6, label="ADK", zorder=3)
