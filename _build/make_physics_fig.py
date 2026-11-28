@@ -35,7 +35,7 @@ BWR = LinearSegmentedColormap.from_list("bwr_fig", [(0, "#0000c8"), (.5, "#fffff
 SUP = str.maketrans("-0123456789", "⁻⁰¹²³⁴⁵⁶⁷⁸⁹")
 
 def save(fig, name):
-    buf = io.BytesIO(); fig.savefig(buf, dpi=150, transparent=True, bbox_inches="tight", pad_inches=.08); plt.close(fig)
+    buf = io.BytesIO(); fig.savefig(buf, dpi=150, facecolor="white", bbox_inches="tight", pad_inches=.15)   # white: readable in light and dark mode; plt.close(fig)
     Image.open(buf).save(f"{out}/{name}", "WEBP", quality=90, method=6); print("written", f"{out}/{name}")
 
 def clean(a):
@@ -50,8 +50,8 @@ fig, axs = plt.subplots(1, 3, figsize=(13, 3.6))
 a = axs[0]
 for k, s in enumerate(series("Group-velocity dispersion")):
     xx, yy = np.asarray(s["x"]), np.asarray(s["y"]); m = (xx > 200) & (xx < 1300); a.plot(xx[m], yy[m], color=MODE_COLORS[k], lw=1.8, label=names[k])
-a.axhline(0, color=MUTED, lw=.8, ls="--"); a.set_ylim(-60, 40); a.set_ylabel("β₂ (fs²/m)"); a.set_title("group-velocity dispersion", fontsize=12)
-a.legend(frameon=False, fontsize=10, labelcolor="linecolor")
+a.axhline(0, color=MUTED, lw=.8, ls="--"); a.set_ylim(-60, 5); a.set_ylabel("β₂ (fs²/m)"); a.set_title("group-velocity dispersion", fontsize=12)
+a.legend(frameon=False, fontsize=10, labelcolor="linecolor", loc="lower left")
 a = axs[1]
 for k, s in enumerate(series("Attenuation constant")):
     xx, yy = np.asarray(s["x"]), np.asarray(s["y"]); m = (xx > 200) & (xx < 1300); a.semilogy(xx[m], yy[m], color=MODE_COLORS[k], lw=1.8)

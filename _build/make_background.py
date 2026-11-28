@@ -243,10 +243,10 @@ for i, (m, col) in enumerate(zip(act, ["#1f77b4", "#ff7f0e", "#2ca02c", "#d62728
     a.plot(ZGRID, 100 * EMODE[:, m] / E_IN, color=col, lw=1.1)
 a.axvline(Z_FISSION, color="green", ls="--", lw=.9); a.set_ylim(0, 105); a.set_xlim(0, 3)
 from mpl_toolkits.axes_grid1.inset_locator import mark_inset           # zoom on the higher-order modes (as the manuscript inset)
-zi_ = a.inset_axes([.07, .1, .5, .48]); zi_.patch.set_alpha(.85); zi_.patch.set_facecolor("white")
+zi_ = a.inset_axes([.05, .06, .62, .66]); zi_.patch.set_alpha(.85); zi_.patch.set_facecolor("white")
 for i, (m, col) in enumerate(zip(act[1:], ["#ff7f0e", "#2ca02c", "#d62728", "#9467bd"])):
     zi_.plot(ZGRID, 100 * EMODE[:, m] / E_IN, color=col, lw=.9)
-zi_.set_xlim(0, 3); zi_.set_ylim(0, 1.1 * 100 * EMODE[:, act[1:]].max() / E_IN); zi_.tick_params(labelsize=6, length=2, colors=MUTED, pad=1)
+zi_.set_xlim(0, 3); zi_.set_ylim(0, 1.1 * 100 * EMODE[:, act[1:]].max() / E_IN); zi_.tick_params(labelsize=7, length=2, colors=MUTED, pad=1)
 zi_.set_xticks([]); zi_.set_yticks([0, .3, .6])
 for sp in zi_.spines.values(): sp.set_color(MUTED); sp.set_linewidth(.7)
 mark_inset(a, zi_, loc1=2, loc2=1, fc="none", ec="0.55", lw=.6)

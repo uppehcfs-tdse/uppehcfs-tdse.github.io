@@ -4,7 +4,7 @@
 @brief   Ionization rates of the "Physical model" page, drawn as Fig. 1.12 of the manuscript
          (Manuscript_ConfigsandData/Tools/chapter1_formulation/plot_ionization_gases.py, whose rate functions are used):
          He, Ar, Ne and Kr at 800 nm, cycle-averaged PPT (blue), ADK (red) and ADK-type, Tong-Lin corrected (green),
-         with the channel closures (dashed). ADK is the Tong-Lin rate without the barrier-suppression factor (alpha = 0).
+         with the channel closures (dashed). ADK is the gamma -> 0 limit of the PPT rate (same C_{n*l*}, f_lm and m-average).
 @author  Amadou DIALLO (PhD, CELIA)
 @supervisors Fabrice CATOIRE and Dominique DESCAMPS
 @date    2026
@@ -28,6 +28,23 @@ import plot_ionization_gases as M
 os.chdir(cwd)
 from Ionization_toolkits import Closure_channel
 
+from math import factorial
+import scipy.special as sps
+from GasMaterial_info import Ion_potential
+from Ionization_toolkits import au_time
+
+def adk_rate(gas, intensity):
+    """Cycle-averaged ADK rate, the gamma -> 0 (tunnelling) limit of the PPT rate of the manuscript script: same
+    C^2 = 2^(2n*)/(n* Gamma(2n*)), same f_lm, averaged over m = -l..l (atomic units):
+    W = 1/(2l+1) sum_m C^2 f_lm/|m|! Ip (2 kappa^3/F)^(2n* - |m| - 1) sqrt(3F/(pi kappa^3)) exp(-2 kappa^3/(3F))."""
+    l = M.ORBITAL_L[gas]; Ip = Ion_potential(gas, 1, "au"); kappa = np.sqrt(2 * Ip); ns = 1 / kappa
+    F = M.peak_field_au(np.asarray(intensity, dtype=float)); C2 = 2 ** (2 * ns) / (ns * sps.gamma(2 * ns))
+    W = 0.
+    for m in range(-l, l + 1):
+        f_lm = (2 * l + 1) * factorial(l + abs(m)) / (2 ** abs(m) * factorial(abs(m)) * factorial(l - abs(m)))
+        W = W + C2 * f_lm / factorial(abs(m)) * Ip * (2 * kappa ** 3 / F) ** (2 * ns - abs(m) - 1)
+    return W / (2 * l + 1) * np.sqrt(3 * F / (np.pi * kappa ** 3)) * np.exp(-2 * kappa ** 3 / (3 * F)) / au_time
+
 plt.rcParams.update({"font.size": 12.5, "axes.labelsize": 15.5, "axes.titlesize": 15.5,
                      "xtick.labelsize": 12.5, "ytick.labelsize": 12.5, "legend.fontsize": 13})
 intensity = np.linspace(M.I_MIN, M.I_MAX, M.N_I)
@@ -36,8 +53,7 @@ fig, axes = plt.subplots(2, 2, figsize=(12, 26 / 3))
 for ax, gas, letter in zip(axes.ravel(), M.GASES, "abcd"):
     ppt = M.ppt_rate(gas, intensity) * 1e-15           # fs^-1
     tl = M.tong_lin_rate(gas, intensity) * 1e-15
-    C, alpha = M.TONG_LIN[gas]; M.TONG_LIN[gas] = (C, 0.0)
-    adk = M.tong_lin_rate(gas, intensity) * 1e-15; M.TONG_LIN[gas] = (C, alpha)
+    adk = adk_rate(gas, intensity) * 1e-15
     print(f"{gas}: PPT {ppt[-1]:.4g}, ADK {adk[-1]:.4g}, ADK-type {tl[-1]:.4g} fs^-1 at {x[-1]:.2f}e15 W/cm^2")
     ax.plot(x, ppt, color="blue", lw=3, label="PPT", zorder=3)
     ax.plot(x, adk, color="red", lw=1.6, label="ADK", zorder=3)
