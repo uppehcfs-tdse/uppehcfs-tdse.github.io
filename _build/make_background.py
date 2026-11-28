@@ -11,7 +11,7 @@
          - capillary modes EH, EH^{pi/2}, TE, TM, HE, HE^{pi/2}, one line per Bessel order, each ending with its OAM mode
            (OAM01, OAM11, OAM21), field and orientation arrows as "EH_modes", "TETM_modes", "HE_modes";
          - an OAM beam (helical wavefront, as "lg_vortex_beams");
-         - the coupling of "MPI_TDSE": one TDSE per point of the fiber section, dipole response and harmonic spectrum.
+         - the coupling of "MPI_TDSE": one TDSE per point of the fiber section, dipole response and its spectrum.
          No equations in the labels; the two approaches (ad hoc, ab initio) are highlighted.
 @author  Amadou DIALLO (PhD, CELIA)
 @supervisors Fabrice CATOIRE and Dominique DESCAMPS
@@ -19,6 +19,8 @@
 @copyright Copyright (c) 2026 Amadou DIALLO and Fabrice CATOIRE, CELIA (CEntre Lasers Intenses et Applications). All rights reserved.
 
 Usage: python3 make_background.py <data_*.h5 of runUPPE or ImperiumX> <NewTDSE tdse_*.h5> [out.webp] [tiles dir]
+       used for the site: the five-mode helium run of the benchmarks (EH11..EH15, nr 15, ntheta 2, nt 2048) and a helium TDSE
+       (soft-core, 8 cycles at 800 nm, 5e14 W/cm^2)
        tiles: mode tiles of make_mode_tiles.py (default tiles/).
 """
 import sys, json
@@ -34,6 +36,7 @@ from scipy.special import jv, jn_zeros
 from PIL import Image
 
 imx, tdse = sys.argv[1], sys.argv[2]
+Z_FISSION = 1.82                                                        # soliton fission of the 5-mode run (m)
 out = sys.argv[3] if len(sys.argv) > 3 else "../assets/img/hero.webp"
 W, H, DPI = 2560, 1440, 100
 TEXT, MUTED, OLIVE, GOLD = "#1b1b1b", "#555555", "#2563eb", "#0ea5e9"     # palette of the website (monochrome + blue)
@@ -52,6 +55,9 @@ BWR = cmap([(0, "#0000c8"), (.5, "#ffffff"), (1, "#d00000")], "bwr_fig")
 # ---------------------------------------------------------------- data and models
 with h5py.File(imx) as f:
     U = np.asarray(f["UPPE_outputs/Uzmt"]); dt = float(f["UPPE_inputs/dt"][()]); lam0 = float(f["UPPE_inputs/lambda0"][()])
+    ZGRID = np.asarray(f["UPPE_outputs/z"])                               # recorded positions (m)
+    gi = f["UPPE_inputs"]; NEH = int(gi["nmode"][()]) // 2                # EH modes (two orientations each)
+    GRID = tuple(int(gi[k][()]) for k in ("nr", "ntheta", "nt")); GAS = gi["gas"][()].decode(); PRESS = float(gi["pressure"][()])
 c0 = 299792458.0
 S = (np.abs(np.fft.fftshift(np.fft.fft(U, axis=-1), axes=-1)) ** 2).sum(axis=1)
 om = 2 * np.pi * (c0 / lam0 + np.fft.fftshift(np.fft.fftfreq(S.shape[1], dt)))      # omega = omega0 + domega
@@ -72,7 +78,7 @@ with h5py.File(tdse) as f:
     t = np.asarray(f["TDSE_inputs/tgrid"]); src = np.asarray(f["TDSE_outputs/Sourceterm"]); w0 = float(f["TDSE_inputs/omega"][()])
 spec = np.abs(np.fft.rfft(src * np.hanning(len(src)))) ** 2
 oh = 2 * np.pi * np.fft.rfftfreq(len(src), t[1] - t[0]) / w0
-keep = (oh > 0.3) & (oh < 40); hh, hs = oh[keep], np.log10(spec[keep] / spec[keep].max() + 1e-14)
+keep = (oh > 0.3) & (oh < 95); hh, hs = oh[keep], np.log10(spec[keep] / spec[keep].max() + 1e-14)
 
 
 # ---------------------------------------------------------------- canvas helpers (transparent figure)
@@ -108,7 +114,7 @@ def mini(x, y, w, h, title):
 # ---------------------------------------------------------------- 3. hollow-core capillary in 3D, its output projected on the spectrum
 # glossy glass tube, core coloured along z (800 nm at the entrance on the right -> broadband with the UV dispersive wave at the exit
 # on the left), helium atoms, input and output beams with their wave packets; the output beam hits a screen showing the spectrum
-# S(z, lambda) of the run (RdBu_r, 30 dB); insets: input and output spectra, self-compressed field ionizing a helium atom
+# S(z, lambda) of the run (spatially integrated, 30 dB, RdBu_r); insets: input and output spectra, self-compressed field ionizing a helium atom
 from matplotlib.transforms import Affine2D
 from matplotlib.patches import Polygon
 from matplotlib.collections import LineCollection
@@ -123,14 +129,14 @@ BL, BR, TL = px_(.262, .065), px_(.49, .095), px_(.262, .27); TR = BR + TL - BL
 scr = Affine2D(np.array([[BR[0] - BL[0], TL[0] - BL[0], BL[0]], [BR[1] - BL[1], TL[1] - BL[1], BL[1]], [0, 0, 1]])) + T.transData
 T.add_patch(Polygon([BL + (10, -10), BR + (10, -10), TR + (10, -10), TL + (10, -10)], fc="black", alpha=.10, ec="none", zorder=1))
 T.add_patch(Polygon([BL, BL - (14, 3), TL - (14, 3), TL], fc="#cbd5e1", ec="#334155", lw=1, zorder=1.2))
-spec = RDBU((S_dB + 30) / 30); spec[..., 3] = 1
+spec = RDBU((S_dB + 30) / 30); spec[..., 3] = 1                      # 30 dB, spatially integrated (sum of the modes)
 T.imshow(spec, extent=(0, 1, 0, 1), origin="lower", interpolation="bicubic", transform=scr, zorder=1.3, aspect="auto")
 T.add_patch(Polygon([BL, BR, TR, TL], fill=False, ec="#1e293b", lw=2, zorder=1.4))
 for f_, txt in ((0, "100 nm"), (.6, "800 nm"), (1, "1300 nm")):
     q = BL + f_ * (BR - BL) * (1220 / 1220) ; q = BL + (np.interp([100, 800, 1300][[0, .6, 1].index(f_)], [80, 1300], [0, 1])) * (BR - BL)
     T.text(*(q - (0, 22)), txt, color=MUTED, fontsize=10, ha="center", va="top", rotation=np.degrees(np.arctan2(*(BR - BL)[::-1])))
 T.text(*(BL - (22, -10)), "z = 0", color=MUTED, fontsize=10, ha="right", va="bottom"); T.text(*(TL - (22, 10)), "z = 3 m", color=MUTED, fontsize=10, ha="right", va="top")
-label(.376, .318, "spectrum S(z, λ) of the output: broadening and dispersive wave", 12.5, MUTED)
+label(.376, .318, f"spatially integrated spectrum S(z, λ), 30 dB · {NEH} EH modes, (n_r, n_θ, n_t) = {GRID}", 12.5, MUTED)
 # tube: entrance P0 (right), exit P1 (left)
 P0, P1 = px_(.80, .265), px_(.565, .195)
 dv = P1 - P0; L = np.hypot(*dv); th_ = np.degrees(np.arctan2(dv[1], dv[0])); RC, RG = 30, 39
@@ -170,8 +176,8 @@ sw = np.linspace(-140, -20, 700); T.plot(sw, .8 * RC / np.cosh((sw + 80) / 22) *
 sw = np.linspace(L + 20, L + D - 20, 600); env = .95 * RC / np.cosh((sw - L - D / 2) / 10)
 pts = np.stack([sw, env * np.cos(2 * np.pi * (sw - L) / 8.5)], -1); seg = np.stack([pts[:-1], pts[1:]], 1)
 T.add_collection(LineCollection(seg, colors=core_cols(np.linspace(.15, 1, len(seg))), lw=1.5, transform=loc, zorder=7))
-mid = to_xy(L / 2, -RG - 26)
-T.text(*mid, "helium-filled hollow-core capillary · 3 m · 0.4 bar", color=MUTED, fontsize=12, ha="center", va="bottom", rotation=th_ - 180)
+mid = to_xy(L / 2, RG + 14)
+T.text(*mid, f"gas-filled HCF · helium · 3 m · {PRESS:g} bar · {NEH} EH modes", color=MUTED, fontsize=12, ha="center", va="top", rotation=th_ - 180)
 # insets
 def spec_inset(x, y, w, h, vals, title, mark, mark_lbl):
     a = mini(x, y, w, h, title); lm = lam * 1e9; m = (lm > 100) & (lm < 1000); cols = wl_rgb(lm[m]); v = vals[m]
@@ -179,22 +185,31 @@ def spec_inset(x, y, w, h, vals, title, mark, mark_lbl):
         a.fill_between(lm[m][k_:k_ + 2], 0, v[k_:k_ + 2], color=cols[k_], lw=0, alpha=.9)
     a.plot(lm[m], v, color=TEXT, lw=.8, alpha=.6); a.axvline(mark, color=MUTED, ls="--", lw=.9)
     a.text(mark, 1.06, mark_lbl, color=TEXT, fontsize=10.5, ha="center"); a.set_ylim(0, 1.15); a.set_yticks([]); a.set_xlim(100, 1000)
-    a.set_xlabel("wavelength (nm)", color=MUTED, fontsize=9.5, labelpad=1)
-s0 = S_l[0] / S_l[0].max(); sN = np.clip((S_dB[-1] + 30) / 30, 0, 1)
-lmn = lam * 1e9; dwi = np.where((lmn > 100) & (lmn < 300))[0]; lam_dw = lmn[dwi[np.argmax(S_dB[-1][dwi])]]
-spec_inset(.80, .095, .16, .1, s0, "input spectrum (z = 0)", 800, "λ₀ = 800 nm")
-spec_inset(.055, .095, .17, .1, sN, "output spectrum (z = 3 m, 30 dB)", lam_dw, f"λ_DW ≈ {lam_dw:.0f} nm")
-izc = int(np.argmax(np.abs(U[:, 0, :]).max(axis=1))); tt_ = (np.arange(U.shape[-1]) - U.shape[-1] // 2) * dt
-win = np.abs(tt_) <= 9e-15; Ec = np.real(U[izc, 0, win] * np.exp(-1j * 2 * np.pi * c0 / lam0 * tt_[win])); Ec /= np.abs(Ec).max()
-a = ax_at(.60, .30, .15, .07); a.set_xlim(-9, 9); a.set_ylim(-1.3, 1.6)
-pts = np.stack([tt_[win] * 1e15, Ec], -1); seg = np.stack([pts[:-1], pts[1:]], 1)
-a.add_collection(LineCollection(seg, colors=core_cols(np.linspace(0, 1, len(seg))), lw=1.6))
-g_ = np.linspace(-1, 1, 81); XS, YS = np.meshgrid(g_, g_); RS = np.hypot(XS + .3, YS - .3)
-sph = np.zeros((81, 81, 4)); sph[..., :3] = np.clip(np.array([.75, .1, .1]) * (1 - .5 * np.hypot(XS, YS))[..., None] + .35 * np.exp(-(RS / .35) ** 2)[..., None], 0, 1)
-sph[..., 3] = (np.hypot(XS, YS) <= 1); a.imshow(sph, extent=(-1.1, 1.1, -.35, 1.05), zorder=3)
-a.scatter([3.4], [1.25], s=26, color="#2563eb", zorder=4)
-a.annotate("", xy=(3.2, 1.2), xytext=(1.1, .75), arrowprops=dict(arrowstyle="->", color="#2563eb", lw=1.2), zorder=4)
-label(.675, .378, f"self-compressed field (z = {izc / (U.shape[0] - 1) * 3:.1f} m) ionizing helium", 11, MUTED)
+    a.set_xlabel("wavelength (nm)", color=MUTED, fontsize=9.5, labelpad=1); return a
+s0 = S_l[0] / S_l[0].max(); sN = S_l[-1] / S_l[-1].max()
+lmn = lam * 1e9; dwi = np.where((lmn > 100) & (lmn < 300))[0]; lam_dw = lmn[dwi[np.argmax(S_l[-1][dwi])]]
+spec_inset(.80, .095, .16, .1, s0, "input spectrum (z = 0), spatially integrated", 800, "λ₀ = 800 nm")
+ao = spec_inset(.055, .095, .17, .1, sN, "output spectrum (z = 3 m), spatially integrated", lam_dw, "")
+ao.annotate("", xy=(lam_dw - 45, 1.0), xytext=(lam_dw + 45, 1.0), arrowprops=dict(arrowstyle="<->", color="#4338ca", lw=1.1))
+ao.text(lam_dw + 55, 1.0, f"tunable VUV pulses (λ_DW ≈ {lam_dw:.0f} nm)", color="#4338ca", fontsize=10.5, va="center")
+ao.text(560, .62, "multi-octave supercontinuum", color=TEXT, fontsize=11, ha="center")
+# self-compressed pulse: |E|^2 of EH11 at the soliton fission (z = 1.82 m), FWHM from the data
+I1 = np.abs(U[:, 0, :]) ** 2; izc = int(np.argmin(np.abs(ZGRID - Z_FISSION))); tt_ = (np.arange(U.shape[-1]) - U.shape[-1] // 2) * dt
+Ic = I1[izc] / I1[izc].max(); above = np.where(Ic >= .5)[0]
+def cross(i0, i1): return tt_[i0] + (tt_[i1] - tt_[i0]) * (.5 - Ic[i0]) / (Ic[i1] - Ic[i0])
+fwhm = (cross(above[-1], above[-1] + 1) - cross(above[0] - 1, above[0])) * 1e15; zc = ZGRID[izc]
+a = ax_at(.50, .215, .055, .058); win = np.abs(tt_) <= 12e-15
+a.fill_between(tt_[win] * 1e15, 0, Ic[win], color="#6366f1", alpha=.25, lw=0); a.plot(tt_[win] * 1e15, Ic[win], color="#4338ca", lw=1.4)
+a.set_xlim(-12, 12); a.set_ylim(0, 1.15)
+fig.text(.536, .282, f"self-compressed pulse ≈ {fwhm:.1f} fs\n(EH₁₁, fission at z = {zc:.2f} m)", color=TEXT, fontsize=10.5, ha="center", va="bottom")
+# nonlinearity + dispersion (wave packets, as in the soliton picture)
+a = ax_at(.585, .33, .19, .062); a.set_xlim(-2.2, 2.2); a.set_ylim(-1.2, 1.2)
+tp = np.linspace(-1, 1, 600); envp = 1 / np.cosh(tp / .28)
+a.plot(tp - 1.15, envp * np.cos(2 * np.pi * (9 * tp + 6 * tp ** 2)), color="#3730a3", lw=1.3)      # spectral broadening (chirp)
+a.plot(tp + 1.15, envp * np.cos(2 * np.pi * (9 * tp - 6 * tp ** 2)), color="#16a34a", lw=1.3)      # anomalous dispersion
+a.text(0, 0, "+", fontsize=20, ha="center", va="center", color=TEXT)
+label(.585 + .19 * (1.15 / 4.4 * -1 + .5), .322, "nonlinearity (Kerr, ionization)", 11, TEXT)
+label(.585 + .19 * (1.15 / 4.4 + .5), .322, "anomalous dispersion", 11, TEXT)
 
 # ---------------------------------------------------------------- badges: ad hoc (left) and ab initio (right)
 def badge(x, y, text, fc, sub):
@@ -258,7 +273,7 @@ a = ax_at(.795, .45, .19, .095); sel = slice(len(t) // 6, 5 * len(t) // 6)
 soft_line(a, t[sel], src[sel] / np.abs(src[sel]).max(), OLIVE, 1.3)
 label(.89, .438, "dipole response of the atoms", 12.5)
 a = ax_at(.795, .31, .19, .1); soft_line(a, hh, hs, GOLD, 1.6); a.set_ylim(-9.5, .3)
-label(.89, .298, "high-harmonic spectrum (argon)", 12.5)
+label(.89, .298, "dipole spectrum (helium, 5×10¹⁴ W/cm²)", 12.5)
 
 fig.savefig("/tmp/_hero_raw.png", dpi=DPI, transparent=True); plt.close(fig)
 
