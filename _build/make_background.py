@@ -105,13 +105,13 @@ def mini(x, y, w, h, title):
 
 # ---------------------------------------------------------------- 1. spectrum S(z, lambda) (default Interface result)
 rgba = RDBU((S_dB + 30) / 30); rgba[..., 3] = 0.62 * feather(*S_dB.shape)
-a = ax_at(0.27, 0.625, 0.46, 0.32)
+a = ax_at(0.27, 0.07, 0.46, 0.3)                                      # bottom of the page, below the title and the card
 a.imshow(rgba, origin="lower", aspect="auto", interpolation="bicubic")
-label(0.5, 0.965, "spectral broadening and dispersive-wave emission of a sech soliton in helium, without third harmonic", 14)
+label(0.5, 0.39, "spectral broadening and dispersive-wave emission of a sech soliton in helium, without third harmonic", 14)
 
 # ---------------------------------------------------------------- 3. hollow-core capillary, vertical, beside the spectrum (same z axis)
 # z = 0 at the bottom, z = 3 m at the top, as the spectrum S(z, lambda); a higher-order soliton breathing inside, helium atoms
-YB, YT, XC, W0, W1 = 0.625, 0.945, 0.758, 0.02, 0.012                # bottom, top, centre, half-widths (figure fraction)
+YB, YT, XC, W0, W1 = 0.07, 0.37, 0.758, 0.02, 0.012                # bottom, top, centre, half-widths (figure fraction)
 nz, nw = 700, 200; zs = np.linspace(0, 1, nz); ws = np.linspace(-1, 1, nw); hz = (W0 + (W1 - W0) * zs) / W0
 zi = np.clip((zs ** 1.2) * (SOL.shape[0] - 1), 0, SOL.shape[0] - 1).astype(int)
 img = np.zeros((nz, nw, 4))
@@ -205,7 +205,7 @@ fig.savefig("/tmp/_hero_raw.png", dpi=DPI, transparent=True); plt.close(fig)
 im = Image.open("/tmp/_hero_raw.png").convert("RGBA").resize((W, H))
 arr = np.asarray(im, dtype=float)
 yy, xx = np.mgrid[0:H, 0:W]
-clear = 1 - .78 * np.exp(-((xx - .54 * W) ** 2 / (.25 * W) ** 2 + (yy - .66 * H) ** 2 / (.2 * H) ** 2))   # behind the title and the card
+clear = 1 - .78 * np.exp(-((xx - .54 * W) ** 2 / (.25 * W) ** 2 + (yy - .3 * H) ** 2 / (.2 * H) ** 2))   # behind the title and the card
 arr[..., 3] *= clear
 Image.fromarray(arr.clip(0, 255).astype(np.uint8)).save(out, "WEBP", quality=88, method=6)
 print("written", out)

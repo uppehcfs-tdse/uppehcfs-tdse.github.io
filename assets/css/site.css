@@ -219,7 +219,7 @@ footer span { color: var(--muted); }
 /* ---------- landing page (light, same backdrop as the documentation; the image is transparent) ---------- */
 body.landing { color: var(--text); min-height: 100vh; background: var(--bg); }
 .hero-bg { position: absolute; inset: 0; z-index: -1; background: url(../img/hero.webp) center / cover no-repeat; }
-.landing-wrap { position: relative; isolation: isolate; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; text-align: center; padding: 44vh 20.5vw 40px 28.5vw; gap: 1.6vh; }   /* between the mode tiles (left) and the dipole plot (right) of the image */
+.landing-wrap { position: relative; isolation: isolate; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; text-align: center; padding: 7vh 20.5vw 40px 28.5vw; gap: 1.6vh; }   /* between the mode tiles (left) and the dipole plot (right) of the image */
 .landing-card { display: flex; flex-direction: column; align-items: center; gap: 1.3vh; width: 100%; max-width: none; padding: 2.2vh 26px 1.8vh; border-radius: 24px; background: var(--glass-strong); border: 1px solid var(--glass-border); backdrop-filter: blur(18px) saturate(1.2); -webkit-backdrop-filter: blur(18px) saturate(1.2); box-shadow: var(--shadow); }
 .landing-tag { font-size: clamp(.82rem, min(1.4vw, 2.4vh), 1.22rem); max-width: 980px; font-weight: 400; color: var(--text); text-shadow: 0 0 18px rgba(242,242,242,.95), 0 0 6px rgba(242,242,242,.9); margin: 0; }
 .landing-btns { display: flex; flex-wrap: nowrap; gap: .6vw; justify-content: center; margin-top: 2px; }   /* the four buttons on one line */
@@ -244,7 +244,7 @@ body.landing { color: var(--text); min-height: 100vh; background: var(--bg); }
   .tabs .tab-link { padding: 7px 10px; }
   .top-btn span { display: none; }
 }
-@media (max-height: 820px), (max-aspect-ratio: 17/10) { .landing-wrap { padding-top: 41vh; } }
+@media (max-height: 820px), (max-aspect-ratio: 17/10) { .landing-wrap { padding-top: 5vh; } }
 @media (max-width: 900px) { .landing-wrap { padding: 9vh 16px 40px; } }
 @media (max-width: 640px) { .landing-btns { flex-wrap: wrap; } .tabs .tab-link.opt { display: none; } .pager { grid-template-columns: 1fr; } .pager .next { grid-column: 1; } }
 .foot { font-size: .86rem; color: var(--muted); margin-top: 10px; line-height: 1.55; }
