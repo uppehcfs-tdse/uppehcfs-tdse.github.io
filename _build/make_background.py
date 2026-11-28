@@ -61,7 +61,7 @@ with h5py.File(imx) as f:
 c0 = 299792458.0
 S = (np.abs(np.fft.fftshift(np.fft.fft(U, axis=-1), axes=-1)) ** 2).sum(axis=1)
 om = 2 * np.pi * (c0 / lam0 + np.fft.fftshift(np.fft.fftfreq(S.shape[1], dt)))      # omega = omega0 + domega
-lam = np.linspace(80e-9, 1300e-9, 1000)
+lam = np.linspace(100e-9, 1200e-9, 1000)                               # range of Fig. 2.21 of the manuscript
 S_l = np.array([np.interp(2 * np.pi * c0 / lam, om, row, left=0, right=0) for row in S]) / lam ** 2   # per wavelength
 S_dB = np.clip(10 * np.log10(S_l / S_l.max() + 1e-30), -30, 0)
 
@@ -132,11 +132,14 @@ T.add_patch(Polygon([BL, BL - (14, 3), TL - (14, 3), TL], fc="#cbd5e1", ec="#334
 spec = RDBU((S_dB + 30) / 30); spec[..., 3] = 1                      # 30 dB, spatially integrated (sum of the modes)
 T.imshow(spec, extent=(0, 1, 0, 1), origin="lower", interpolation="bicubic", transform=scr, zorder=1.3, aspect="auto")
 T.add_patch(Polygon([BL, BR, TR, TL], fill=False, ec="#1e293b", lw=2, zorder=1.4))
-for f_, txt in ((0, "100 nm"), (.6, "800 nm"), (1, "1300 nm")):
-    q = BL + f_ * (BR - BL) * (1220 / 1220) ; q = BL + (np.interp([100, 800, 1300][[0, .6, 1].index(f_)], [80, 1300], [0, 1])) * (BR - BL)
-    T.text(*(q - (0, 22)), txt, color=MUTED, fontsize=10, ha="center", va="top", rotation=np.degrees(np.arctan2(*(BR - BL)[::-1])))
+rot_ = np.degrees(np.arctan2(*(BR - BL)[::-1]))
+for wl_ in (100, 400, 800, 1200):                                     # wavelength ticks of the screen
+    q = BL + (wl_ - 100) / 1100 * (BR - BL); T.text(*(q - (0, 22)), f"{wl_} nm", color=MUTED, fontsize=10, ha="center", va="top", rotation=rot_)
+fz = Z_FISSION / 3; q0, q1 = BL + fz * (TL - BL), BR + fz * (TR - BR)  # soliton fission, as the green dotted line of the manuscript
+T.plot([q0[0], q1[0]], [q0[1], q1[1]], color="#7CFC00", ls=":", lw=2, zorder=1.45)
+qm = q0 + .55 * (q1 - q0); T.text(qm[0], qm[1] + 6, r"$L_{fis}$", color="#1e1b4b", fontsize=13, ha="center", va="bottom", rotation=rot_, zorder=1.5)
 T.text(*(BL - (22, -10)), "z = 0", color=MUTED, fontsize=10, ha="right", va="bottom"); T.text(*(TL - (22, 10)), "z = 3 m", color=MUTED, fontsize=10, ha="right", va="top")
-label(.376, .318, f"spatially integrated spectrum S(z, λ), 30 dB · {NEH} EH modes, (n_r, n_θ, n_t) = {GRID}", 12.5, MUTED)
+label(.37, .318, f"spatially integrated spectrum S(z, λ) · 30 dB · {NEH} EH modes · {GRID}", 12.5, MUTED)
 # tube: entrance P0 (right), exit P1 (left)
 P0, P1 = px_(.80, .265), px_(.565, .195)
 dv = P1 - P0; L = np.hypot(*dv); th_ = np.degrees(np.arctan2(dv[1], dv[0])); RC, RG = 30, 39
@@ -193,23 +196,34 @@ ao = spec_inset(.055, .095, .17, .1, sN, "output spectrum (z = 3 m), spatially i
 ao.annotate("", xy=(lam_dw - 45, 1.0), xytext=(lam_dw + 45, 1.0), arrowprops=dict(arrowstyle="<->", color="#4338ca", lw=1.1))
 ao.text(lam_dw + 55, 1.0, f"tunable VUV pulses (λ_DW ≈ {lam_dw:.0f} nm)", color="#4338ca", fontsize=10.5, va="center")
 ao.text(560, .62, "multi-octave supercontinuum", color=TEXT, fontsize=11, ha="center")
-# self-compressed pulse: |E|^2 of EH11 at the soliton fission (z = 1.82 m), FWHM from the data
-I1 = np.abs(U[:, 0, :]) ** 2; izc = int(np.argmin(np.abs(ZGRID - Z_FISSION))); tt_ = (np.arange(U.shape[-1]) - U.shape[-1] // 2) * dt
-Ic = I1[izc] / I1[izc].max(); above = np.where(Ic >= .5)[0]
-def cross(i0, i1): return tt_[i0] + (tt_[i1] - tt_[i0]) * (.5 - Ic[i0]) / (Ic[i1] - Ic[i0])
-fwhm = (cross(above[-1], above[-1] + 1) - cross(above[0] - 1, above[0])) * 1e15; zc = ZGRID[izc]
-a = ax_at(.50, .215, .055, .058); win = np.abs(tt_) <= 12e-15
-a.fill_between(tt_[win] * 1e15, 0, Ic[win], color="#6366f1", alpha=.25, lw=0); a.plot(tt_[win] * 1e15, Ic[win], color="#4338ca", lw=1.4)
-a.set_xlim(-12, 12); a.set_ylim(0, 1.15)
-fig.text(.536, .282, f"self-compressed pulse ≈ {fwhm:.1f} fs\n(EH₁₁, fission at z = {zc:.2f} m)", color=TEXT, fontsize=10.5, ha="center", va="bottom")
+# resonant dispersive wave at the soliton fission (z = 1.82 m): spectrally filtered between 100 and 200 nm, spatially integrated
+# temporal intensity of each EH1m mode and their sum, FWHM from the data (as Fig. 2.25 of the manuscript)
+izc = int(np.argmin(np.abs(ZGRID - Z_FISSION))); zc = ZGRID[izc]; nt_ = U.shape[-1]; tt_ = (np.arange(nt_) - nt_ // 2) * dt
+om_ = 2 * np.pi * (c0 / lam0 + np.fft.fftfreq(nt_, dt)); lam_ = 2 * np.pi * c0 / np.where(om_ > 0, om_, np.inf)
+band = (lam_ > 100e-9) & (lam_ < 200e-9)
+Idw = np.abs(np.fft.ifft(np.fft.fft(U[izc], axis=-1) * band, axis=-1)) ** 2          # (modes, t)
+Isum = Idw.sum(0); nrm = Isum.max(); Isum = Isum / nrm; Imodes = Idw[::2] / nrm      # x-polarized EH1m (0 orientation)
+above = np.where(Isum >= .5)[0]; l_, r_ = above[0], above[-1]
+t_fs = tt_ * 1e15
+tl = t_fs[l_ - 1] + (t_fs[l_] - t_fs[l_ - 1]) * (.5 - Isum[l_ - 1]) / (Isum[l_] - Isum[l_ - 1])
+tr = t_fs[r_] + (t_fs[r_ + 1] - t_fs[r_]) * (.5 - Isum[r_]) / (Isum[r_ + 1] - Isum[r_]); fwhm = tr - tl
+a = mini(.508, .24, .068, .058, ""); a.set_xlabel("time (fs)", color=MUTED, fontsize=9, labelpad=1)
+win = (t_fs > -1.5) & (t_fs < 12.5)
+for k_, col in enumerate(["green", "#FF2200", "#40BFBF", "#BF00BF", "#BFBF00"]):
+    a.plot(t_fs[win], Imodes[k_][win], color=col, lw=1.1)
+a.plot(t_fs[win], Isum[win], color="#4433FF", lw=1.5); a.set_xlim(-1.5, 12.5); a.set_ylim(0, 1.08); a.set_yticks([])
+a.annotate("", xy=(tl, .5), xytext=(tr, .5), arrowprops=dict(arrowstyle="<->", color="#DD2200", lw=1.1))
+a.text(tr + .6, .5, f"{fwhm:.1f} fs", color="#DD2200", fontsize=10.5, fontweight="bold", va="center")
+fig.text(.505, .318, f"dispersive wave (100–200 nm) at the fission, z = {zc:.2f} m\nsum and EH₁₁ … EH₁₅, spatially integrated",
+         color=TEXT, fontsize=10, ha="left", va="bottom")
 # nonlinearity + dispersion (wave packets, as in the soliton picture)
-a = ax_at(.585, .33, .19, .062); a.set_xlim(-2.2, 2.2); a.set_ylim(-1.2, 1.2)
+a = ax_at(.585, .36, .19, .058); a.set_xlim(-2.2, 2.2); a.set_ylim(-1.2, 1.2)
 tp = np.linspace(-1, 1, 600); envp = 1 / np.cosh(tp / .28)
 a.plot(tp - 1.15, envp * np.cos(2 * np.pi * (9 * tp + 6 * tp ** 2)), color="#3730a3", lw=1.3)      # spectral broadening (chirp)
 a.plot(tp + 1.15, envp * np.cos(2 * np.pi * (9 * tp - 6 * tp ** 2)), color="#16a34a", lw=1.3)      # anomalous dispersion
 a.text(0, 0, "+", fontsize=20, ha="center", va="center", color=TEXT)
-label(.585 + .19 * (1.15 / 4.4 * -1 + .5), .322, "nonlinearity (Kerr, ionization)", 11, TEXT)
-label(.585 + .19 * (1.15 / 4.4 + .5), .322, "anomalous dispersion", 11, TEXT)
+label(.585 + .19 * (1.15 / 4.4 * -1 + .5), .352, "nonlinearity (Kerr, ionization)", 11, TEXT)
+label(.585 + .19 * (1.15 / 4.4 + .5), .352, "anomalous dispersion", 11, TEXT)
 
 # ---------------------------------------------------------------- badges: ad hoc (left) and ab initio (right)
 def badge(x, y, text, fc, sub):
