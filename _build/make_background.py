@@ -124,22 +124,38 @@ def wl_rgb(nm):                                                       # colour o
                      np.interp(nm, kx, [.8, 1, 1, 0, 0, 0, 0])], -1)
 T = ax_at(0, 0, 1, .5); T.set_xlim(0, W); T.set_ylim(0, .5 * H)      # pixel coordinates of the lower half
 px_ = lambda x, y: np.array([x * W, y * H])
-# screen with the spectrum (parallelogram turned towards the beam), drop shadow and edge
-BL, BR, TL = px_(.262, .065), px_(.49, .095), px_(.262, .27); TR = BR + TL - BL
+# screen (parallelogram turned towards the beam) with the two maps of Fig. 2.21 (c, d) of the manuscript: temporal intensity
+# I(z, t) (linear) and spectrum S(z, lambda) (30 dB), both spatially integrated (sum of the modes), L_fis dotted
+BL, BR, TL = px_(.238, .062), px_(.49, .095), px_(.238, .27); TR = BR + TL - BL
 scr = Affine2D(np.array([[BR[0] - BL[0], TL[0] - BL[0], BL[0]], [BR[1] - BL[1], TL[1] - BL[1], BL[1]], [0, 0, 1]])) + T.transData
+P = lambda u, v: BL + u * (BR - BL) + v * (TL - BL)                  # screen coordinates (u, v) in [0, 1] -> pixels
 T.add_patch(Polygon([BL + (10, -10), BR + (10, -10), TR + (10, -10), TL + (10, -10)], fc="black", alpha=.10, ec="none", zorder=1))
 T.add_patch(Polygon([BL, BL - (14, 3), TL - (14, 3), TL], fc="#cbd5e1", ec="#334155", lw=1, zorder=1.2))
-spec = RDBU((S_dB + 30) / 30); spec[..., 3] = 1                      # 30 dB, spatially integrated (sum of the modes)
-T.imshow(spec, extent=(0, 1, 0, 1), origin="lower", interpolation="bicubic", transform=scr, zorder=1.3, aspect="auto")
-T.add_patch(Polygon([BL, BR, TR, TL], fill=False, ec="#1e293b", lw=2, zorder=1.4))
+T.add_patch(Polygon([BL, BR, TR, TL], fc="#f8fafc", ec="none", zorder=1.25))
+U1, U2 = .46, .52                                                     # temporal map on [0, U1], spectrum on [U2, 1]
+tt_m = (np.arange(U.shape[-1]) - U.shape[-1] // 2) * dt * 1e15; tw_ = (tt_m >= -10) & (tt_m <= 10)
+Itz = (np.abs(U) ** 2).sum(1)[:, tw_]; Itz = Itz / Itz.max()
+tmap = RDBU(Itz); tmap[..., 3] = 1
+T.imshow(tmap, extent=(0, U1, 0, 1), origin="lower", interpolation="bicubic", transform=scr, zorder=1.3, aspect="auto")
+spec = RDBU((S_dB + 30) / 30); spec[..., 3] = 1
+T.imshow(spec, extent=(U2, 1, 0, 1), origin="lower", interpolation="bicubic", transform=scr, zorder=1.3, aspect="auto")
+for u0, u1 in ((0, U1), (U2, 1)):
+    T.add_patch(Polygon([P(u0, 0), P(u1, 0), P(u1, 1), P(u0, 1)], fill=False, ec="#1e293b", lw=2, zorder=1.4))
 rot_ = np.degrees(np.arctan2(*(BR - BL)[::-1]))
-for wl_ in (100, 400, 800, 1200):                                     # wavelength ticks of the screen
-    q = BL + (wl_ - 100) / 1100 * (BR - BL); T.text(*(q - (0, 22)), f"{wl_} nm", color=MUTED, fontsize=10, ha="center", va="top", rotation=rot_)
-fz = Z_FISSION / 3; q0, q1 = BL + fz * (TL - BL), BR + fz * (TR - BR)  # soliton fission, as the green dotted line of the manuscript
-T.plot([q0[0], q1[0]], [q0[1], q1[1]], color="#7CFC00", ls=":", lw=2, zorder=1.45)
-qm = q0 + .55 * (q1 - q0); T.text(qm[0], qm[1] + 6, r"$L_{fis}$", color="#1e1b4b", fontsize=13, ha="center", va="bottom", rotation=rot_, zorder=1.5)
+for tv in (-10, -5, 0, 5, 10):                                        # time ticks
+    T.text(*(P((tv + 10) / 20 * U1, 0) - (0, 18)), f"{tv}", color=MUTED, fontsize=9.5, ha="center", va="top", rotation=rot_)
+T.text(*(P(U1 / 2, 0) - (0, 40)), "time (fs)", color=MUTED, fontsize=10, ha="center", va="top", rotation=rot_)
+for wl_ in (200, 600, 1000):                                          # wavelength ticks
+    T.text(*(P(U2 + (wl_ - 100) / 1100 * (1 - U2), 0) - (0, 18)), f"{wl_}", color=MUTED, fontsize=9.5, ha="center", va="top", rotation=rot_)
+T.text(*(P((U2 + 1) / 2, 0) - (0, 40)), "wavelength (nm)", color=MUTED, fontsize=10, ha="center", va="top", rotation=rot_)
+fz = Z_FISSION / 3                                                    # soliton fission, green dotted line of the manuscript
+for u0, u1, um in ((0, U1, .34), (U2, 1, U2 + .6 * (1 - U2))):
+    q0, q1 = P(u0, fz), P(u1, fz); T.plot([q0[0], q1[0]], [q0[1], q1[1]], color="#7CFC00", ls=":", lw=2, zorder=1.45)
+    qm = P(um, fz); T.text(qm[0], qm[1] + 5, r"$L_{fis}$", color="#1e1b4b", fontsize=12, ha="center", va="bottom", rotation=rot_, zorder=1.5)
+for u_, txt in ((.02, "(c)"), (U2 + .02, "(d)")):
+    q = P(u_, .9); T.text(*q, txt, color="white", fontsize=11, fontweight="bold", ha="left", va="center", rotation=rot_, zorder=1.5)
 T.text(*(BL - (22, -10)), "z = 0", color=MUTED, fontsize=10, ha="right", va="bottom"); T.text(*(TL - (22, 10)), "z = 3 m", color=MUTED, fontsize=10, ha="right", va="top")
-label(.37, .318, f"spatially integrated spectrum S(z, λ) · 30 dB · {NEH} EH modes · {GRID}", 12.5, MUTED)
+label(.364, .318, f"temporal and spectral evolution, spatially integrated · {NEH} EH modes · {GRID}", 12.5, MUTED)
 # tube: entrance P0 (right), exit P1 (left)
 P0, P1 = px_(.80, .265), px_(.565, .195)
 dv = P1 - P0; L = np.hypot(*dv); th_ = np.degrees(np.arctan2(dv[1], dv[0])); RC, RG = 30, 39
@@ -192,7 +208,7 @@ def spec_inset(x, y, w, h, vals, title, mark, mark_lbl):
 s0 = S_l[0] / S_l[0].max(); sN = S_l[-1] / S_l[-1].max()
 lam_dw = 150.0                                                          # resonant dispersive wave of the run (nm)
 spec_inset(.80, .095, .16, .1, s0, "input spectrum (z = 0), spatially integrated", 800, "λ₀ = 800 nm")
-ao = spec_inset(.055, .095, .17, .1, sN, "output spectrum (z = 3 m), spatially integrated", lam_dw, "")
+ao = spec_inset(.035, .095, .155, .1, sN, "output spectrum (z = 3 m), spatially integrated", lam_dw, "")
 ao.annotate("", xy=(lam_dw - 45, 1.0), xytext=(lam_dw + 45, 1.0), arrowprops=dict(arrowstyle="<->", color="#4338ca", lw=1.1))
 ao.text(lam_dw + 55, 1.0, f"tunable VUV pulses (λ_DW = {lam_dw:.0f} nm)", color="#4338ca", fontsize=10.5, va="center")
 ao.text(560, .62, "multi-octave supercontinuum", color=TEXT, fontsize=11, ha="center")

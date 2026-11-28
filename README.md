@@ -17,6 +17,7 @@ _src/                 page contents (HTML fragments with a metadata line)
 _build/build.py       generator: layout, navigation, code highlighting (Python 3 + Pygments)
 _build/make_background.py   landing image, made from results of the codes
 _build/make_physics_fig.py  dispersion figure of the "Physical model" page (Interface kernel data)
+_build/make_evol_fig.py     temporal and spectral evolution (five-mode run), as Fig. 2.21 (c, d) of the manuscript
 _build/make_transm_fig.py   transmission per mode and nonlinear phases (five-mode run), as Fig. 2.22 of the manuscript
 _build/make_rates_fig.py    ionization rates (PPT, ADK, ADK-type), as Fig. 1.12 of the manuscript
 _build/make_mode_tiles.py   mode tiles of the landing image (FiberModes of ImperiumX, manuscript style)
