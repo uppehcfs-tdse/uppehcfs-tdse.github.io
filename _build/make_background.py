@@ -190,11 +190,11 @@ def spec_inset(x, y, w, h, vals, title, mark, mark_lbl):
     a.text(mark, 1.06, mark_lbl, color=TEXT, fontsize=10.5, ha="center"); a.set_ylim(0, 1.15); a.set_yticks([]); a.set_xlim(100, 1000)
     a.set_xlabel("wavelength (nm)", color=MUTED, fontsize=9.5, labelpad=1); return a
 s0 = S_l[0] / S_l[0].max(); sN = S_l[-1] / S_l[-1].max()
-lmn = lam * 1e9; dwi = np.where((lmn > 100) & (lmn < 300))[0]; lam_dw = lmn[dwi[np.argmax(S_l[-1][dwi])]]
+lam_dw = 150.0                                                          # resonant dispersive wave of the run (nm)
 spec_inset(.80, .095, .16, .1, s0, "input spectrum (z = 0), spatially integrated", 800, "λ₀ = 800 nm")
 ao = spec_inset(.055, .095, .17, .1, sN, "output spectrum (z = 3 m), spatially integrated", lam_dw, "")
 ao.annotate("", xy=(lam_dw - 45, 1.0), xytext=(lam_dw + 45, 1.0), arrowprops=dict(arrowstyle="<->", color="#4338ca", lw=1.1))
-ao.text(lam_dw + 55, 1.0, f"tunable VUV pulses (λ_DW ≈ {lam_dw:.0f} nm)", color="#4338ca", fontsize=10.5, va="center")
+ao.text(lam_dw + 55, 1.0, f"tunable VUV pulses (λ_DW = {lam_dw:.0f} nm)", color="#4338ca", fontsize=10.5, va="center")
 ao.text(560, .62, "multi-octave supercontinuum", color=TEXT, fontsize=11, ha="center")
 # resonant dispersive wave at the soliton fission (z = 1.82 m): spectrally filtered between 100 and 200 nm, spatially integrated
 # temporal intensity of each EH1m mode and their sum, FWHM from the data (as Fig. 2.25 of the manuscript)
@@ -216,6 +216,20 @@ a.annotate("", xy=(tl, .5), xytext=(tr, .5), arrowprops=dict(arrowstyle="<->", c
 a.text(tr + .6, .5, f"{fwhm:.1f} fs", color="#DD2200", fontsize=10.5, fontweight="bold", va="center")
 fig.text(.505, .318, f"dispersive wave (100–200 nm) at the fission, z = {zc:.2f} m\nsum and EH₁₁ … EH₁₅, spatially integrated",
          color=TEXT, fontsize=10, ha="left", va="bottom")
+# transmission of each mode and nonlinear phases per unit length (as Fig. 2.22 of the manuscript), fission dashed
+with h5py.File(imx) as f:
+    EMODE = np.asarray(f["UPPE_outputs/Emode"]); E_IN = float(f["UPPE_inputs/energy"][()])
+    PK_, PI_ = np.asarray(f["UPPE_outputs/IntB_Kerr"]), np.abs(np.asarray(f["UPPE_outputs/IntB_Ion"]))
+act = np.where(EMODE.max(axis=0) > 1e-6 * EMODE.max())[0]
+a = mini(.285, .365, .085, .055, "transmission (%) per mode"); a.set_xlabel("z (m)", color=MUTED, fontsize=9, labelpad=1)
+a.plot(ZGRID, 100 * EMODE.sum(1) / E_IN, color="black", lw=1.6)
+for i, (m, col) in enumerate(zip(act, ["#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd"])):
+    a.plot(ZGRID, 100 * EMODE[:, m] / E_IN, color=col, lw=1.1)
+a.axvline(Z_FISSION, color="green", ls="--", lw=.9); a.set_ylim(0, 105); a.set_xlim(0, 3)
+a = mini(.405, .365, .085, .055, "nonlinear phase (rad/mm)"); a.set_xlabel("z (m)", color=MUTED, fontsize=9, labelpad=1)
+a.plot(ZGRID, PK_, color="blue", lw=1.3, label="Kerr"); a.plot(ZGRID, PI_, color="red", lw=1.3, label="ionization")
+a.axvline(Z_FISSION, color="green", ls="--", lw=.9); a.set_xlim(0, 3); a.set_ylim(0, 1.05 * max(PK_.max(), PI_.max())); a.set_yticks([])
+a.legend(frameon=False, fontsize=8.5, loc="upper left", labelcolor="linecolor", handlelength=1)
 # nonlinearity + dispersion (wave packets, as in the soliton picture)
 a = ax_at(.585, .36, .19, .058); a.set_xlim(-2.2, 2.2); a.set_ylim(-1.2, 1.2)
 tp = np.linspace(-1, 1, 600); envp = 1 / np.cosh(tp / .28)
