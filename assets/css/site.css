@@ -219,12 +219,12 @@ footer span { color: var(--muted); }
 /* ---------- landing page (light, same backdrop as the documentation; the image is transparent) ---------- */
 body.landing { color: var(--text); min-height: 100vh; background: var(--bg); }
 .hero-bg { position: absolute; inset: 0; z-index: -1; background: url(../img/hero.webp) center / cover no-repeat; }
-.landing-wrap { position: relative; isolation: isolate; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; text-align: center; padding: 17vh 20.5vw 40px 28.5vw; gap: 1.6vh; }   /* between the mode tiles (left) and the dipole plot (right) of the image */
+.landing-wrap { position: relative; isolation: isolate; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; text-align: center; padding: 25vh 20.5vw 40px 28.5vw; gap: 1.6vh; }   /* between the mode tiles (left) and the dipole plot (right) of the image */
 .landing-card { display: flex; flex-direction: column; align-items: center; gap: 1.3vh; width: 100%; max-width: none; padding: 2.2vh 26px 1.8vh; border-radius: 24px; background: var(--glass-strong); border: 1px solid var(--glass-border); backdrop-filter: blur(18px) saturate(1.2); -webkit-backdrop-filter: blur(18px) saturate(1.2); box-shadow: var(--shadow); }
 .landing-tag { font-size: clamp(.82rem, min(1.4vw, 2.4vh), 1.22rem); max-width: 980px; font-weight: 400; color: var(--text); text-shadow: 0 0 18px rgba(242,242,242,.95), 0 0 6px rgba(242,242,242,.9); margin: 0; }
-.landing-btns { display: grid; grid-template-columns: repeat(2, minmax(min(200px, 15vw), auto)); gap: 1.4vh 16px; justify-content: center; margin-top: 2px; }
-.lbtn { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; min-width: min(210px, 15vw); padding: .9vh 22px; border-radius: 999px; font-size: clamp(.85rem, min(1.25vw, 2.1vh), 1.04rem); color: #fff; background: var(--grad); box-shadow: 0 8px 22px rgba(37,99,235,.28); transition: transform .2s, filter .2s; font-family: "Noto Sans", sans-serif; font-weight: 600; }
-.lbtn small { font-size: .72rem; opacity: .75; font-weight: 600; letter-spacing: .04em; }
+.landing-btns { display: flex; flex-wrap: nowrap; gap: .6vw; justify-content: center; margin-top: 2px; }   /* the four buttons on one line */
+.lbtn { display: inline-flex; flex-direction: row; align-items: baseline; justify-content: center; gap: .35em; white-space: nowrap; min-width: 0; padding: 1vh .75vw; border-radius: 999px; font-size: clamp(.62rem, min(.8vw, 1.9vh), .98rem); color: #fff; background: var(--grad); box-shadow: 0 8px 22px rgba(37,99,235,.28); transition: transform .2s, filter .2s; font-family: "Noto Sans", sans-serif; font-weight: 600; }
+.lbtn small { font-size: .78em; opacity: .75; font-weight: 600; letter-spacing: .04em; }
 .lbtn:hover { transform: translateY(-2px); filter: brightness(1.06); box-shadow: 0 12px 28px rgba(37,99,235,.38); text-decoration: none; }
 .lbtn.ghost { background: var(--glass-strong); color: var(--text); box-shadow: var(--shadow); border: 1px solid var(--glass-border); backdrop-filter: blur(10px); }
 .landing-note { font-size: clamp(.7rem, min(1vw, 1.7vh), .9rem); max-width: 980px; color: var(--muted); text-shadow: 0 0 14px rgba(242,242,242,.95); margin: 0; }
@@ -244,7 +244,7 @@ body.landing { color: var(--text); min-height: 100vh; background: var(--bg); }
   .tabs .tab-link { padding: 7px 10px; }
   .top-btn span { display: none; }
 }
-@media (max-height: 820px), (max-aspect-ratio: 17/10) { .landing-wrap { padding-top: 10vh; } }
+@media (max-height: 820px), (max-aspect-ratio: 17/10) { .landing-wrap { padding-top: 16vh; } }
 @media (max-width: 900px) { .landing-wrap { padding: 9vh 16px 40px; } }
-@media (max-width: 640px) { .landing-btns { grid-template-columns: 1fr; } .tabs .tab-link.opt { display: none; } .pager { grid-template-columns: 1fr; } .pager .next { grid-column: 1; } }
+@media (max-width: 640px) { .landing-btns { flex-wrap: wrap; } .tabs .tab-link.opt { display: none; } .pager { grid-template-columns: 1fr; } .pager .next { grid-column: 1; } }
 .foot { font-size: .86rem; color: var(--muted); margin-top: 10px; line-height: 1.55; }
