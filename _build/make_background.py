@@ -162,7 +162,7 @@ def draw_mode(x0, y0, kind, l, m, rot=False):
     qn = np.hypot(qx_, qy_) + 1e-12; big = qin & (qn > .25 * qn[qin].max())
     a.quiver(QX[big], QY[big], (qx_ / qn)[big], (qy_ / qn)[big], color="#00b8d4", scale=9, width=.026, headwidth=3, alpha=.9)
     sub = f"{l}{m}" if kind in ("EH", "HE") else f"0{m}"
-    label(x0 + mw / 2, y0 - .013, f"{kind}$_{{{sub}}}" + (r"^{\pi/2}$" if rot else "$"), 11, TEXT)
+    label(x0 + mw / 2, y0 - .013, f"{kind}$_{{{sub}}}" + (r"^{\pi/2}$" if rot else "$"), 13, TEXT)
 def draw_oam(x0, y0, n, m):
     u = jn_zeros(n, m)[-1]; F = jv(n, u * RR) * np.exp(1j * n * TH); I = np.abs(F) ** 2; I /= I[RR <= 1].max()
     hue = matplotlib.colormaps["hsv"](np.mod(np.angle(F), 2 * np.pi) / (2 * np.pi))[..., :3]
