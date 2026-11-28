@@ -3,7 +3,8 @@
 @file    make_background.py
 @brief   Landing image of the website, drawn in the style of the manuscript figures, with a transparent background so
          that the warm backdrop of the page (same as the author's website) shows through:
-         - a helium-filled hollow-core capillary of 3 m, vertical beside the spectrum (same z axis), a higher-order soliton breathing inside
+         - a helium-filled hollow-core capillary of 3 m in 3D (glossy glass, core coloured along z, helium atoms, input and output
+           beams with their wave packets), with the input and output spectra of the run and the self-compressed field ionizing helium
            (N = 3, as Fig. 2.1 "soliton maps", RdBu_r), helium atoms;
          - spectrum S(z, lambda) of the soliton run (sech pulse, no third harmonic, EH11, nr 8, ntheta 2, nt 2048) (RdBu_r, 30 dB) with
            the resonant dispersive wave;
@@ -66,7 +67,6 @@ def soliton_map(N=3, nt=1024, nz=600, zmax=2.0):                # NLSE, u0 = N s
         u = np.fft.ifft(lin * np.fft.fft(u)); u *= np.exp(1j * np.abs(u) ** 2 * dz); u = np.fft.ifft(lin * np.fft.fft(u))
         if k % 8 == 0: rows.append(np.abs(u) ** 2)
     m = np.array(rows); return m[:, nt // 4: 3 * nt // 4] / m.max()
-SOL = soliton_map()
 
 with h5py.File(tdse) as f:
     t = np.asarray(f["TDSE_inputs/tgrid"]); src = np.asarray(f["TDSE_outputs/Sourceterm"]); w0 = float(f["TDSE_inputs/omega"][()])
@@ -103,37 +103,98 @@ def mini(x, y, w, h, title):
     label(x + w / 2, y + h + .014, title, 12.5, TEXT)
     return a
 
-# ---------------------------------------------------------------- 1. spectrum S(z, lambda) (default Interface result)
-rgba = RDBU((S_dB + 30) / 30); rgba[..., 3] = 0.62 * feather(*S_dB.shape)
-a = ax_at(0.27, 0.07, 0.46, 0.3)                                      # bottom of the page, below the title and the card
-a.imshow(rgba, origin="lower", aspect="auto", interpolation="bicubic")
-label(0.5, 0.39, "spectral broadening and dispersive-wave emission of a sech soliton in helium, without third harmonic", 14)
+# ---------------------------------------------------------------- 1. spectrum S(z, lambda): drawn on the screen of section 3
 
-# ---------------------------------------------------------------- 3. hollow-core capillary, vertical, beside the spectrum (same z axis)
-# z = 0 at the bottom, z = 3 m at the top, as the spectrum S(z, lambda); a higher-order soliton breathing inside, helium atoms
-YB, YT, XC, W0, W1 = 0.07, 0.37, 0.758, 0.02, 0.012                # bottom, top, centre, half-widths (figure fraction)
-nz, nw = 700, 200; zs = np.linspace(0, 1, nz); ws = np.linspace(-1, 1, nw); hz = (W0 + (W1 - W0) * zs) / W0
-zi = np.clip((zs ** 1.2) * (SOL.shape[0] - 1), 0, SOL.shape[0] - 1).astype(int)
-img = np.zeros((nz, nw, 4))
-for i in range(nz):
-    u = ws / hz[i]; inside = np.abs(u) <= 1
-    ti = np.clip(((u + 1) / 2 * (SOL.shape[1] - 1)).astype(int), 0, SOL.shape[1] - 1)
-    col = RDBU(np.sqrt(SOL[zi[i], ti])); col[:, 3] = np.where(inside, .95 - .2 * zs[i], 0) * np.clip((1 - np.abs(u)) * 14, 0, 1)
-    img[i] = col
-a = ax_at(XC - 1.25 * W0, YB, 2.5 * W0, YT - YB); a.set_xlim(-1.25, 1.25); a.set_ylim(0, 1)
-a.imshow(img, extent=[-1, 1, 0, 1], origin="lower", aspect="auto", interpolation="bilinear", zorder=1)
-for sgn in (1, -1):
-    a.plot(sgn * hz, zs, color=TEXT, lw=1.6, alpha=.55, zorder=3)
-    a.plot(sgn * hz * 1.14, zs, color=GOLD, lw=1.0, alpha=.45, zorder=3)
-a.fill_betweenx(zs, -hz * .9, -hz * .6, color="white", alpha=.18, zorder=2)
-for z_, hh_ in ((0.0, hz[0]), (1.0, hz[-1])):
-    a.add_patch(Ellipse((0, z_), 2.28 * hh_, .012 * hh_, fill=False, ec=TEXT, lw=1.4, alpha=.55, zorder=4))
-rng = np.random.default_rng(3); n = 160
-pz = rng.random(n) ** .8; pw = (rng.random(n) * 2 - 1) * (W0 + (W1 - W0) * pz) / W0 * .9; sz = 14 * (1 - .6 * pz)
-a.scatter(pw, pz, s=sz * 3, color="#e0f2fe", alpha=.35, lw=0, zorder=5); a.scatter(pw, pz, s=sz * .45, color="#ffffff", alpha=.9, lw=0, zorder=6)
-label(XC + W0 + .006, YB + .004, "z = 0", 13, TEXT, ha="left"); label(XC + W1 + .006, YT - .004, "z = 3 m", 13, TEXT, ha="left")
-fig.text(XC + 1.6 * W0 + .012, (YB + YT) / 2, "helium-filled hollow-core capillary · 3 m", rotation=90, color=MUTED, fontsize=12.5,
-         ha="center", va="center")
+# ---------------------------------------------------------------- 3. hollow-core capillary in 3D, its output projected on the spectrum
+# glossy glass tube, core coloured along z (800 nm at the entrance on the right -> broadband with the UV dispersive wave at the exit
+# on the left), helium atoms, input and output beams with their wave packets; the output beam hits a screen showing the spectrum
+# S(z, lambda) of the run (RdBu_r, 30 dB); insets: input and output spectra, self-compressed field ionizing a helium atom
+from matplotlib.transforms import Affine2D
+from matplotlib.patches import Polygon
+from matplotlib.collections import LineCollection
+def wl_rgb(nm):                                                       # colour of a wavelength (UV: violet, IR: dark red)
+    nm = np.clip(nm, 360, 760); kx = [360, 440, 490, 510, 580, 645, 760]
+    return np.stack([np.interp(nm, kx, [.45, 0, 0, 0, 1, 1, .6]), np.interp(nm, kx, [0, 0, 1, 1, 1, 0, 0]),
+                     np.interp(nm, kx, [.8, 1, 1, 0, 0, 0, 0])], -1)
+T = ax_at(0, 0, 1, .5); T.set_xlim(0, W); T.set_ylim(0, .5 * H)      # pixel coordinates of the lower half
+px_ = lambda x, y: np.array([x * W, y * H])
+# screen with the spectrum (parallelogram turned towards the beam), drop shadow and edge
+BL, BR, TL = px_(.262, .065), px_(.49, .095), px_(.262, .27); TR = BR + TL - BL
+scr = Affine2D(np.array([[BR[0] - BL[0], TL[0] - BL[0], BL[0]], [BR[1] - BL[1], TL[1] - BL[1], BL[1]], [0, 0, 1]])) + T.transData
+T.add_patch(Polygon([BL + (10, -10), BR + (10, -10), TR + (10, -10), TL + (10, -10)], fc="black", alpha=.10, ec="none", zorder=1))
+T.add_patch(Polygon([BL, BL - (14, 3), TL - (14, 3), TL], fc="#cbd5e1", ec="#334155", lw=1, zorder=1.2))
+spec = RDBU((S_dB + 30) / 30); spec[..., 3] = 1
+T.imshow(spec, extent=(0, 1, 0, 1), origin="lower", interpolation="bicubic", transform=scr, zorder=1.3, aspect="auto")
+T.add_patch(Polygon([BL, BR, TR, TL], fill=False, ec="#1e293b", lw=2, zorder=1.4))
+for f_, txt in ((0, "100 nm"), (.6, "800 nm"), (1, "1300 nm")):
+    q = BL + f_ * (BR - BL) * (1220 / 1220) ; q = BL + (np.interp([100, 800, 1300][[0, .6, 1].index(f_)], [80, 1300], [0, 1])) * (BR - BL)
+    T.text(*(q - (0, 22)), txt, color=MUTED, fontsize=10, ha="center", va="top", rotation=np.degrees(np.arctan2(*(BR - BL)[::-1])))
+T.text(*(BL - (22, -10)), "z = 0", color=MUTED, fontsize=10, ha="right", va="bottom"); T.text(*(TL - (22, 10)), "z = 3 m", color=MUTED, fontsize=10, ha="right", va="top")
+label(.376, .318, "spectrum S(z, λ) of the output: broadening and dispersive wave", 12.5, MUTED)
+# tube: entrance P0 (right), exit P1 (left)
+P0, P1 = px_(.80, .265), px_(.565, .195)
+dv = P1 - P0; L = np.hypot(*dv); th_ = np.degrees(np.arctan2(dv[1], dv[0])); RC, RG = 30, 39
+up = -1                                                               # local +v points down on the page (tube drawn leftwards)
+loc = Affine2D().rotate_deg(th_).translate(*P0) + T.transData
+def to_xy(s_, v_):
+    c_, s2 = np.cos(np.radians(th_)), np.sin(np.radians(th_)); return P0[0] + s_ * c_ - v_ * s2, P0[1] + s_ * s2 + v_ * c_
+T.add_patch(Polygon([(0, -RG), (L, -RG), (L, RG), (0, RG)], closed=True, fc="#111827", ec="none", alpha=.82, transform=loc, zorder=2))
+ns, nv = 700, 80; sg = np.linspace(0, 1, ns); vg = np.linspace(-1, 1, nv)
+core_cols = LinearSegmentedColormap.from_list("core", ["#ff3b1f", "#ff8c1a", "#ffd23f", "#6ee07a", "#38bdf8", "#7c3aed"])
+img = np.zeros((nv, ns, 4)); img[..., :3] = core_cols(sg)[None, :, :3]
+cen = np.exp(-(vg[:, None] / .55) ** 2); img[..., :3] = np.clip(img[..., :3] * (.78 + .22 * cen[..., None]) + .22 * cen[..., None], 0, 1)
+img[..., 3] = .93
+T.imshow(img, extent=(0, L, -RC, RC), origin="lower", interpolation="bilinear", transform=loc, zorder=3, aspect="auto")
+hl = np.zeros((40, 2, 4)); hl[..., :3] = 1; hl[..., 3] = (np.linspace(1, 0, 40) ** 2 * .45)[:, None]     # reflection on the upper side
+T.imshow(hl, extent=(0, L, -RG * .92, -RC * .45), origin="lower", interpolation="bilinear", transform=loc, zorder=5, aspect="auto")
+sh = np.zeros((40, 2, 4)); sh[..., 3] = (np.linspace(0, 1, 40) ** 1.5 * .35)[:, None]
+T.imshow(sh, extent=(0, L, RC * .5, RG), origin="lower", interpolation="bilinear", transform=loc, zorder=5, aspect="auto")
+for v_ in (-RG, RG):
+    T.plot([0, L], [v_, v_], color="#0b0f19", lw=1.3, transform=loc, zorder=6)
+for s_, fc_ in ((0, "#ff3b1f"), (L, "#7c3aed")):                       # end faces
+    T.add_patch(Ellipse(to_xy(s_, 0), 14, 2 * RG, angle=th_, fc="#1f2937", ec="#0b0f19", lw=1.2, zorder=6.5))
+    T.add_patch(Ellipse(to_xy(s_, 0), 10, 2 * RC, angle=th_, fc=fc_, ec="none", alpha=.85, zorder=6.6))
+rng = np.random.default_rng(11); n = 170                               # helium atoms
+sa, va = 12 + (L - 24) * rng.random(n), (rng.random(n) * 2 - 1) * RC * .85
+xa, ya = to_xy(sa, va); T.scatter(xa, ya, s=4 + 12 * rng.random(n), color="#111827", alpha=.6, lw=0, zorder=4)
+def cone(s0, s1, h0, h1, rgb, fade_out):
+    m, k = 160, 60; S_ = np.linspace(0, 1, m); V_ = np.linspace(-1, 1, k)[:, None]
+    hw = h0 + (h1 - h0) * S_; im = np.zeros((k, m, 4)); im[..., :3] = rgb
+    prof = np.exp(-(V_ * max(h0, h1) / hw) ** 2 * 2.2); fade = (1 - S_) if fade_out else S_
+    im[..., 3] = np.clip(prof * fade ** 1.2 * .75, 0, 1) * (np.abs(V_ * max(h0, h1)) <= hw)
+    T.imshow(im, extent=(s0, s1, -max(h0, h1), max(h0, h1)), origin="lower", interpolation="bilinear", transform=loc, zorder=2.5, aspect="auto")
+cone(-150, 0, 2.0 * RC, RC, np.array([1, .25, .15]), fade_out=False)                    # input beam, 800 nm
+D = (P1[0] - BR[0] - 6) / -np.cos(np.radians(th_))                                     # output beam up to the screen
+cone(L, L + D, RC, 2.6 * RC, np.array([.62, .45, 1]), fade_out=True)
+sw = np.linspace(-140, -20, 700); T.plot(sw, .8 * RC / np.cosh((sw + 80) / 22) * np.cos(2 * np.pi * sw / 13), color="#dc2626", lw=1.4, transform=loc, zorder=7)
+sw = np.linspace(L + 20, L + D - 20, 600); env = .95 * RC / np.cosh((sw - L - D / 2) / 10)
+pts = np.stack([sw, env * np.cos(2 * np.pi * (sw - L) / 8.5)], -1); seg = np.stack([pts[:-1], pts[1:]], 1)
+T.add_collection(LineCollection(seg, colors=core_cols(np.linspace(.15, 1, len(seg))), lw=1.5, transform=loc, zorder=7))
+mid = to_xy(L / 2, -RG - 26)
+T.text(*mid, "helium-filled hollow-core capillary · 3 m · 0.4 bar", color=MUTED, fontsize=12, ha="center", va="bottom", rotation=th_ - 180)
+# insets
+def spec_inset(x, y, w, h, vals, title, mark, mark_lbl):
+    a = mini(x, y, w, h, title); lm = lam * 1e9; m = (lm > 100) & (lm < 1000); cols = wl_rgb(lm[m]); v = vals[m]
+    for k_ in range(len(v) - 1):
+        a.fill_between(lm[m][k_:k_ + 2], 0, v[k_:k_ + 2], color=cols[k_], lw=0, alpha=.9)
+    a.plot(lm[m], v, color=TEXT, lw=.8, alpha=.6); a.axvline(mark, color=MUTED, ls="--", lw=.9)
+    a.text(mark, 1.06, mark_lbl, color=TEXT, fontsize=10.5, ha="center"); a.set_ylim(0, 1.15); a.set_yticks([]); a.set_xlim(100, 1000)
+    a.set_xlabel("wavelength (nm)", color=MUTED, fontsize=9.5, labelpad=1)
+s0 = S_l[0] / S_l[0].max(); sN = np.clip((S_dB[-1] + 30) / 30, 0, 1)
+lmn = lam * 1e9; dwi = np.where((lmn > 100) & (lmn < 300))[0]; lam_dw = lmn[dwi[np.argmax(S_dB[-1][dwi])]]
+spec_inset(.80, .095, .16, .1, s0, "input spectrum (z = 0)", 800, "λ₀ = 800 nm")
+spec_inset(.055, .095, .17, .1, sN, "output spectrum (z = 3 m, 30 dB)", lam_dw, f"λ_DW ≈ {lam_dw:.0f} nm")
+izc = int(np.argmax(np.abs(U[:, 0, :]).max(axis=1))); tt_ = (np.arange(U.shape[-1]) - U.shape[-1] // 2) * dt
+win = np.abs(tt_) <= 9e-15; Ec = np.real(U[izc, 0, win] * np.exp(-1j * 2 * np.pi * c0 / lam0 * tt_[win])); Ec /= np.abs(Ec).max()
+a = ax_at(.60, .30, .15, .07); a.set_xlim(-9, 9); a.set_ylim(-1.3, 1.6)
+pts = np.stack([tt_[win] * 1e15, Ec], -1); seg = np.stack([pts[:-1], pts[1:]], 1)
+a.add_collection(LineCollection(seg, colors=core_cols(np.linspace(0, 1, len(seg))), lw=1.6))
+g_ = np.linspace(-1, 1, 81); XS, YS = np.meshgrid(g_, g_); RS = np.hypot(XS + .3, YS - .3)
+sph = np.zeros((81, 81, 4)); sph[..., :3] = np.clip(np.array([.75, .1, .1]) * (1 - .5 * np.hypot(XS, YS))[..., None] + .35 * np.exp(-(RS / .35) ** 2)[..., None], 0, 1)
+sph[..., 3] = (np.hypot(XS, YS) <= 1); a.imshow(sph, extent=(-1.1, 1.1, -.35, 1.05), zorder=3)
+a.scatter([3.4], [1.25], s=26, color="#2563eb", zorder=4)
+a.annotate("", xy=(3.2, 1.2), xytext=(1.1, .75), arrowprops=dict(arrowstyle="->", color="#2563eb", lw=1.2), zorder=4)
+label(.675, .378, f"self-compressed field (z = {izc / (U.shape[0] - 1) * 3:.1f} m) ionizing helium", 11, MUTED)
 
 # ---------------------------------------------------------------- badges: ad hoc (left) and ab initio (right)
 def badge(x, y, text, fc, sub):
