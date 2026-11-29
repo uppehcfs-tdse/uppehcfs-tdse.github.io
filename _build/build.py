@@ -45,6 +45,7 @@ NAV = [
     ("docs", "The codes", "uppe_tdse", "🔗", "UPPE_TDSE"),
     ("docs", "The codes", "interface", "🖥️", "Interface"),
     ("docs", "Reference", "physics", "📐", "Physical model"),
+    ("docs", "Reference", "convergence", "📏", "Step control (intB, swc)"),
     ("docs", "Reference", "inputs", "📝", "Input files"),
     ("docs", "Reference", "outputs", "🗂️", "Output files"),
     ("docs", "Reference", "benchmarks", "⏱️", "Benchmarks"),

@@ -1,0 +1,115 @@
+<!--meta math="1" title="Step control" htitle="Step control: <span class='g1'>integral B</span> and <span class='g1'>step-wise convergence</span>" kicker="📏 Reference" subtitle="The two criteria that choose the longitudinal step of the split-step scheme in ImperiumX, runUPPE and runABINITIO, and their convergence on the emission of a resonant dispersive wave (manuscript, Chapter 1)." -->
+
+<section>
+  <div class="sec-head"><span class="sec-num">01</span><h2>Integral B (<code>cv_type: intB</code>)</h2></div>
+  <p>The standard criterion bounds the nonlinear phase accumulated per step, with one maximum per effect,
+    \(\Delta B^{\mathcal{K}}_{\max}\) (Kerr) and \(\Delta B^{\mathcal{I}}_{\max}\) (ionization), on the phases</p>
+  $$\Delta B^{\mathcal{K}} = \frac{\omega_0}{c}n_2\, dz \,\max_{\xi,\eta,x,y,\tau}\Big\{|E_\xi|^2 + \tfrac{2}{3}|E_{\eta}|^2\Big\},\qquad
+    \Delta B^{\mathcal{I}} = \frac{\omega_0}{cn_0}\, dz \,\max_{x,y,\tau}\Big\{\frac{\omega_p^2}{2\omega_0^2}\Big\},$$
+  <p>with \(\xi \neq \eta = x\) or \(y\). The next step is \(dz \rightarrow \Delta\, dz\), with</p>
+  $$\Delta = c\times \min\left\{\frac{\Delta B^{\mathcal{K}}_{\max}}{\Delta B^{\mathcal{K}}};\, \frac{\Delta B^{\mathcal{I}}_{\max}}{\Delta B^{\mathcal{I}}}\right\}.$$
+  <p>Two bounds are used because the Kerr phase builds up smoothly whereas the ionization phase appears abruptly once ionization
+    starts: the minimum lets the dominant effect control the step. The phases depend on the total field, so they do not follow each
+    mode separately.</p>
+<pre data-lang="yaml">cv_type: "intB"
+fact_c: 0.004          # factor c
+Bint_Kerr_max: 0.1     # Delta B^K_max (rad)
+Bint_Ion_max: 0.1      # Delta B^I_max (rad)</pre>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">02</span><h2>Step-wise convergence (<code>cv_type: swc</code>)</h2></div>
+  <p>The step-wise convergence bounds the error on the modal coefficients \(C_n(\tau,z)\) at each step, by dichotomy, whatever the
+    nonlinear terms. The coefficients \(C_n^{(1)}(\tau,z+dz)\) after one step \(dz\) are compared with \(C_n^{(2)}(\tau,z+dz)\) after
+    two steps \(dz/2\):</p>
+  $$\varepsilon = \max_{n,\tau}\frac{\big|C_n^{(2)}(\tau,z+dz) - C_n^{(1)}(\tau,z+dz)\big|}{\min\big\{|C_n^{(2)}|;\,|C_n^{(1)}|\big\}} \le \varepsilon_r .$$
+  <p>If \(\varepsilon \le \varepsilon_r\) the step is accepted; otherwise it is halved, \(C_n^{(4)}\) is compared with \(C_n^{(2)}\), and
+    so on (sub-steps \(dz/2^{\,i}\)). The cumulative error over the propagation is bounded by
+    \(\varepsilon_{abs} = N_z\,\varepsilon_r\), the relative error admitted on any mode, set by the user with the number \(N_z\) of
+    recorded positions.</p>
+<pre data-lang="yaml">cv_type: "swc"
+eps_abs: 0.2           # relative error on each mode over the whole propagation
+Nz_max: 2001           # recorded positions (eps_r = eps_abs / Nz)</pre>
+  <p>Example: the single-mode soliton of the <a href="benchmarks.html">benchmarks</a> (<code>eps_abs</code> 0.2, 401 positions,
+    ε<sub>r</sub> = 5×10<sup>−4</sup>) takes 1 202 sub-steps (2 to 8 per recorded step); the five-mode case takes 25 012 (4 to 256),
+    the dichotomy refining the step only where the modal coefficients change quickly (self-compression, fission).</p>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">03</span><h2>Convergence on a resonant dispersive wave</h2></div>
+  <p>Case of Travers <i>et al.</i> (2019): 400 µJ, 10 fs pulses at 800 nm in a 3 m capillary of 250 µm core diameter filled with
+    400 mbar of helium; Gaussian input (w<sub>0</sub> = 0.64 a, EH<sub>11</sub> dominant, five EH<sub>1m</sub> modes),
+    (n<sub>r</sub>, n<sub>θ</sub>, n<sub>t</sub>) = (15, 2, 2048), uniform pressure, no third harmonic, ionization losses included.
+    ImperiumX on one core of an AMD EPYC 9254 (CALI v3, MCIA). Convergence is judged on the DUV energy (output spectrum between 100
+    and 200 nm) and on the transmission after 3 m.</p>
+  <div class="tabset">
+    <div class="tab-panel" data-title="Integral B (c)">
+      <table>
+        <tr><th>c</th><th class="num-cell">Steps</th><th class="num-cell">E<sub>DUV</sub> (µJ)</th><th class="num-cell">Transmission (%)</th><th class="num-cell">Time</th></tr>
+        <tr><td>0.01</td><td class="num-cell">26 985</td><td class="num-cell">14.5728</td><td class="num-cell">34.7567</td><td class="num-cell">0 h 15 min</td></tr>
+        <tr><td>0.004</td><td class="num-cell">67 403</td><td class="num-cell">14.5135</td><td class="num-cell">34.7417</td><td class="num-cell">0 h 38 min</td></tr>
+        <tr><td>0.002</td><td class="num-cell">134 767</td><td class="num-cell">14.4939</td><td class="num-cell">34.7367</td><td class="num-cell">1 h 16 min</td></tr>
+        <tr><td>0.001</td><td class="num-cell">269 495</td><td class="num-cell">14.4841</td><td class="num-cell">34.7343</td><td class="num-cell">2 h 28 min</td></tr>
+        <tr class="hl"><td>0.0004</td><td class="num-cell">673 681</td><td class="num-cell">14.4782</td><td class="num-cell">34.7328</td><td class="num-cell">5 h 57 min</td></tr>
+      </table>
+    </div>
+    <div class="tab-panel" data-title="swc (ε_abs, N_z = 2001)">
+      <table>
+        <tr><th>ε<sub>abs</sub></th><th class="num-cell">Steps</th><th class="num-cell">E<sub>DUV</sub> (µJ)</th><th class="num-cell">Transmission (%)</th><th class="num-cell">Time</th></tr>
+        <tr><td>0.4</td><td class="num-cell">54 572</td><td class="num-cell">14.5824</td><td class="num-cell">34.7591</td><td class="num-cell">0 h 52 min</td></tr>
+        <tr class="hl"><td>0.2 (retained)</td><td class="num-cell">83 384</td><td class="num-cell">14.5340</td><td class="num-cell">34.7470</td><td class="num-cell">1 h 22 min</td></tr>
+        <tr><td>0.1</td><td class="num-cell">122 482</td><td class="num-cell">14.5128</td><td class="num-cell">34.7416</td><td class="num-cell">1 h 56 min</td></tr>
+        <tr><td>0.04</td><td class="num-cell">222 526</td><td class="num-cell">14.4955</td><td class="num-cell">34.7371</td><td class="num-cell">3 h 17 min</td></tr>
+        <tr><td>0.02</td><td class="num-cell">364 006</td><td class="num-cell">14.4861</td><td class="num-cell">34.7347</td><td class="num-cell">5 h 44 min</td></tr>
+        <tr><td>0.008</td><td class="num-cell">788 080</td><td class="num-cell">14.4795</td><td class="num-cell">34.7331</td><td class="num-cell">12 h 13 min</td></tr>
+      </table>
+    </div>
+    <div class="tab-panel" data-title="swc (N_z, ε_abs = 0.2)">
+      <table>
+        <tr><th>N<sub>z</sub></th><th class="num-cell">Steps</th><th class="num-cell">E<sub>DUV</sub> (µJ)</th><th class="num-cell">Transmission (%)</th><th class="num-cell">Time</th></tr>
+        <tr><td>201</td><td class="num-cell">32 544</td><td class="num-cell">14.5672</td><td class="num-cell">34.7547</td><td class="num-cell">0 h 31 min</td></tr>
+        <tr><td>801</td><td class="num-cell">69 780</td><td class="num-cell">14.5340</td><td class="num-cell">34.7469</td><td class="num-cell">1 h 06 min</td></tr>
+        <tr><td>2401</td><td class="num-cell">140 326</td><td class="num-cell">14.5080</td><td class="num-cell">34.7403</td><td class="num-cell">2 h 14 min</td></tr>
+        <tr><td>8001</td><td class="num-cell">203 968</td><td class="num-cell">14.4999</td><td class="num-cell">34.7383</td><td class="num-cell">3 h 05 min</td></tr>
+        <tr><td>20001</td><td class="num-cell">300 594</td><td class="num-cell">14.4950</td><td class="num-cell">34.7370</td><td class="num-cell">4 h 47 min</td></tr>
+        <tr><td>35001</td><td class="num-cell">372 770</td><td class="num-cell">14.4947</td><td class="num-cell">34.7370</td><td class="num-cell">6 h 05 min</td></tr>
+      </table>
+    </div>
+  </div>
+  <figure><img src="../assets/img/manuscript/cv_summary.webp" alt="Convergence of the integral B and step-wise criteria versus the number of steps">
+    <figcaption>(a) DUV energy, (b) transmission and (c) CPU time against the total number of steps, for the integral B (variation of
+      c, blue) and the step-wise convergence (variation of N<sub>z</sub>, green; of ε<sub>abs</sub>, red).</figcaption></figure>
+  <div class="grid2">
+    <figure><img src="../assets/img/manuscript/cv_intb_duv_ion.webp" alt="DUV spectrum and ionization fraction for the integral B criterion">
+      <figcaption>Integral B, c from 0.01 to 0.0004: (a) DUV band at the output, (b) on-axis ionization fraction.</figcaption></figure>
+    <figure><img src="../assets/img/manuscript/cv_swc_duv_ion.webp" alt="DUV spectrum and ionization fraction for the step-wise criterion">
+      <figcaption>Step-wise convergence, ε<sub>abs</sub> from 0.4 to 0.008: (a) DUV band, (b) on-axis ionization fraction.</figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">04</span><h2>What the scans show</h2></div>
+  <ul class="clean">
+    <li><b>Same converged solution.</b> At the finest settings (c = 0.0004, ε<sub>abs</sub> = 0.008) the DUV energy is 14.478 and
+      14.480 µJ and the transmission 34.733 % with both criteria: they differ by 0.01 % and 0.001 %.</li>
+    <li><b>A coarse step overestimates the conversion.</b> E<sub>DUV</sub> and the transmission decrease when the step is refined:
+      −0.65 % (integral B, c 0.01 → 0.0004), −0.71 % (swc, ε<sub>abs</sub> 0.4 → 0.008), −0.50 % (swc, N<sub>z</sub> 201 → 35 001).
+      The DUV peak stays at 151.87 nm with the same shape; only its height changes.</li>
+    <li><b>ε<sub>abs</sub> sets the floor.</b> At ε<sub>abs</sub> = 0.2, refining N<sub>z</sub> beyond 20 001 no longer changes
+      E<sub>DUV</sub> (&lt; 0.005 %), 0.11 % above the finest run: the remaining error is set by ε<sub>abs</sub>, not by N<sub>z</sub>.</li>
+    <li><b>The dichotomy is adaptive.</b> From N<sub>z</sub> = 201 to 35 001 the grid is 174 times finer, but the steps taken grow only
+      by 11.5 (32 544 → 372 770) and the time by 11.7.</li>
+    <li><b>Cost.</b> The time is proportional to the number of steps for both, but a swc step costs ≈ 1.8 times an integral-B step (the
+      extra half-steps); for a given number of steps the integral B is closer to the converged value, so it reaches a given accuracy
+      faster on this case.</li>
+    <li><b>Ionization is converged at all settings.</b> The maximum of n<sub>e</sub>/n<sub>g</sub> (1.0×10<sup>−3</sup>) and its position
+      (z ≈ 2 m) depend on neither c, ε<sub>abs</sub> nor N<sub>z</sub>; the larger relative errors sit at the entrance, where the
+      fraction is negligible.</li>
+    <li><b>Higher-order modes.</b> The transmission per mode and the nonlinear phases are the same with the two criteria
+      (<a href="physics.html">Physical model</a>), although the integral B does not see how the energy is shared among the modes.</li>
+  </ul>
+  <div class="callout tip"><b class="ct">Retained setting</b><p><code>cv_type: swc</code>, <code>eps_abs: 0.2</code>,
+    <code>Nz_max: 2001</code>: E<sub>DUV</sub> only 0.38 % above the finest calculation for one ninth of its cost. The step-wise
+    convergence is used in the manuscript because it controls the modal coefficients that enter the scheme directly, and it is the
+    criterion of the ab initio coupled model (runABINITIO).</p></div>
+</section>
