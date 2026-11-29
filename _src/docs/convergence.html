@@ -1,4 +1,4 @@
-<!--meta math="1" title="Step control" htitle="Step control: <span class='g1'>integral B</span> and <span class='g1'>step-wise convergence</span>" kicker="📏 Reference" subtitle="The two criteria that choose the longitudinal step of the split-step scheme in ImperiumX, runUPPE and runABINITIO, and their convergence on the emission of a resonant dispersive wave (manuscript, Chapter 1)." -->
+<!--meta math="1" title="Step control" htitle="Step control: <span class='g1'>integral B</span> and <span class='g1'>step-wise convergence</span>" kicker="📏 Reference" subtitle="The two criteria that choose the longitudinal step of the split-step scheme in ImperiumX, runUPPE and runABINITIO, and their convergence on the emission of a resonant dispersive wave ." -->
 
 <section>
   <div class="sec-head"><span class="sec-num">01</span><h2>Integral B (<code>cv_type: intB</code>)</h2></div>
@@ -76,13 +76,13 @@ Nz_max: 2001           # recorded positions (eps_r = eps_abs / Nz)</pre>
       </table>
     </div>
   </div>
-  <figure><img src="../assets/img/manuscript/cv_summary.webp" alt="Convergence of the integral B and step-wise criteria versus the number of steps">
+  <figure><img src="../assets/img/figures/cv_summary.webp" alt="Convergence of the integral B and step-wise criteria versus the number of steps">
     <figcaption>(a) DUV energy, (b) transmission and (c) CPU time against the total number of steps, for the integral B (variation of
       c, blue) and the step-wise convergence (variation of N<sub>z</sub>, green; of ε<sub>abs</sub>, red).</figcaption></figure>
   <div class="grid2">
-    <figure><img src="../assets/img/manuscript/cv_intb_duv_ion.webp" alt="DUV spectrum and ionization fraction for the integral B criterion">
+    <figure><img src="../assets/img/figures/cv_intb_duv_ion.webp" alt="DUV spectrum and ionization fraction for the integral B criterion">
       <figcaption>Integral B, c from 0.01 to 0.0004: (a) DUV band at the output, (b) on-axis ionization fraction.</figcaption></figure>
-    <figure><img src="../assets/img/manuscript/cv_swc_duv_ion.webp" alt="DUV spectrum and ionization fraction for the step-wise criterion">
+    <figure><img src="../assets/img/figures/cv_swc_duv_ion.webp" alt="DUV spectrum and ionization fraction for the step-wise criterion">
       <figcaption>Step-wise convergence, ε<sub>abs</sub> from 0.4 to 0.008: (a) DUV band, (b) on-axis ionization fraction.</figcaption></figure>
   </div>
 </section>
@@ -110,6 +110,6 @@ Nz_max: 2001           # recorded positions (eps_r = eps_abs / Nz)</pre>
   </ul>
   <div class="callout tip"><b class="ct">Retained setting</b><p><code>cv_type: swc</code>, <code>eps_abs: 0.2</code>,
     <code>Nz_max: 2001</code>: E<sub>DUV</sub> only 0.38 % above the finest calculation for one ninth of its cost. The step-wise
-    convergence is used in the manuscript because it controls the modal coefficients that enter the scheme directly, and it is the
+    convergence is the default because it controls the modal coefficients that enter the scheme directly, and it is the
     criterion of the ab initio coupled model (runABINITIO).</p></div>
 </section>

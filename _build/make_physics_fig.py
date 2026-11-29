@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 @file    make_physics_fig.py
-@brief   Figure of the "Physical model" page (the mode and rate figures are those of the manuscript, assets/img/manuscript),
-         in the style of the manuscript figures and the fonts of the website: group-velocity dispersion beta_2, attenuation alpha and beta_ret (with the resonant dispersive-wave
+@brief   Figure of the "Physical model" page, in the fonts of the website: group-velocity dispersion beta_2, attenuation alpha and beta_ret (with the resonant dispersive-wave
              wavelength) of EH11, EH21, EH31 in 0.4 bar of helium, a = 125 um, from the Interface kernel
              (fiber_preview.json, ImperiumX functions).
 @author  Amadou DIALLO (PhD, CELIA)
@@ -28,7 +27,7 @@ fib = sys.argv[1] if len(sys.argv) > 1 else "fiber_preview.json"
 IMX_SRC = sys.argv[3] if len(sys.argv) > 3 else "../../ImperiumX/src"
 out = sys.argv[2] if len(sys.argv) > 2 else "../assets/img"
 TEXT, MUTED = "#1b1b1b", "#555555"
-MODE_COLORS = ["#0000FF", "#008000", "#FF0000"]                      # manuscript colors of the modes
+MODE_COLORS = ["#0000FF", "#008000", "#FF0000"]                      # colors of the modes
 plt.rcParams.update({"font.family": ["Noto Sans", "DejaVu Sans"], "axes.unicode_minus": False,
                      "mathtext.fontset": "dejavusans", "text.color": TEXT, "axes.labelcolor": MUTED,
                      "xtick.color": MUTED, "ytick.color": MUTED, "axes.edgecolor": MUTED})
@@ -59,7 +58,7 @@ for k, s in enumerate(series("Attenuation constant")):
 a.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: "10" + str(int(round(np.log10(v)))).translate(SUP) if v > 0 else ""))
 a.yaxis.set_minor_formatter(matplotlib.ticker.NullFormatter()); a.set_ylabel("α (1/m)"); a.set_title("attenuation", fontsize=12)
 a = axs[2]
-# beta_ret computed down to 75 nm (the kernel preview stops at 100 nm) with the formula of the manuscript,
+# beta_ret computed down to 75 nm (the kernel preview stops at 100 nm) with the formula
 # beta = w/c [(n_co^2 + 1)/2 - (u c/(a w))^2/2], n_co^2 of helium at 0.4 bar (ImperiumX Sellmeier_gas, Ermolov, valid > ~72 nm);
 # identical to the kernel curves above 100 nm (< 0.1 %)
 sys.path.insert(0, IMX_SRC); from GasMaterial_info import Sellmeier_gas

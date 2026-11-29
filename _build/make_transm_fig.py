@@ -2,8 +2,7 @@
 """
 @file    make_transm_fig.py
 @brief   Transmission of each mode and nonlinear phases per unit length of the five-mode helium run (400 uJ, 10 fs, 800 nm,
-         250 um diameter, 3 m, 0.4 bar), drawn as Fig. 2.22 of the manuscript
-         (Manuscript_ConfigsandData/Tools/chapter2_adhoc_models/plot_Ion1TransmNLPhases.py):
+         250 um diameter, 3 m, 0.4 bar):
          (a) transmission of each mode and their sum, energy on the right axis, zoom on the higher-order modes;
          (b) nonlinear phase per unit length of the Kerr effect and of the ionization (absolute value).
          Dashed line: soliton fission (z = 1.82 m). runUPPE stores IntB_Kerr and IntB_Ion in rad/mm (swc_method.cpp).

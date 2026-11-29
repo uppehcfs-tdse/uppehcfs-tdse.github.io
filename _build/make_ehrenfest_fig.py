@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 @file    make_ehrenfest_fig.py
-@brief   Ehrenfest check (manuscript Fig. 4.I.12, plot_ehrenfest_check.py): <-dV/dx - E>, d<p>/dt, d2<x>/dt2 in time and frequency,
+@brief   Ehrenfest check: <-dV/dx - E>, d<p>/dt, d2<x>/dt2 in time and frequency,
 same processing (linear detrend, np.gradient, FFT, harmonics 0-20), for one or several TDSE runs; prints agreement metrics.
 Usage: python3 make_ehrenfest_fig.py out.(png|webp) label1=file1.h5[:sx,sp] [label2=...]
          sx, sp: sign applied to the stored Position and Momentum (NewTDSE stores Momentum = -<p>, the electron current).

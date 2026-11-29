@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 @file    make_evol_fig.py
-@brief   Temporal and spectral evolution of the five-mode helium run, spatially integrated (sum of the modes), drawn as
-         Fig. 2.21 (c, d) of the manuscript: (c) I(z, t) linear, (d) S(z, lambda) 30 dB, RdBu_r, L_fis dotted (z = 1.82 m).
+@brief   Temporal and spectral evolution of the five-mode helium run, spatially integrated (sum of the modes), drawn as: (c) I(z, t) linear, (d) S(z, lambda) 30 dB, RdBu_r, L_fis dotted (z = 1.82 m).
 @author  Amadou DIALLO (PhD, CELIA)
 @supervisors Fabrice CATOIRE and Dominique DESCAMPS
 @date    2026

@@ -1,4 +1,4 @@
-<!--meta title="Physical model" kicker="📐 Reference" math="1" subtitle="The propagation equation solved by the codes, in the notation of the manuscript (Chapters 1 and 4), where the full derivations, normalizations and validations are given." -->
+<!--meta title="Physical model" kicker="📐 Reference" math="1" subtitle="The propagation equation solved by the codes." -->
 
 <section>
   <div class="sec-head"><span class="sec-num">01</span><h2>Modal unidirectional propagation equation</h2></div>
@@ -22,20 +22,20 @@
 
 <section>
   <div class="sec-head"><span class="sec-num">02</span><h2>Modes, dispersion and phase matching</h2></div>
-  <figure><img src="../assets/img/manuscript/eh_modes.webp" alt="Spatial distribution of the electric field of EH modes, l from 1 to 4 and n_r from 1 to 3">
+  <figure><img src="../assets/img/figures/eh_modes.webp" alt="Spatial distribution of the electric field of EH modes, l from 1 to 4 and n_r from 1 to 3">
     <figcaption>Electric field of hybrid EH<sub>ℓn<sub>r</sub></sub> modes (ℓ from 1 to 4, n<sub>r</sub> from 1 to 3). Black curves:
       radial profile along θ = 0; grey label: Bessel zero u<sub>ℓ−1 n<sub>r</sub></sub>, which sets the phase and loss constants;
-      cyan arrows: orientation of the transverse field (manuscript, Chapter 1).</figcaption></figure>
+      cyan arrows: orientation of the transverse field.</figcaption></figure>
   <figure><img src="../assets/img/physics_dispersion.webp" alt="Group-velocity dispersion, attenuation and beta_ret of EH11, EH21 and EH31 in 0.4 bar of helium">
     <figcaption>Group-velocity dispersion β<sub>2</sub>, attenuation α and β<sub>ret</sub> = β − β<sub>0</sub> − β<sub>1</sub>(ω − ω<sub>0</sub>)
       of EH<sub>11</sub>, EH<sub>21</sub> and EH<sub>31</sub> in a capillary of 125 µm radius filled with 0.4 bar of helium
       (Interface kernel, ImperiumX functions). The zero of β<sub>ret</sub> gives the wavelength of the resonant dispersive
       wave, λ<sub>RDW</sub> = 125 nm for EH<sub>11</sub> at 800 nm (linear dispersion only; β<sub>ret</sub> computed down to 75 nm).</figcaption></figure>
-  <figure><img src="../assets/img/manuscript/phase_matching_eh11.webp" alt="Phase-matching condition of EH11 in helium and argon">
+  <figure><img src="../assets/img/figures/phase_matching_eh11.webp" alt="Phase-matching condition of EH11 in helium and argon">
     <figcaption>Phase matching of EH<sub>11</sub> in a 250 µm-diameter, 3 m-long fiber pumped by a 10 fs pulse at 800 nm:
       (a) helium at 0.4 bar, 400 µJ; (b) argon at 0.05 bar, 126.4 µJ. Solid lines: linear dispersion only (green), and with the
       nonlinear phase of the Kerr-only (blue) and Kerr + ionization (red) simulations. Dashed lines, right axis: output spectra
-      at z = 3 m (manuscript, Chapter 2).</figcaption></figure>
+      at z = 3 m.</figcaption></figure>
 
   <div class="callout tip"><b class="ct">Gram–Schmidt orthonormalization (needed)</b>
     <p>The analytic modes sampled on the discrete transverse grid (Gauss–Legendre in \(r\), uniform in \(\theta\)) are not
@@ -66,7 +66,7 @@
   </div>
   <figure><img src="../assets/img/rates_ppt_adk_tl.webp" alt="PPT, ADK and ADK-type ionization rates of helium, argon, neon and krypton at 800 nm">
     <figcaption>Cycle-averaged ionization rates at 800 nm up to 10<sup>15</sup> W/cm<sup>2</sup> for (a) helium, (b) argon, (c) neon and
-      (d) krypton, as in Fig. 1.12 of the manuscript: PPT (blue), Bergé <i>et al.</i>, Rep. Prog. Phys. 70, 1633 (2007), eq. (B14) with
+      (d) krypton: PPT (blue), Bergé <i>et al.</i>, Rep. Prog. Phys. 70, 1633 (2007), eq. (B14) with
       |C<sub>n*l*</sub>|² and f(l, m) of eq. (B15), averaged over m; ADK (red), the cycle-averaged ADK rate as in Luna (Travers group),
       \(\sqrt{3F/\pi F_0}\,\omega_p |C_{n^*}|^2 (4\omega_p/\omega_t)^{2n^*-1} e^{-4\omega_p/3\omega_t}\),
       \(|C_{n^*}|^2=2^{2n^*}/[n^*\Gamma(n^*+1)\Gamma(n^*)]\);
@@ -77,13 +77,12 @@
     <figcaption>Temporal (c) and spectral (d, 30 dB) evolution, spatially integrated, of a 400 µJ, 10 fs pulse at 800 nm in a
       250 µm-diameter, 3 m-long capillary filled with 0.4 bar of helium, PPT ionization (five EH<sub>1m</sub> modes, runUPPE).
       The pulse self-compresses, then the soliton fissions (green dotted line, L<sub>fis</sub> = 1.82 m) and emits the resonant
-      dispersive wave near 150 nm. Drawn as Fig. 2.21 (c, d) of the manuscript.</figcaption></figure>
+      dispersive wave near 150 nm.</figcaption></figure>
   <figure><img src="../assets/img/transm_nlphases.webp" alt="Transmission of each mode and nonlinear phases per unit length along the fiber">
     <figcaption>(a) Transmission of each mode, with the energy on the right axis and a zoom on the higher-order modes in the inset,
       and (b) nonlinear phases per unit length of the Kerr effect (blue) and of the ionization (red, absolute value), for a 400 µJ,
       10 fs pulse at 800 nm in a 250 µm-diameter, 3 m-long capillary filled with 0.4 bar of helium (five EH<sub>1m</sub> modes,
-      (n<sub>r</sub>, n<sub>θ</sub>, n<sub>t</sub>) = (15, 2, 2048), runUPPE). Green dashed line: soliton fission, z = 1.82 m.
-      Drawn as Fig. 2.22 of the manuscript.</figcaption></figure>
+      (n<sub>r</sub>, n<sub>θ</sub>, n<sub>t</sub>) = (15, 2, 2048), runUPPE). Green dashed line: soliton fission, z = 1.82 m.</figcaption></figure>
   <p>The linear response of the gas, \(\chi^{(1)}(\omega)\), enters through \(n_{co}^2 = 1+\chi^{(1)}\) in \(\gamma_n\), from the
     refractive index of the gas (Sellmeier formula).</p>
 </section>

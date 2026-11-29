@@ -17,8 +17,7 @@ a.visititems(visit)</pre>
 
 <section>
   <div class="sec-head"><span class="sec-num">02</span><h2>Ehrenfest theorem</h2></div>
-  <p>The three forms of the source term must agree: d²⟨x⟩/dt² = d⟨p⟩/dt = ⟨−∇V − E⟩. On the reference configuration of the
-    manuscript (argon, Gaussian pulse, E<sub>0</sub> = 0.025 a.u.; input and figure in
+  <p>The three forms of the source term must agree: d²⟨x⟩/dt² = d⟨p⟩/dt = ⟨−∇V − E⟩. On the reference configuration (argon, Gaussian pulse, E<sub>0</sub> = 0.025 a.u.; input and figure in
     <a href="newtdse.html">NewTDSE → Example: Ehrenfest check</a>), the current code gives 6–7·10⁻⁴ with Numerov (ε<sub>abs</sub> = 10⁻³)
     and about 10⁻² with FE-DVR; a few % is usual on the coarse grid of the coupled code. A change that breaks the propagation,
     the expectation values or the potential shows up here first. <code>Momentum</code> is stored as −⟨p⟩ (the electron current).</p>

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 @file    make_tdse_example_fig.py
-@brief   TDSE example of the website and of NewTDSE/Readme_userOnly.md (manuscript Fig. 4.I.7 and the DVR / Numerov comparison):
+@brief   TDSE example of the website and of NewTDSE/Readme_userOnly.md (FE-DVR, ECS and Numerov comparison):
          argon (soft-core), Gaussian pulse at 800 nm (omega0 = 0.057 a.u., 4 cycles FWHM, 38-cycle window), E0 = 0.005 a.u.,
          dt = 1.0227 a.u. Runs: FE-DVR Lanczos in Dirichlet boxes x_max = 1500, 1000, 400 a.u.; FE-DVR with exterior complex
          scaling (theta = 0.3 rad) for (x_max, x_ECS) = (800, 300), (1500, 1200), (1000, 950) a.u.; Numerov split-step

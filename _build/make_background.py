@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
 @file    make_background.py
-@brief   Landing image of the website, drawn in the style of the manuscript figures, with a transparent background so
+@brief   Landing image of the website, with a transparent background so
          that the warm backdrop of the page (same as the author's website) shows through:
          - a helium-filled hollow-core capillary of 3 m in 3D (glossy glass, core coloured along z, helium atoms, input and output
            beams with their wave packets), with the input and output spectra of the run and the self-compressed field ionizing helium
-           (N = 3, as Fig. 2.1 "soliton maps", RdBu_r), helium atoms;
+           (N = 3, RdBu_r), helium atoms;
          - spectrum S(z, lambda) of the soliton run (sech pulse, no third harmonic, EH11, nr 8, ntheta 2, nt 2048) (RdBu_r, 30 dB) with
            the resonant dispersive wave;
          - capillary modes EH, EH^{pi/2}, TE, TM, HE, HE^{pi/2}, one line per Bessel order, each ending with its OAM mode
@@ -20,7 +20,7 @@
 
 Usage: python3 make_background.py <data_*.h5 of runUPPE or ImperiumX> <NewTDSE tdse_*.h5> [out.webp] [tiles dir]
        used for the site: the five-mode helium run of the benchmarks (EH11..EH15, nr 15, ntheta 2, nt 2048) and the TDSE
-       TDSE example of the manuscript, Fig. 4.I.7 (argon, soft-core, Gaussian pulse at 800 nm, E0 = 0.005 a.u., Numerov, x_max 1500)
+       TDSE example (argon, soft-core, Gaussian pulse at 800 nm, E0 = 0.005 a.u., Numerov, x_max 1500)
        tiles: mode tiles of make_mode_tiles.py (default tiles/).
 """
 import sys, json
@@ -41,7 +41,7 @@ out = sys.argv[3] if len(sys.argv) > 3 else "../assets/img/hero.webp"
 W, H, DPI = 2560, 1440, 100
 TEXT, MUTED, OLIVE, GOLD = "#1b1b1b", "#555555", "#2563eb", "#0ea5e9"     # palette of the website (monochrome + blue)
 GOLD_UI, OLIVE_UI = "#0ea5e9", "#4f46e5"                                  # ad hoc: sky, ab initio: indigo (accents of the website)
-MODE_COLORS = ["#0000FF", "#008000", "#FF0000"]                           # manuscript colors of the modes
+MODE_COLORS = ["#0000FF", "#008000", "#FF0000"]                           # colors of the modes
 plt.rcParams["font.family"] = ["Noto Sans", "DejaVu Sans"]                 # fonts of the author's website (Noto Sans, Ubuntu)
 plt.rcParams["mathtext.fontset"] = "dejavusans"
 plt.rcParams["axes.unicode_minus"] = False
@@ -61,7 +61,7 @@ with h5py.File(imx) as f:
 c0 = 299792458.0
 S = (np.abs(np.fft.fftshift(np.fft.fft(U, axis=-1), axes=-1)) ** 2).sum(axis=1)
 om = 2 * np.pi * (c0 / lam0 + np.fft.fftshift(np.fft.fftfreq(S.shape[1], dt)))      # omega = omega0 + domega
-lam = np.linspace(100e-9, 1200e-9, 1000)                               # range of Fig. 2.21 of the manuscript
+lam = np.linspace(100e-9, 1200e-9, 1000)
 S_l = np.array([np.interp(2 * np.pi * c0 / lam, om, row, left=0, right=0) for row in S]) / lam ** 2   # per wavelength
 S_dB = np.clip(10 * np.log10(S_l / S_l.max() + 1e-30), -30, 0)
 
@@ -129,7 +129,7 @@ def wl_rgb(nm):                                                       # colour o
                      np.interp(nm, kx, [.8, 1, 1, 0, 0, 0, 0])], -1)
 T = ax_at(0, 0, 1, .5); T.set_xlim(0, W); T.set_ylim(0, .5 * H)      # pixel coordinates of the lower half
 px_ = lambda x, y: np.array([x * W, y * H])
-# screen (parallelogram turned towards the beam) with the two maps of Fig. 2.21 (c, d) of the manuscript: temporal intensity
+# screen (parallelogram turned towards the beam) with two maps: temporal intensity
 # I(z, t) (linear) and spectrum S(z, lambda) (30 dB), both spatially integrated (sum of the modes), L_fis dotted
 BL, BR, TL = px_(.238, .062), px_(.49, .095), px_(.238, .27); TR = BR + TL - BL
 scr = Affine2D(np.array([[BR[0] - BL[0], TL[0] - BL[0], BL[0]], [BR[1] - BL[1], TL[1] - BL[1], BL[1]], [0, 0, 1]])) + T.transData
@@ -153,7 +153,7 @@ T.text(*(P(U1 / 2, 0) - (0, 40)), "time (fs)", color=MUTED, fontsize=10, ha="cen
 for wl_ in (200, 600, 1000):                                          # wavelength ticks
     T.text(*(P(U2 + (wl_ - 100) / 1100 * (1 - U2), 0) - (0, 18)), f"{wl_}", color=MUTED, fontsize=9.5, ha="center", va="top", rotation=rot_)
 T.text(*(P((U2 + 1) / 2, 0) - (0, 40)), "wavelength (nm)", color=MUTED, fontsize=10, ha="center", va="top", rotation=rot_)
-fz = Z_FISSION / 3                                                    # soliton fission, green dotted line of the manuscript
+fz = Z_FISSION / 3                                                    # soliton fission, green dotted line
 for u0, u1, um in ((0, U1, .34), (U2, 1, U2 + .6 * (1 - U2))):
     q0, q1 = P(u0, fz), P(u1, fz); T.plot([q0[0], q1[0]], [q0[1], q1[1]], color="#7CFC00", ls=":", lw=2, zorder=1.45)
     qm = P(um, fz); T.text(qm[0], qm[1] + 5, r"$L_{fis}$", color="#1e1b4b", fontsize=12, ha="center", va="bottom", rotation=rot_, zorder=1.5)
@@ -218,7 +218,7 @@ ao.annotate("", xy=(lam_dw - 45, 1.0), xytext=(lam_dw + 45, 1.0), arrowprops=dic
 ao.text(lam_dw + 55, 1.0, f"tunable VUV pulses (λ_DW = {lam_dw:.0f} nm)", color="#4338ca", fontsize=10.5, va="center")
 ao.text(560, .62, "multi-octave supercontinuum", color=TEXT, fontsize=11, ha="center")
 # resonant dispersive wave at the soliton fission (z = 1.82 m): spectrally filtered between 100 and 200 nm, spatially integrated
-# temporal intensity of each EH1m mode and their sum, FWHM from the data (as Fig. 2.25 of the manuscript)
+# temporal intensity of each EH1m mode and their sum, FWHM from the data
 izc = int(np.argmin(np.abs(ZGRID - Z_FISSION))); zc = ZGRID[izc]; nt_ = U.shape[-1]; tt_ = (np.arange(nt_) - nt_ // 2) * dt
 om_ = 2 * np.pi * (c0 / lam0 + np.fft.fftfreq(nt_, dt)); lam_ = 2 * np.pi * c0 / np.where(om_ > 0, om_, np.inf)
 band = (lam_ > 100e-9) & (lam_ < 200e-9)
@@ -237,7 +237,7 @@ a.annotate("", xy=(tl, .5), xytext=(tr, .5), arrowprops=dict(arrowstyle="<->", c
 a.text(tr + .6, .5, f"{fwhm:.1f} fs", color="#DD2200", fontsize=10.5, fontweight="bold", va="center")
 fig.text(.505, .318, f"dispersive wave (100–200 nm) at the fission, z = {zc:.2f} m\nsum and EH₁₁ … EH₁₅, spatially integrated",
          color=TEXT, fontsize=10, ha="left", va="bottom")
-# transmission of each mode and nonlinear phases per unit length (as Fig. 2.22 of the manuscript), fission dashed
+# transmission of each mode and nonlinear phases per unit length, fission dashed
 with h5py.File(imx) as f:
     EMODE = np.asarray(f["UPPE_outputs/Emode"]); E_IN = float(f["UPPE_inputs/energy"][()])
     PK_, PI_ = np.asarray(f["UPPE_outputs/IntB_Kerr"]), np.abs(np.asarray(f["UPPE_outputs/IntB_Ion"]))
@@ -247,7 +247,7 @@ a.plot(ZGRID, 100 * EMODE.sum(1) / E_IN, color="black", lw=1.6)
 for i, (m, col) in enumerate(zip(act, ["#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd"])):
     a.plot(ZGRID, 100 * EMODE[:, m] / E_IN, color=col, lw=1.1)
 a.axvline(Z_FISSION, color="green", ls="--", lw=.9); a.set_ylim(0, 105); a.set_xlim(0, 3)
-from mpl_toolkits.axes_grid1.inset_locator import mark_inset           # zoom on the higher-order modes (as the manuscript inset)
+from mpl_toolkits.axes_grid1.inset_locator import mark_inset           # zoom on the higher-order modes
 zi_ = a.inset_axes([.05, .06, .62, .66]); zi_.patch.set_alpha(.85); zi_.patch.set_facecolor("white")
 for i, (m, col) in enumerate(zip(act[1:], ["#ff7f0e", "#2ca02c", "#d62728", "#9467bd"])):
     zi_.plot(ZGRID, 100 * EMODE[:, m] / E_IN, color=col, lw=.9)
@@ -277,7 +277,7 @@ badge(.105, .93, "AD HOC  ·  ImperiumX & runUPPE", GOLD_UI, "Kerr · third harm
 badge(.895, .93, "AB INITIO  ·  UPPE_TDSE", OLIVE_UI, "one TDSE per transverse cell · MPI")
 
 # ---------------------------------------------------------------- 4. capillary modes and their OAM combinations, ad hoc side
-# Tiles drawn by make_mode_tiles.py in the style of the manuscript (EH_modes.png, OAM_modes.png), from FiberModes.Modes.
+# Tiles drawn by make_mode_tiles.py, from FiberModes.Modes.
 # One line per Bessel order: EH11 -> OAM01, EH12 -> OAM02, ... | EH21, EH21^{pi/2}, TE01, TM01 -> OAM11, ... |
 # EH31, EH31^{pi/2}, HE31, HE31^{pi/2} -> OAM21, ...
 TILES = sys.argv[4] if len(sys.argv) > 4 else "tiles"

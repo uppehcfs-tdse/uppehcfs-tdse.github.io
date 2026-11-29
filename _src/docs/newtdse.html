@@ -8,8 +8,7 @@
   <div class="sec-head"><span class="sec-num">01</span><h2>Two solvers</h2></div>
   <div class="grid2">
     <div class="card glass"><span class="num">production</span><h3 style="margin-top:10px">Numerov</h3>
-      <p>Uniform grid, split-step Crank–Nicolson propagator (tridiagonal products and solves, unitary). Used in all the
-        coupled runs of the manuscript. About a second for 29 000 time steps on 2000 points.</p></div>
+      <p>Uniform grid, split-step Crank–Nicolson propagator (tridiagonal products and solves, unitary). Used by default in the coupled runs. About a second for 29 000 time steps on 2000 points.</p></div>
     <div class="card glass"><span class="num">reference</span><h3 style="margin-top:10px">FE-DVR</h3>
       <p>Finite elements with Gauss–Lobatto points, optional exterior complex scaling, short-iterative Lanczos
         propagator. Ground state by full diagonalization (cached per process in the coupled code).</p></div>
@@ -79,7 +78,7 @@ output_file: "tdse_hhg_1e14.h5"</pre>
   <p>The three forms of the source term must agree, since \(d\langle x\rangle/dt=\langle p\rangle\) and
     \(d\langle p\rangle/dt=-\langle\partial_xV+E\rangle\), hence
     \(d^2\langle x\rangle/dt^2=-\langle\partial_xV+E\rangle\). This checks the propagation, the expectation values and the
-    discretized potential at once. Reference configuration of the manuscript: argon (soft-core), Gaussian pulse at 800 nm
+    discretized potential at once. Reference configuration: argon (soft-core), Gaussian pulse at 800 nm
     (\(\omega_0=0.0568\) a.u.) of 4 cycles FWHM in a 37-cycle window, \(E_0=0.025\) a.u. (2.2×10<sup>13</sup> W/cm<sup>2</sup>),
     production solver (split-step Crank–Nicolson on the Numerov grid, N<sub>x</sub> = 1601, x ∈ [−400, 400] a.u.,
     step-wise control \(\varepsilon_{abs}=10^{-3}\)): 12 s on one core.</p>
@@ -121,20 +120,19 @@ output_file: "ehrenfest_numerov.h5"</pre>
       frequency (right) domains: the three curves superimpose over the whole spectrum.</figcaption></figure>
   <table>
     <tr><th>Run (same pulse)</th><th class="num-cell">d⟨p⟩/dt vs ⟨−∂ₓV−E⟩<br>time · spectrum (H 1–20)</th><th class="num-cell">d²⟨x⟩/dt² vs ⟨−∂ₓV−E⟩<br>time · spectrum</th></tr>
-    <tr><td>FE-DVR Lanczos, dt = 1.95×10<sup>−3</sup> a.u. (2.1×10<sup>6</sup> steps), code of the manuscript figure</td><td class="num-cell">4.1 % · 4.2 %</td><td class="num-cell">1.1 % · 0.9 %</td></tr>
+    <tr><td>FE-DVR Lanczos, dt = 1.95×10<sup>−3</sup> a.u. (2.1×10<sup>6</sup> steps), earlier version of the code</td><td class="num-cell">4.1 % · 4.2 %</td><td class="num-cell">1.1 % · 0.9 %</td></tr>
     <tr><td>FE-DVR Lanczos, same input, current code (717 s, 4 threads)</td><td class="num-cell">1.2 % · 1.5 %</td><td class="num-cell">1.1 % · 0.9 %</td></tr>
     <tr class="hl"><td>Numerov split-step CN, ε<sub>abs</sub> = 10<sup>−3</sup>, current code (12 s, 1 thread)</td><td class="num-cell">0.07 % · 0.07 %</td><td class="num-cell">0.06 % · 0.05 %</td></tr>
   </table>
-  <p class="foot">Relative L<sub>2</sub> differences after a linear detrend, derivatives by finite differences (as in the manuscript
-    script). Output convention: <code>Position</code> = ⟨x⟩, <code>Sourceterm</code> = ⟨−∂ₓV − E⟩ and <code>Momentum</code> = −⟨p⟩
-    (the electron current), so that d⟨x⟩/dt = −<code>Momentum</code>. Files written by the code of the manuscript figure stored −⟨x⟩
+  <p class="foot">Relative L<sub>2</sub> differences after a linear detrend, derivatives by finite differences. Output convention: <code>Position</code> = ⟨x⟩, <code>Sourceterm</code> = ⟨−∂ₓV − E⟩ and <code>Momentum</code> = −⟨p⟩
+    (the electron current), so that d⟨x⟩/dt = −<code>Momentum</code>. Files written by earlier versions of the code stored −⟨x⟩
     in <code>Position</code>. With the FE-DVR solver, <code>TISEmethod: "IRAMarpack"</code> currently stops before the propagation
     (ARPACK called with nev = −1); <code>"diagonalization"</code> works.</p>
 </section>
 
 <section>
   <div class="sec-head"><span class="sec-num">06</span><h2>Example: FE-DVR, Numerov and exterior complex scaling</h2></div>
-  <p>Example of the manuscript (Fig. 4.I.7): argon (soft-core), Gaussian pulse at 800 nm (\(\omega_0=0.057\) a.u., 4 cycles FWHM in a
+  <p>Argon (soft-core), Gaussian pulse at 800 nm (\(\omega_0=0.057\) a.u., 4 cycles FWHM in a
     38-cycle window), \(E_0=0.005\) a.u. (8.8×10<sup>11</sup> W/cm<sup>2</sup>), 4096 steps of 1.0227 a.u. Seven runs:</p>
   <table>
     <tr><th>Run</th><th>Grid</th><th class="num-cell">Time</th></tr>
@@ -178,7 +176,7 @@ output_file: "box_xmax800_ecs300.h5"</pre>
   <figure><img src="../assets/img/tdse_dipoles.webp" alt="Dipole and dipole spectrum for FE-DVR, ECS and Numerov">
     <figcaption>Dipole ⟨x⟩(t) and spectrum of d²⟨x⟩/dt²: the four runs superimpose (harmonics 1 to 11); at this intensity the
       response is that of the bound electron, and the 400 a.u. box only departs above H ≈ 11.5, where the reflected flux contributes.</figcaption></figure>
-  <div class="callout note"><b class="ct">Same results as the manuscript</b><p>The six FE-DVR runs reproduce the files of Fig. 4.I.7
+  <div class="callout note"><b class="ct">Same results as the earlier version of the code</b><p>The six FE-DVR runs reproduce the files of the earlier version
     (|ψ|² in the core to 10<sup>−11</sup>, the whole inner region to round-off) and the Numerov run reproduces its file (ψ to
     4×10<sup>−12</sup>).</p></div>
   <div class="callout warn"><b class="ct">Acceleration form on coarse FE-DVR grids</b><p>On these grids (elements of 2.5 a.u.)

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 @file    make_mode_tiles.py
-@brief   Mode tiles of the landing image, drawn in the style of the manuscript figures (EH_modes.png, OAM_modes.png):
+@brief   Mode tiles of the landing image:
          polar maps of one field component (blue-white-red, -1 to 1), Bessel zero in a grey label, radial profile along
          theta = 0 (black), field lines (cyan streamlines), and for the OAM modes the amplitude |O_x| with the phase in a polar
          inset (jet, 0 to 2 pi). The fields, Bessel zeros, labels and streamlines come from FiberModes.Modes of ImperiumX
@@ -50,7 +50,7 @@ def polar_axes(title, u, bold=False):
     return fig, ax
 
 def radial_slice(ax, F):
-    """Profile along theta = 0 (r > 0) and theta = pi (r < 0), black, over the map (as in the manuscript)."""
+    """Profile along theta = 0 (r > 0) and theta = pi (r < 0), black, over the map."""
     r = grid.R2[:, 0] * 1e6; s = ax.inset_axes([0, 0, 1, 1], transform=ax.transAxes, zorder=10)
     pos, neg = F[:, 0], F[:, grid.ntheta // 2][::-1]
     if np.abs(pos.max()) <= 1e-16: neg = 0 * neg

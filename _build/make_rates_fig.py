@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 @file    make_rates_fig.py
-@brief   Ionization rates of the "Physical model" page, drawn as Fig. 1.12 of the manuscript
-         (Manuscript_ConfigsandData/Tools/chapter1_formulation/plot_ionization_gases.py, whose rate functions are used):
+@brief   Ionization rates of the "Physical model" page, with the rate functions of plot_ionization_gases.py:
          He, Ar, Ne and Kr at 800 nm, cycle-averaged PPT (blue), ADK (red) and ADK-type, Tong-Lin corrected (green),
          with the channel closures (dashed). ADK is the gamma -> 0 limit of the PPT rate (same C_{n*l*}, f_lm and m-average); ADK-type follows Berge et al.
          (2007), eq. (B16): Tong-Lin C_l in the tunnel limit, same m-average, times exp(-alpha (Z^2/Ip)(F/kappa^3)).
@@ -11,7 +10,7 @@
 @date    2026
 @copyright Copyright (c) 2026 Amadou DIALLO and Fabrice CATOIRE, CELIA (CEntre Lasers Intenses et Applications). All rights reserved.
 
-Usage: python3 make_rates_fig.py <Manuscript_ConfigsandData/Tools/chapter1_formulation> [out.webp]
+Usage: python3 make_rates_fig.py <folder of plot_ionization_gases.py> [out.webp]
        (about one minute: PPT sums on 1001 intensities x 4 gases)
 """
 import sys, os, io
@@ -25,7 +24,7 @@ from PIL import Image
 tools = os.path.abspath(sys.argv[1])
 out = sys.argv[2] if len(sys.argv) > 2 else "../assets/img/rates_ppt_adk_tl.webp"
 sys.path.insert(0, tools)
-cwd = os.getcwd(); os.chdir(tools)                     # the manuscript script resolves its paths from its folder
+cwd = os.getcwd(); os.chdir(tools)                     # the rate script resolves its paths from its folder
 import plot_ionization_gases as M
 os.chdir(cwd)
 from Ionization_toolkits import Closure_channel
@@ -36,7 +35,7 @@ from GasMaterial_info import Ion_potential
 from Ionization_toolkits import au_time
 
 def adk_rate(gas, intensity):
-    """Cycle-averaged ADK rate, the gamma -> 0 (tunnelling) limit of the PPT rate of the manuscript script: same
+    """Cycle-averaged ADK rate, the gamma -> 0 (tunnelling) limit of the PPT rate of plot_ionization_gases.py: same
     C^2 = 2^(2n*)/(n* Gamma(2n*)), same f_lm, averaged over m = -l..l (atomic units):
     W = 1/(2l+1) sum_m C^2 f_lm/|m|! Ip (2 kappa^3/F)^(2n* - |m| - 1) sqrt(3F/(pi kappa^3)) exp(-2 kappa^3/(3F))."""
     l = M.ORBITAL_L[gas]; Ip = Ion_potential(gas, 1, "au"); kappa = np.sqrt(2 * Ip); ns = 1 / kappa
@@ -69,7 +68,7 @@ fig, axes = plt.subplots(2, 2, figsize=(12, 26 / 3))
 for ax, gas, letter in zip(axes.ravel(), M.GASES, "abcd"):
     ppt = M.ppt_rate(gas, intensity) * 1e-15           # fs^-1
     intensity = np.asarray(intensity); adk = L.adk_rate(gas, L.field_from_intensity(intensity)) * 1e-15   # ADK of Luna (cycle-averaged)
-    tl = M.tong_lin_rate(gas, intensity) * 1e-15                 # ADK-type of the manuscript script (Fig. 1.12)
+    tl = M.tong_lin_rate(gas, intensity) * 1e-15                 # ADK-type (Tong-Lin) of plot_ionization_gases.py
     print(f"{gas}: PPT {ppt[-1]:.4g}, ADK {adk[-1]:.4g}, ADK-type {tl[-1]:.4g} fs^-1 at {x[-1]:.2f}e15 W/cm^2")
     ax.plot(x, ppt, color="blue", lw=3, label="PPT", zorder=3)
     ax.plot(x, adk, color="red", lw=1.6, label="ADK", zorder=3)
