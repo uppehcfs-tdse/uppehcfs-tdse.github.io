@@ -111,13 +111,12 @@
   </div>
   <figure><img src="../assets/img/rates_ppt_adk_tl.webp" alt="PPT, ADK and ADK-type ionization rates of helium, argon, neon and krypton at 800 nm">
     <figcaption>Cycle-averaged ionization rates at 800 nm up to 10<sup>15</sup> W/cm<sup>2</sup> for (a) helium, (b) argon, (c) neon and
-      (d) krypton, computed with the PPT and ADK rates of Luna (Travers group) ported to Python: PPT (blue) is Bergé <i>et al.</i>,
-      Rep. Prog. Phys. 70, 1633 (2007), eq. (B14) with |C<sub>n*l*</sub>|² and f(l, m) of eq. (B15), summed over m with an occupancy
-      of 2 (as in Luna, without the Stark shift of the ground state); ADK (red) is the cycle-averaged ADK rate of Luna,
-      \(\sqrt{3F/\pi F_0}\,\omega_p |C_{n^*}|^2 (4\omega_p/\omega_t)^{2n^*-1} e^{-4\omega_p/3\omega_t}\); ADK-type (green) uses the
-      Tong–Lin coefficients C<sub>l</sub> in the tunnel limit of (B14) (eq. (B16)), with the same sum over m and occupancy, times the
-      Tong–Lin barrier-suppression factor. Dashed lines: channel closures.
-      Layout of Fig. 1.12 of the manuscript.</figcaption></figure>
+      (d) krypton, with the rates of the code used for the simulations: PPT (blue), Bergé <i>et al.</i>, Rep. Prog. Phys. 70, 1633 (2007),
+      eq. (B14), for the outer electron as an s state (m = 0) with |C<sub>n*l*</sub>|² of eq. (B15a); ADK (red), its tunnel limit
+      (γ → 0) with the same coefficient, \(\sqrt{6/\pi}\,|C_{n^*l^*}|^2 U_i (2E_0/E_p)^{2n^*-3/2} e^{-2E_0/3E_p}\), \(E_0=(2U_i)^{3/2}\);
+      ADK-type (green), the Tong–Lin rate with its barrier-suppression factor, cycle-averaged, with the same s-state convention.
+      PPT converges onto ADK when γ → 0; at 800 nm (γ ≈ 0.4 at 10<sup>15</sup> W/cm<sup>2</sup>) the two agree within a few per cent at high
+      intensity, where PPT keeps the multiphoton structure. Dashed lines: channel closures. Layout of Fig. 1.12 of the manuscript.</figcaption></figure>
   <figure><img src="../assets/img/evolution_t_lambda.webp" alt="Temporal and spectral evolution along the fiber, spatially integrated">
     <figcaption>Temporal (c) and spectral (d, 30 dB) evolution, spatially integrated, of a 400 µJ, 10 fs pulse at 800 nm in a
       250 µm-diameter, 3 m-long capillary filled with 0.4 bar of helium, PPT ionization (five EH<sub>1m</sub> modes, runUPPE).
