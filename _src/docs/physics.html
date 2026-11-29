@@ -65,17 +65,13 @@
         change the phase of the pulse, and the energy taken by each ionization event is removed from the field.</p></div>
   </div>
   <figure><img src="../assets/img/rates_ppt_adk_tl.webp" alt="PPT, ADK and ADK-type ionization rates of helium, argon, neon and krypton at 800 nm">
-    <figcaption>Cycle-averaged ionization rates at 800 nm up to 10<sup>15</sup> W/cm<sup>2</sup>: PPT (blue), ADK (red) and
-      ADK-type with the Tong–Lin barrier-suppression correction (green), for (a) helium, (b) argon, (c) neon and (d) krypton.
-      Dashed lines: channel closures of the PPT rate. Following Bergé et al., Rep. Prog. Phys. 70, 1633 (2007): PPT is their eq. (B14) with the coefficients
-      |C<sub>n*l*</sub>|² and f(l, m) of eq. (B15), averaged over m; ADK is its tunnelling limit (γ → 0) with the same coefficients,
-      \(W_{ADK}=\sqrt{6/\pi}\,|C_{n^*l^*}|^2 f(l,m)\,U_i\,(2E_0/E_p)^{2n^*-|m|-3/2}\,e^{-2E_0/3E_p}\), \(E_0=(2U_i)^{3/2}\), averaged over m:
-      the PPT rate converges onto it when γ → 0 (PPT/ADK = 1.000 for helium and 0.995 for argon at 12.8 µm, 10<sup>15</sup> W/cm<sup>2</sup>).
-      At 800 nm (γ ≈ 0.4 at 10<sup>15</sup> W/cm<sup>2</sup>) PPT keeps the multiphoton channels at low intensity and stays within a few
-      per cent of ADK at high intensity; ADK-type uses the substitution
-      of eq. (B16), the Tong–Lin coefficient C<sub>l</sub> in place of |C<sub>n*l*</sub>|, with the same average over m, times the
-      Tong–Lin barrier-suppression factor. Drawn as Fig. 1.12 of the manuscript, with the
-      same rate functions.</figcaption></figure>
+    <figcaption>Cycle-averaged ionization rates at 800 nm up to 10<sup>15</sup> W/cm<sup>2</sup> for (a) helium, (b) argon, (c) neon and
+      (d) krypton, computed with the PPT and ADK rates of Luna (Travers group) ported to Python: PPT (blue) is Bergé <i>et al.</i>,
+      Rep. Prog. Phys. 70, 1633 (2007), eq. (B14) with |C<sub>n*l*</sub>|² and f(l, m) of eq. (B15), summed over m with an occupancy
+      of 2 and the Stark shift of the ground state (He, Ne, Ar); ADK (red) is the cycle-averaged ADK rate of Luna,
+      \(\sqrt{3F/\pi F_0}\,\omega_p |C_{n^*}|^2 (4\omega_p/\omega_t)^{2n^*-1} e^{-4\omega_p/3\omega_t}\); ADK-type (green) uses the
+      Tong–Lin coefficients C<sub>l</sub> in the tunnel limit of (B14) (eq. (B16)), with the same sum over m and occupancy, times the
+      Tong–Lin barrier-suppression factor. Dashed lines: channel closures. Layout of Fig. 1.12 of the manuscript.</figcaption></figure>
   <figure><img src="../assets/img/evolution_t_lambda.webp" alt="Temporal and spectral evolution along the fiber, spatially integrated">
     <figcaption>Temporal (c) and spectral (d, 30 dB) evolution, spatially integrated, of a 400 µJ, 10 fs pulse at 800 nm in a
       250 µm-diameter, 3 m-long capillary filled with 0.4 bar of helium, PPT ionization (five EH<sub>1m</sub> modes, runUPPE).
