@@ -21,6 +21,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from PIL import Image
 import luna_ionisation as L
+import user_ppt_adk as U                                # PPT and ADK of the author's class (m = 0), for comparison
 
 tools = os.path.abspath(sys.argv[1]); out = sys.argv[2] if len(sys.argv) > 2 else "../assets/img/rates_ppt_adk_tl.webp"
 sys.path.insert(0, tools); cwd = os.getcwd(); os.chdir(tools)
@@ -47,17 +48,20 @@ for ax, gas, letter in zip(axes.ravel(), M.GASES, "abcd"):
     ppt = L.ppt_rate(gas, E, lam0=M.LAMBDA0) * 1e-15; adk = L.adk_rate(gas, E) * 1e-15; tl = adk_type_rate(gas, E) * 1e-15
     print(f"{gas}: PPT {ppt[-1]:.4g}, ADK {adk[-1]:.4g}, ADK-type {tl[-1]:.4g} fs^-1 at {x[-1]:.2f}e15 W/cm^2 | ADK/PPT at 0.3, 0.6, 1.0e15:",
           [round(float(np.interp(v, x, adk / ppt)), 3) for v in (0.3, 0.6, 1.0)])
-    ax.plot(x, ppt, color="blue", lw=3, label="PPT", zorder=3)
-    ax.plot(x, adk, color="red", lw=1.6, label="ADK", zorder=3)
+    ax.plot(x, ppt, color="blue", lw=3, label="PPT (Luna)", zorder=3)
+    ax.plot(x, adk, color="red", lw=1.6, label="ADK (Luna)", zorder=3)
     ax.plot(x, tl, color="green", lw=1.6, label="ADK-type (TL)", zorder=3)
+    R = U.Rates(L.ionisation_potential(gas) / L.au_energy, L.quantum_numbers(gas)[1])
+    ax.plot(x, R.PPT(E) * 1e-15, color="#5b8cff", lw=2, ls="--", label="PPT, Bergé (B14), m = 0", zorder=4)
+    ax.plot(x, R.ADK(E) * 1e-15, color="#ff8a65", lw=1.6, ls="--", label="ADK, tunnel limit of (B14), m = 0", zorder=4)
     cl = Closure_channel(gas, M.LAMBDA0, M.N_CHANNELS) * 1e-4 * 1e-15
     for k, xc in enumerate(cl[(cl > 0) & (cl < x[-1])]):
         ax.axvline(xc, color="black", ls="--", lw=.6, zorder=1, label="Closure chan." if k == 0 else None)
-    ax.set_xlim(0, 1.05 * x[-1]); ax.set_ylim(0, 1.05 * max(ppt.max(), adk.max(), tl.max()))
+    ax.set_xlim(0, 1.05 * x[-1]); ax.set_ylim(0, 1.05 * max(ppt.max(), adk.max(), tl.max(), R.PPT(E[-1:])[0] * 1e-15, R.ADK(E[-1:])[0] * 1e-15))
     ax.set_xlabel(r"Intensity [$10^{15}$ W/cm$^2$]"); ax.set_ylabel(r"Ionization rate W [fs$^{-1}$]")
     ax.set_title(f"Ionization rate of {gas} at {M.LAMBDA0 * 1e9:.0f} nm", fontweight="bold")
-    ax.legend(loc="upper left", framealpha=.9)
-    ax.text(.03, .5, f"({letter})", transform=ax.transAxes, fontsize=21, fontweight="bold", ha="left", va="center", zorder=6)
+    ax.legend(loc="upper left", framealpha=.9, fontsize=10)
+    ax.text(.03, .4, f"({letter})", transform=ax.transAxes, fontsize=21, fontweight="bold", ha="left", va="center", zorder=6)
 fig.tight_layout()
 buf = io.BytesIO(); fig.savefig(buf, dpi=150); plt.close(fig)
 Image.open(buf).convert("RGB").save(out, "WEBP", quality=90, method=6); print("written", out)
