@@ -19,6 +19,7 @@ import numpy as np
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import luna_ionisation as L
 from PIL import Image
 
 tools = os.path.abspath(sys.argv[1])
@@ -67,7 +68,7 @@ x = intensity * 1e-4 * 1e-15                            # 10^15 W/cm^2
 fig, axes = plt.subplots(2, 2, figsize=(12, 26 / 3))
 for ax, gas, letter in zip(axes.ravel(), M.GASES, "abcd"):
     ppt = M.ppt_rate(gas, intensity) * 1e-15           # fs^-1
-    intensity = np.asarray(intensity); adk = adk_rate(gas, intensity) * 1e-15
+    intensity = np.asarray(intensity); adk = L.adk_rate(gas, L.field_from_intensity(intensity)) * 1e-15   # ADK of Luna (cycle-averaged)
     tl = M.tong_lin_rate(gas, intensity) * 1e-15                 # ADK-type of the manuscript script (Fig. 1.12)
     print(f"{gas}: PPT {ppt[-1]:.4g}, ADK {adk[-1]:.4g}, ADK-type {tl[-1]:.4g} fs^-1 at {x[-1]:.2f}e15 W/cm^2")
     ax.plot(x, ppt, color="blue", lw=3, label="PPT", zorder=3)
