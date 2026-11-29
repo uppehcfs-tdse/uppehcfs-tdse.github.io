@@ -75,23 +75,84 @@ output_file: "tdse_hhg_1e14.h5"</pre>
 </section>
 
 <section>
-  <div class="sec-head"><span class="sec-num">05</span><h2>Absorbing boundaries: exterior complex scaling</h2></div>
-  <p>With the FE-DVR solver, the coordinate is rotated in the complex plane beyond <code>x_ecs</code>,
-    \(x \to x_{ecs} + (x - x_{ecs})\,e^{i\theta}\), on both sides of the box, so that outgoing electrons are absorbed instead of
-    being reflected by the box walls. Same argon input at 10<sup>12</sup> W/cm<sup>2</sup> (8 cycles of a sin² pulse at 800 nm,
-    box ±400 a.u.), without ECS and with <code>x_ecs: 300.0</code>, <code>theta_ecs: -0.3</code>:</p>
-  <figure><img src="../assets/img/tdse_ecs_1e12.webp" alt="Dipole, dipole spectrum, ground state and final state of argon at 1e12 W/cm2 without and with ECS">
-    <figcaption>Dipole ⟨x⟩(t), dipole spectrum (acceleration form), |ψ<sub>0</sub>|² and |ψ(x, t<sub>end</sub>)|². ECS regions
-      shaded. The dipole and its spectrum (harmonics 3, 5, 7) are the same: at this intensity the response is that of the bound
-      electron. In the final state, without ECS the small ionized part (≈ 2×10<sup>−10</sup>) reflects on the walls and interferes
-      (ripples near ±400 a.u.); with ECS it is absorbed, |ψ|² falls from 10<sup>−8</sup> to about 10<sup>−14</sup> at the edges.</figcaption></figure>
-  <div class="callout warn"><b class="ct">Sign of theta_ecs</b><p>In the current version, a <b>negative</b> <code>theta_ecs</code> absorbs.
-    With <code>theta_ecs: 0.3</code> the norm grows exponentially from the first steps and the run overflows (NaN at t ≈ 23 a.u.).
-    ECS is available with the FE-DVR solver only (<code>TDSEtype: "DVR"</code>).</p></div>
+  <div class="sec-head"><span class="sec-num">05</span><h2>Example: Ehrenfest check of the reference configuration</h2></div>
+  <p>The three forms of the source term must agree, since \(d\langle x\rangle/dt=\langle p\rangle\) and
+    \(d\langle p\rangle/dt=-\langle\partial_xV+E\rangle\), hence
+    \(d^2\langle x\rangle/dt^2=-\langle\partial_xV+E\rangle\). This checks the propagation, the expectation values and the
+    discretized potential at once. Reference configuration of the manuscript: argon (soft-core), Gaussian pulse at 800 nm
+    (\(\omega_0=0.0568\) a.u.) of 4 cycles FWHM in a 37-cycle window, \(E_0=0.025\) a.u. (2.2×10<sup>13</sup> W/cm<sup>2</sup>),
+    production solver (split-step Crank–Nicolson on the Numerov grid, N<sub>x</sub> = 1601, x ∈ [−400, 400] a.u.,
+    step-wise control \(\varepsilon_{abs}=10^{-3}\)): 12 s on one core.</p>
+<pre data-lang="yaml"># NewTDSE/docs/examples/ehrenfest_numerov.yaml
+E_guess: -0.6
+potchoice: "SC"
+xmax: 400
+Nseq: 500
+NDVR: 5
+x_ecs: 800
+theta_ecs: 0.0
+omega: 0.0568
+gas: "Ar"
+F0: 2.5e-2
+dt: 3.0e-2
+tfwhm_SI: 10e-15
+Tmax_SI: 100e-15
+Nc: 1
+param_env: 12
+t_on: 2
+t_off: 2
+Nlanczos: 10
+Nlobpcg: 1
+xdense: 3000.0
+dense_factor: 0.0
+use_fourier_interp: 1
+printDetails: false
+TISEmethod: "IRAMarpack"
+method: "Crank-Nicolson"
+epsabs: 1.0e-3
+icvmax: 1
+solver_choice: "BAND_CN"
+TDSEtype: 'Numerov'
+savePsi_idx: 230
+Nx: 1600
+output_file: "ehrenfest_numerov.h5"</pre>
+  <figure><img src="../assets/img/tdse_ehrenfest.webp" alt="Ehrenfest check: acceleration, d<p>/dt and d2<x>/dt2 in time and frequency">
+    <figcaption>\(\langle-\partial_xV-E\rangle\), \(d\langle p\rangle/dt\) and \(d^2\langle x\rangle/dt^2\) in the time (left) and
+      frequency (right) domains: the three curves superimpose over the whole spectrum.</figcaption></figure>
+  <table>
+    <tr><th>Run (same pulse)</th><th class="num-cell">d⟨p⟩/dt vs ⟨−∂ₓV−E⟩<br>time · spectrum (H 1–20)</th><th class="num-cell">d²⟨x⟩/dt² vs ⟨−∂ₓV−E⟩<br>time · spectrum</th></tr>
+    <tr><td>FE-DVR Lanczos, dt = 1.95×10<sup>−3</sup> a.u. (2.1×10<sup>6</sup> steps), code of the manuscript figure</td><td class="num-cell">4.1 % · 4.2 %</td><td class="num-cell">1.1 % · 0.9 %</td></tr>
+    <tr><td>FE-DVR Lanczos, same input, current code (717 s, 4 threads)</td><td class="num-cell">1.2 % · 1.5 %</td><td class="num-cell">1.1 % · 0.9 %</td></tr>
+    <tr class="hl"><td>Numerov split-step CN, ε<sub>abs</sub> = 10<sup>−3</sup>, current code (12 s, 1 thread)</td><td class="num-cell">0.07 % · 0.07 %</td><td class="num-cell">0.06 % · 0.05 %</td></tr>
+  </table>
+  <p class="foot">Relative L<sub>2</sub> differences after a linear detrend, derivatives by finite differences (as in the manuscript
+    script). Output convention: <code>Position</code> = ⟨x⟩, <code>Sourceterm</code> = ⟨−∂ₓV − E⟩ and <code>Momentum</code> = −⟨p⟩
+    (the electron current), so that d⟨x⟩/dt = −<code>Momentum</code>. Files written by the code of the manuscript figure stored −⟨x⟩
+    in <code>Position</code>. With the FE-DVR solver, <code>TISEmethod: "IRAMarpack"</code> currently stops before the propagation
+    (ARPACK called with nev = −1); <code>"diagonalization"</code> works.</p>
 </section>
 
 <section>
-  <div class="sec-head"><span class="sec-num">06</span><h2>Performance</h2></div>
+  <div class="sec-head"><span class="sec-num">06</span><h2>Absorbing boundaries: exterior complex scaling</h2></div>
+  <p>With the FE-DVR solver, the coordinate is rotated in the complex plane beyond <code>x_ecs</code>,
+    \(x \to x_{ecs} + (x - x_{ecs})\,e^{i\theta}\), on both sides of the box, so that outgoing electrons are absorbed instead of
+    being reflected by the box walls. Argon at 10<sup>12</sup> W/cm<sup>2</sup>, Gaussian pulse at 800 nm of 13.4 fs FWHM in a 134 fs window
+    (<code>param_env: 12</code>, <code>tfwhm_SI: 13.4e-15</code>, <code>Tmax_SI: 134e-15</code>, both rounded to whole optical cycles:
+    5 and 50 cycles), box ±400 a.u., without ECS and with <code>x_ecs: 300.0</code>, <code>theta_ecs: -0.3</code>:</p>
+  <figure><img src="../assets/img/tdse_ecs_1e12.webp" alt="Dipole, dipole spectrum, ground state and final state of argon at 1e12 W/cm2 without and with ECS">
+    <figcaption>Dipole ⟨x⟩(t), dipole spectrum (acceleration form), |ψ<sub>0</sub>|² and |ψ(x, t<sub>end</sub>)|². ECS regions
+      shaded. The dipole and its spectrum (harmonics 3 to 11) are the same: at this intensity the response is that of the bound
+      electron. In the final state, without ECS the small ionized part reflects on the walls and interferes (ripples near
+      ±400 a.u.); with ECS it is absorbed, |ψ|² falls from 10<sup>−11</sup> to about 10<sup>−14</sup> at the edges.</figcaption></figure>
+  <div class="callout warn"><b class="ct">Sign of theta_ecs</b><p>In the current version, a <b>negative</b> <code>theta_ecs</code> absorbs.
+    With <code>theta_ecs: 0.3</code> the norm grows exponentially from the first steps and the run overflows (NaN at t ≈ 23 a.u.).
+    ECS is available with the FE-DVR solver only (<code>TDSEtype: "DVR"</code>). Run ECS cases one at a time: two ECS runs started
+    together in the same folder once returned a wrong stored ground state (correct energy, wrong ψ<sub>0</sub>); the same input run
+    alone was correct.</p></div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">07</span><h2>Performance</h2></div>
   <div class="table-wrap glass">
   <table>
     <tr><th>runSingleTDSE, 8-cycle pulse, 29 400 steps</th><th class="num-cell">1 thread</th><th class="num-cell">2 threads</th><th class="num-cell">4 threads</th></tr>
