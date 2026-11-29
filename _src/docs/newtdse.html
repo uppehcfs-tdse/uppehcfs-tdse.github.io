@@ -133,22 +133,58 @@ output_file: "ehrenfest_numerov.h5"</pre>
 </section>
 
 <section>
-  <div class="sec-head"><span class="sec-num">06</span><h2>Absorbing boundaries: exterior complex scaling</h2></div>
-  <p>With the FE-DVR solver, the coordinate is rotated in the complex plane beyond <code>x_ecs</code>,
-    \(x \to x_{ecs} + (x - x_{ecs})\,e^{i\theta}\), on both sides of the box, so that outgoing electrons are absorbed instead of
-    being reflected by the box walls. Argon at 10<sup>12</sup> W/cm<sup>2</sup>, Gaussian pulse at 800 nm of 13.4 fs FWHM in a 134 fs window
-    (<code>param_env: 12</code>, <code>tfwhm_SI: 13.4e-15</code>, <code>Tmax_SI: 134e-15</code>, both rounded to whole optical cycles:
-    5 and 50 cycles), box ±400 a.u., without ECS and with <code>x_ecs: 300.0</code>, <code>theta_ecs: -0.3</code>:</p>
-  <figure><img src="../assets/img/tdse_ecs_1e12.webp" alt="Dipole, dipole spectrum, ground state and final state of argon at 1e12 W/cm2 without and with ECS">
-    <figcaption>Dipole ⟨x⟩(t), dipole spectrum (acceleration form), |ψ<sub>0</sub>|² and |ψ(x, t<sub>end</sub>)|². ECS regions
-      shaded. The dipole and its spectrum (harmonics 3 to 11) are the same: at this intensity the response is that of the bound
-      electron. In the final state, without ECS the small ionized part reflects on the walls and interferes (ripples near
-      ±400 a.u.); with ECS it is absorbed, |ψ|² falls from 10<sup>−11</sup> to about 10<sup>−14</sup> at the edges.</figcaption></figure>
-  <div class="callout warn"><b class="ct">Sign of theta_ecs</b><p>In the current version, a <b>negative</b> <code>theta_ecs</code> absorbs.
-    With <code>theta_ecs: 0.3</code> the norm grows exponentially from the first steps and the run overflows (NaN at t ≈ 23 a.u.).
-    ECS is available with the FE-DVR solver only (<code>TDSEtype: "DVR"</code>). Run ECS cases one at a time: two ECS runs started
-    together in the same folder once returned a wrong stored ground state (correct energy, wrong ψ<sub>0</sub>); the same input run
-    alone was correct.</p></div>
+  <div class="sec-head"><span class="sec-num">06</span><h2>Example: FE-DVR, Numerov and exterior complex scaling</h2></div>
+  <p>Example of the manuscript (Fig. 4.I.7): argon (soft-core), Gaussian pulse at 800 nm (\(\omega_0=0.057\) a.u., 4 cycles FWHM in a
+    38-cycle window), \(E_0=0.005\) a.u. (8.8×10<sup>11</sup> W/cm<sup>2</sup>), 4096 steps of 1.0227 a.u. Seven runs:</p>
+  <table>
+    <tr><th>Run</th><th>Grid</th><th class="num-cell">Time</th></tr>
+    <tr><td>FE-DVR, Dirichlet box x<sub>max</sub> = 1500, 1000, 400 a.u.</td><td>elements of 2.5 a.u., NDVR = 5</td><td class="num-cell">331 s · 119 s · 18 s</td></tr>
+    <tr><td>FE-DVR + ECS (θ = 0.3 rad), (x<sub>max</sub>, x<sub>ECS</sub>) = (1500, 1200), (1000, 950), (800, 300) a.u.</td><td>same</td><td class="num-cell">351 s · 139 s · 79 s</td></tr>
+    <tr class="hl"><td>Numerov split-step Crank–Nicolson, x<sub>max</sub> = 1500 a.u.</td><td>N<sub>x</sub> = 7501</td><td class="num-cell">7 s (1 thread)</td></tr>
+  </table>
+  <p class="foot">FE-DVR on 4 threads. With ECS the coordinate is rotated in the complex plane beyond x<sub>ECS</sub>,
+    \(x \to x_{ECS} + (x - x_{ECS})\,e^{i\theta}\); the Lanczos tridiagonal is kept real (Hermitian), so that the norm can only
+    decrease. Inputs: <code>NewTDSE/docs/examples/box_*.yaml</code>, for example</p>
+<pre data-lang="yaml"># NewTDSE/docs/examples/box_xmax800_ecs300.yaml
+gas: "Ar"
+potchoice: "SC"
+E_guess: -0.6
+xmax: 800
+Nseq: 640
+NDVR: 5
+x_ecs: 300
+theta_ecs: 0.3
+omega: 0.057
+F0: 0.005
+param_env: 12
+tfwhm: 440.9252847144
+Tmax: 4188.7902047864
+dt: 1.0226538586
+Nc: 1
+t_on: 2
+t_off: 2
+Nlanczos: 10
+use_fourier_interp: 16
+TISEmethod: "diagonalization"
+method: "Lanczos"
+epsabs: -1.0
+TDSEtype: "DVR"
+printDetails: false
+output_file: "box_xmax800_ecs300.h5"</pre>
+  <figure><img src="../assets/img/tdse_psi_end.webp" alt="Final wave function for Dirichlet boxes, ECS and Numerov">
+    <figcaption>|ψ(x, t<sub>end</sub>)|². Without ECS the walls reflect: fringes appear near the edge of the 1000 a.u. box and the
+      reflected flux fills the 400 a.u. box. With ECS each solution follows the 1500 a.u. reference up to x<sub>ECS</sub>; an 800 a.u.
+      box with x<sub>ECS</sub> = 300 a.u. already reproduces its interior. Numerov (dotted) and FE-DVR agree in the core (inset).</figcaption></figure>
+  <figure><img src="../assets/img/tdse_dipoles.webp" alt="Dipole and dipole spectrum for FE-DVR, ECS and Numerov">
+    <figcaption>Dipole ⟨x⟩(t) and spectrum of d²⟨x⟩/dt²: the four runs superimpose (harmonics 1 to 11); at this intensity the
+      response is that of the bound electron, and the 400 a.u. box only departs above H ≈ 11.5, where the reflected flux contributes.</figcaption></figure>
+  <div class="callout note"><b class="ct">Same results as the manuscript</b><p>The six FE-DVR runs reproduce the files of Fig. 4.I.7
+    (|ψ|² in the core to 10<sup>−11</sup>, the whole inner region to round-off) and the Numerov run reproduces its file (ψ to
+    4×10<sup>−12</sup>).</p></div>
+  <div class="callout warn"><b class="ct">Acceleration form on coarse FE-DVR grids</b><p>On these grids (elements of 2.5 a.u.)
+    ⟨−∂ₓV − E⟩ is about 40 % too small (⟨∂ₓV⟩ and E nearly cancel and ∂ₓV is under-resolved near the core): use the length form
+    d²⟨x⟩/dt², or finer elements (1.6 a.u.: ~1 %, section 05). Numerov gives the three forms within 10<sup>−3</sup>.
+    Run ECS cases one at a time.</p></div>
 </section>
 
 <section>

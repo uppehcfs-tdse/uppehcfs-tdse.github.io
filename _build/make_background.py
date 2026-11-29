@@ -20,7 +20,7 @@
 
 Usage: python3 make_background.py <data_*.h5 of runUPPE or ImperiumX> <NewTDSE tdse_*.h5> [out.webp] [tiles dir]
        used for the site: the five-mode helium run of the benchmarks (EH11..EH15, nr 15, ntheta 2, nt 2048) and the TDSE
-       reference configuration of the manuscript (argon, soft-core, Gaussian pulse at 800 nm, E0 = 0.025 a.u., Numerov, eps_abs 1e-3)
+       TDSE example of the manuscript, Fig. 4.I.7 (argon, soft-core, Gaussian pulse at 800 nm, E0 = 0.005 a.u., Numerov, x_max 1500)
        tiles: mode tiles of make_mode_tiles.py (default tiles/).
 """
 import sys, json
@@ -81,7 +81,7 @@ if np.ptp(np.diff(t)) > 1e-9 * np.min(np.diff(t)):                    # adaptive
     tu = np.arange(t[0], t[-1], np.min(np.diff(t))); src = np.interp(tu, t, src); t = tu
 spec = np.abs(np.fft.rfft(src * np.hanning(len(src)))) ** 2
 oh = 2 * np.pi * np.fft.rfftfreq(len(src), t[1] - t[0]) / w0
-keep = (oh > 0.3) & (oh < 25); hh, hs = oh[keep], np.log10(spec[keep] / spec[keep].max() + 1e-14)
+keep = (oh > 0.3) & (oh < 12.5); hh, hs = oh[keep], np.log10(spec[keep] / spec[keep].max() + 1e-22)
 GAS_NAME = {"He": "helium", "Ne": "neon", "Ar": "argon", "Kr": "krypton", "Xe": "xenon", "H": "hydrogen"}.get(TDSE_GAS, TDSE_GAS)
 _e = int(np.floor(np.log10(TDSE_I))); I_LABEL = f"{TDSE_I / 10 ** _e:.1f}×10" + str(_e).translate(str.maketrans("0123456789", "⁰¹²³⁴⁵⁶⁷⁸⁹")) + " W/cm²"
 
@@ -326,10 +326,10 @@ a.scatter([0], [0], s=24, color="#3b3bd6")
 label(.89, .625, "each point of the fiber section solves its own TDSE", 12.5)
 fig.patches.append(FancyArrowPatch((.89, .605), (.89, .555), transform=fig.transFigure, arrowstyle="-|>", mutation_scale=16,
                                    color=OLIVE, lw=1.6, alpha=.85))
-a = ax_at(.795, .45, .19, .095); sel = slice(int(len(t) * .3), int(len(t) * .75))
+a = ax_at(.795, .45, .19, .095); sel = slice(int(len(t) * .3), int(len(t) * .7))
 soft_line(a, t[sel], src[sel] / np.abs(src[sel]).max(), OLIVE, 1.3)
 label(.89, .438, "dipole acceleration ⟨−∂ₓV − E⟩ of the atom", 12.5)
-a = ax_at(.795, .31, .19, .1); soft_line(a, hh, hs, GOLD, 1.6); a.set_ylim(-6.5, .3)
+a = ax_at(.795, .31, .19, .1); soft_line(a, hh, hs, GOLD, 1.6); a.set_ylim(-19, .3)
 label(.89, .298, f"dipole spectrum ({GAS_NAME}, {I_LABEL})", 12.5)
 
 fig.savefig("/tmp/_hero_raw.png", dpi=DPI, transparent=True); plt.close(fig)
