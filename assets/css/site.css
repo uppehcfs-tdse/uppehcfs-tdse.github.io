@@ -222,12 +222,14 @@ body.landing { color: var(--text); min-height: 100vh; background: var(--bg); }
 .landing-wrap { position: relative; isolation: isolate; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; text-align: center; padding: 7vh 20.5vw 40px 28.5vw; gap: 1.6vh; }   /* between the mode tiles (left) and the dipole plot (right) of the image */
 .landing-card { display: flex; flex-direction: column; align-items: center; gap: 1.3vh; width: 100%; max-width: none; padding: 2.2vh 26px 1.8vh; border-radius: 24px; background: var(--glass-strong); border: 1px solid var(--glass-border); backdrop-filter: blur(18px) saturate(1.2); -webkit-backdrop-filter: blur(18px) saturate(1.2); box-shadow: var(--shadow); }
 .landing-tag { font-size: clamp(.82rem, min(1.4vw, 2.4vh), 1.22rem); max-width: 980px; font-weight: 400; color: var(--text); text-shadow: 0 0 18px rgba(242,242,242,.95), 0 0 6px rgba(242,242,242,.9); margin: 0; }
+.landing-frame { display: flex; flex-direction: column; align-items: center; gap: 1.3vh; padding: 1.4vh 1.2vw; border: 1.5px solid rgba(37,99,235,.35); border-radius: 18px; background: rgba(255,255,255,.35); }   /* frame around the buttons and the code names */
 .landing-btns { display: flex; flex-wrap: nowrap; gap: .6vw; justify-content: center; margin-top: 2px; }   /* the four buttons on one line */
 .lbtn { display: inline-flex; flex-direction: row; align-items: baseline; justify-content: center; gap: .35em; white-space: nowrap; min-width: 0; padding: 1vh .75vw; border-radius: 999px; font-size: clamp(.62rem, min(.8vw, 1.9vh), .98rem); color: #fff; background: var(--grad); box-shadow: 0 8px 22px rgba(37,99,235,.28); transition: transform .2s, filter .2s; font-family: "Noto Sans", sans-serif; font-weight: 600; }
 .lbtn small { font-size: .78em; opacity: .75; font-weight: 600; letter-spacing: .04em; }
 .lbtn:hover { transform: translateY(-2px); filter: brightness(1.06); box-shadow: 0 12px 28px rgba(37,99,235,.38); text-decoration: none; }
 .lbtn.ghost { background: var(--glass-strong); color: var(--text); box-shadow: var(--shadow); border: 1px solid var(--glass-border); backdrop-filter: blur(10px); }
-.landing-note { font-size: clamp(.7rem, min(1vw, 1.7vh), .9rem); max-width: 980px; color: var(--muted); text-shadow: 0 0 14px rgba(242,242,242,.95); margin: 0; }
+.landing-note { font-size: clamp(.7rem, min(1vw, 1.7vh), .9rem); max-width: 980px; color: var(--muted); text-shadow: 0 0 14px rgba(242,242,242,.95); margin: 1.2em 0 0; }   /* one blank line above */
+.landing-explore { align-self: flex-start; text-align: left; margin: 1.2em 0 .2em; color: #c8102e; font-weight: 700; font-size: clamp(.8rem, min(1.2vw, 2.1vh), 1.1rem); text-shadow: 0 0 14px rgba(242,242,242,.95); }   /* one blank line above, just before the buttons */
 .landing-note a { color: var(--olive-dark); border-bottom: 1px dotted rgba(29,78,216,.5); }
 .landing-foot { position: fixed; bottom: 10px; left: 0; right: 0; text-align: center; font-size: .78rem; color: var(--faint); }
 .landing-codes { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
