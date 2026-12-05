@@ -180,7 +180,8 @@
     the exact time derivative of the stored ⟨p⟩ for the Hamiltonian of the propagation,
     Re⟨ψ| i(H<sup>†</sup>P − PH) |ψ⟩, which reduces to −⟨∂ₓV⟩ − E⟨ψ|ψ⟩ on a resolved grid (proof and comparison in
     section 06); the FE-DVR rows of the table were obtained with the earlier definition (quadrature of ∂ₓV on the nodes).
-    The Numerov solver keeps the quadrature of −∂ₓV − E on its grid. Files written by earlier versions of the code stored −⟨x⟩ in <code>Position</code> or
+    The Numerov solver keeps the quadrature of −∂ₓV − E on its grid. With ECS the FE-DVR solver also writes
+    <code>AbsorptionX</code> = ⟨{H<sub>a</sub>, X}⟩, the position carried away by the absorber (section 06). Files written by earlier versions of the code stored −⟨x⟩ in <code>Position</code> or
     −⟨p⟩ in <code>Momentum</code>. The iterative FE-DVR eigen-solvers (e.g. <code>TISEmethod: "IRAMarpack"</code>) compute
     <code>Nev</code> states (default 1, the ground state).</p>
 </section>
@@ -230,7 +231,8 @@
        \frac{d\langle\psi|\psi\rangle}{dt} = 2\,\langle H_a\rangle \le 0 . $$
     The anticommutator terms are the momentum, the position and the norm carried away by the absorber. Step 1 includes them, so
     S = d⟨p⟩/dt still holds exactly; but d⟨x⟩/dt differs from ⟨p⟩ as soon as flux reaches x<sub>ECS</sub>, and d²⟨x⟩/dt² then departs from S:
-    a physical difference, not a numerical error.</p>
+    a physical difference, not a numerical error. The solver writes the absorber term ⟨{H<sub>a</sub>, X}⟩ as
+    <code>AbsorptionX</code>, so that the length form can be corrected (next paragraphs).</p>
 
   <h3>4. Propagator and sign</h3>
   <p>The identity is exact in continuous time. The stored sequence ψ(t<sub>n</sub>) follows it up to the error of the propagator:
@@ -278,12 +280,84 @@
     the file (6×10<sup>−6</sup>). The ⟨x⟩ and ⟨p⟩ of the three runs are identical (the definition of the source does not enter the
     propagation). With ECS, d⟨x⟩/dt differs from ⟨p⟩ by 5×10<sup>−2</sup> (absorbed flux, step 3), hence the last column.</p>
   <figure><img src="../assets/img/tdse_source_forms.webp" alt="Three definitions of the source term against d<p>/dt, without and with ECS">
-    <figcaption>Left: the three definitions against d⟨p⟩/dt around the centre of the pulse (the quadrature is visibly off; the
-      commutator form and the exact form lie on d⟨p⟩/dt at this scale). Right: |S − d⟨p⟩/dt|: the exact form sits 2 to 3 decades
-      below the commutator form, at the level of the finite difference of the file. Made by <code>_build/make_source_forms_fig.py</code>.</figcaption></figure>
+    <figcaption>The three definitions against d⟨p⟩/dt around the centre of the pulse, without (left) and with ECS (right): the
+      quadrature is visibly off; the commutator form and the exact form lie on d⟨p⟩/dt at this scale (table above for the
+      differences). Made by <code>_build/make_source_forms_fig.py</code>.</figcaption></figure>
   <div class="grid2">
     <figure><img src="../assets/img/screens/tdse_results_ehrenfest_spectra.webp" alt="Ehrenfest check in the spectral domain, no ECS"><figcaption><b>No ECS</b>, Interface, <i>Ehrenfest theorem (spectra)</i>: the three spectra coincide up to harmonic 40 (8.5×10<sup>−5</sup>, 1.7×10<sup>−4</sup>).</figcaption></figure>
-    <figure><img src="../assets/img/screens/tdse_results_ehrenfest_spectra_ecs.webp" alt="Ehrenfest check in the spectral domain, ECS"><figcaption><b>ECS</b>: |S(ω)| and |d⟨p⟩/dt(ω)| still coincide (8.5×10<sup>−5</sup>); |d²⟨x⟩/dt²(ω)| departs above harmonic 27, the flux absorbed beyond x<sub>ECS</sub>.</figcaption></figure>
+    <figure><img src="../assets/img/screens/tdse_results_ehrenfest_spectra_ecs.webp" alt="Ehrenfest check in the spectral domain, ECS"><figcaption><b>ECS</b>: |S(ω)| and |d⟨p⟩/dt(ω)| still coincide (8.5×10<sup>−5</sup>); the raw |d²⟨x⟩/dt²(ω)| departs above harmonic 27, the flux absorbed beyond x<sub>ECS</sub> (corrected below).</figcaption></figure>
+  </div>
+
+  <h3>Strong ionization with ECS: the absorber term of the length form</h3>
+  <p>Same grid with x<sub>ECS</sub> = 100 a.u., θ = 0.7, and a stronger pulse: E<sub>0</sub> = 0.1 a.u. (3.5×10<sup>14</sup> W/cm<sup>2</sup>),
+    sin² envelope of 8 cycles at 800 nm (21 fs), dt = 0.03 a.u.; compared with the same run without ECS (θ = 0, walls at ±250 a.u.).
+    About 20 s per run on 4 threads.</p>
+<pre data-lang="yaml"><code class="hl"><span class="c1"># NewTDSE/docs/examples/dvr_ecs_strong.yaml (theta_ecs: 0.0 for the run without ECS)</span>
+<span class="nt">gas</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;Ar&quot;</span>
+<span class="nt">potchoice</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;SC&quot;</span>
+<span class="nt">TDSEtype</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;DVR&quot;</span>
+<span class="nt">xmax</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">250.0</span>
+<span class="nt">Nseq</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">200</span>
+<span class="nt">NDVR</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5</span>
+<span class="nt">x_ecs</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">100.0</span>
+<span class="nt">theta_ecs</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.7</span>
+<span class="nt">TISEmethod</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;IRAMarpack&quot;</span>
+<span class="nt">Nev</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
+<span class="nt">E_guess</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">-0.58</span>
+<span class="nt">omega</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.057</span>
+<span class="nt">F0</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.1</span>
+<span class="nt">param_env</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span>
+<span class="nt">Nc</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">8</span>
+<span class="nt">dt</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.03</span>
+<span class="nt">use_fourier_interp</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
+<span class="nt">epsabs</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">-1.0</span>
+<span class="nt">method</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;Lanczos&quot;</span>
+<span class="nt">Nlanczos</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10</span>
+<span class="nt">output_file</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;dvr_ecs_strong.h5&quot;</span>
+</code></pre>
+  <p><b>Why the atom is almost fully ionized.</b> With I<sub>p</sub> = 15.8 eV and U<sub>p</sub> = E<sub>0</sub>²/4ω² = 20.9 eV, the
+    Keldysh parameter is γ = (I<sub>p</sub>/2U<sub>p</sub>)<sup>1/2</sup> = 0.61: tunnel ionization, near the barrier suppression of argon.
+    Each half cycle near the maximum of the field releases a burst of electrons: the ionization probability
+    (1 − Σ<sub>bound</sub>|⟨n|ψ⟩|²) rises in steps and reaches 0.92. The freed electrons oscillate with a quiver radius
+    E<sub>0</sub>/ω² = 31 a.u. and drift at up to ~2E<sub>0</sub>/ω = 3.5 a.u.; the first ones reach x<sub>ECS</sub> = 100 a.u. at 8.9 fs, and
+    the norm then decreases to 0.30 at the end of the pulse: 70 % of the electron is absorbed, 22 % is ionized but still in the
+    box. Without ECS the norm stays 1 and the ionization is almost the same (0.921 against 0.919): the projection on the bound
+    states does not depend on the boundary.</p>
+  <p><b>Why ⟨x⟩ fails and ⟨p⟩ does not.</b> The absorber removes probability δN at |x| ≳ x<sub>ECS</sub>: this changes ⟨x⟩ by
+    about x<sub>ECS</sub> δN = 100 δN, but ⟨p⟩ only by p δN with p ≈ 1 to 3 a.u. In the equations of step 3,
+    $$ \frac{d\langle x\rangle}{dt}=\underbrace{\langle i[H_h,X]\rangle}_{\simeq\,\langle p\rangle}+\underbrace{\langle\{H_a,X\}\rangle}_{\texttt{AbsorptionX}},\qquad
+       \langle\{H_a,X\}\rangle = 2\,\mathrm{Re}\,(H_a\psi)^\dagger X\psi,\quad H_a\psi=\frac{H\psi-H^\dagger\psi}{2i} , $$
+    with \(H^\dagger\psi=\overline{H\,\bar\psi}\) (T, V and x complex symmetric; the field term A·P, Hermitian, with the sign of A
+    reversed). Here the absorber term is larger than ⟨p⟩ itself (up to 1.2 a.u. against 0.9) and follows the bursts of
+    absorption; differentiating once more, d²⟨x⟩/dt² is dominated by it. The source term includes the absorber exactly
+    (⟨{H<sub>a</sub>, P}⟩, step 1). The solver computes AbsorptionX at each stored step (one more product with H, ECS only; 0 without
+    ECS) and the Interface plots the length form with the absorber removed,
+    $$ \frac{d}{dt}\Big(\frac{d\langle x\rangle}{dt}-\langle\{H_a,X\}\rangle\Big)=\frac{d}{dt}\langle i[H_h,X]\rangle ,$$
+    option <i>Length form</i>: <i>absorber removed</i> (default) or <i>raw</i>.</p>
+  <div class="table-wrap glass"><table>
+    <tr><th>Relative L<sub>2</sub> difference</th><th class="num-cell">ECS</th><th class="num-cell">no ECS</th></tr>
+    <tr><td>norm ⟨ψ|ψ⟩ at the end · ionization probability at the end</td><td class="num-cell">0.302 · 0.919</td><td class="num-cell">1.000 · 0.921</td></tr>
+    <tr><td>S vs d⟨p⟩/dt</td><td class="num-cell">3.0×10<sup>−4</sup></td><td class="num-cell">4.0×10<sup>−4</sup></td></tr>
+    <tr><td>d⟨x⟩/dt vs ⟨p⟩, raw</td><td class="num-cell">4.5×10<sup>−1</sup></td><td class="num-cell">8.1×10<sup>−6</sup></td></tr>
+    <tr class="hl"><td>d⟨x⟩/dt − ⟨{H<sub>a</sub>,X}⟩ vs ⟨p⟩</td><td class="num-cell">1.4×10<sup>−3</sup></td><td class="num-cell">—</td></tr>
+    <tr><td>d²⟨x⟩/dt² vs S, raw · spectra H 1–40</td><td class="num-cell">9.5 · 4.4</td><td class="num-cell">7.9×10<sup>−4</sup> · 2.5×10<sup>−4</sup></td></tr>
+    <tr class="hl"><td>d/dt(d⟨x⟩/dt − ⟨{H<sub>a</sub>,X}⟩) vs S · spectra H 1–40</td><td class="num-cell">1.3×10<sup>−2</sup> · 6.7×10<sup>−3</sup></td><td class="num-cell">—</td></tr>
+  </table></div>
+  <p class="foot">The remaining 1 % of the corrected length form is the absorber acting on ⟨i[H<sub>h</sub>, X]⟩ itself (weight p, not x)
+    and the finite differences of the file. Without ECS the three forms agree but the electrons reflected on the walls at ±250 a.u.
+    come back to the core: the harmonic spectra of the two runs differ above harmonic ~10 (panel f). Use ECS, with the source
+    term (or d⟨p⟩/dt) for the spectra and the corrected length form as a check.</p>
+  <figure><img src="../assets/img/tdse_absorber_x.webp" alt="Strong ionization with and without ECS: ionization, absorber term, Ehrenfest forms and spectra">
+    <figcaption>(a) Ionization probability and norm, with and without ECS. (b) d⟨x⟩/dt − ⟨p⟩ and the absorber term AbsorptionX: they
+      coincide. (c) ECS: the source term, d⟨p⟩/dt and the corrected length form superimpose; the raw d²⟨x⟩/dt² (clipped) does not.
+      (d) No ECS: the three forms superimpose. (e) ECS, spectra of the forms: the raw length form is off by orders of magnitude, the
+      corrected one lies on |S(ω)|. (f) Harmonic spectra with and without ECS (reflections). Made by
+      <code>_build/make_absorber_fig.py</code>.</figcaption></figure>
+  <div class="grid2">
+    <figure><img src="../assets/img/screens/tdse_results_ion_ecs_strong.webp" alt="Ionization probability, strong field with ECS"><figcaption>Interface, <i>Ionization probability</i>: steps at each half cycle, 0.92 at the end.</figcaption></figure>
+    <figure><img src="../assets/img/screens/tdse_results_ehrenfest_ecs_strong.webp" alt="Ehrenfest check in time, strong field with ECS"><figcaption><i>Ehrenfest theorem</i> with the absorber removed: −⟨∇V + E⟩, d⟨p⟩/dt and d/dt(d⟨x⟩/dt − ⟨{H<sub>a</sub>,X}⟩) superimpose.</figcaption></figure>
+    <figure><img src="../assets/img/screens/tdse_results_ehrenfest_spectra_ecs_strong.webp" alt="Ehrenfest check in the spectral domain, absorber removed"><figcaption><i>Ehrenfest theorem (spectra)</i>, <i>Length form: absorber removed</i>: 1.3×10<sup>−4</sup> and 6.7×10<sup>−3</sup>.</figcaption></figure>
+    <figure><img src="../assets/img/screens/tdse_results_ehrenfest_spectra_ecs_strong_raw.webp" alt="Ehrenfest check in the spectral domain, raw length form"><figcaption>Same with <i>Length form: raw</i>: the raw d²⟨x⟩/dt² is far above |S(ω)| (4.4).</figcaption></figure>
   </div>
   <div class="callout note"><b class="ct">Numerov solver</b><p>The Numerov solver keeps the quadrature of −∂ₓV − E on its uniform grid,
     which resolves the core: its source differs from d⟨p⟩/dt by 9.2×10<sup>−4</sup>, 2.3×10<sup>−4</sup> and 5.8×10<sup>−5</sup> for
