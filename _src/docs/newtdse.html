@@ -128,7 +128,7 @@ output_file: "ehrenfest_numerov.h5"</pre>
   </table>
   <p class="foot">Relative L<sub>2</sub> differences after a linear detrend, derivatives by finite differences. Output convention: <code>Position</code> = ⟨x⟩, <code>Momentum</code> = ⟨p⟩ and <code>Sourceterm</code> = −⟨∂ₓV⟩ − E⟨ψ|ψ⟩
     (the field term follows the norm left by the exterior complex scaling), so that d<code>Position</code>/dt = <code>Momentum</code>
-    and d<code>Momentum</code>/dt = <code>Sourceterm</code>. With the FE-DVR solver (since 2026-12-05) <code>Sourceterm</code> is
+    and d<code>Momentum</code>/dt = <code>Sourceterm</code>. With the FE-DVR solver <code>Sourceterm</code> is
     the exact time derivative of the stored ⟨p⟩ for the Hamiltonian of the propagation,
     Re⟨ψ| i(H<sup>†</sup>P − PH) |ψ⟩, which reduces to −⟨∂ₓV⟩ − E⟨ψ|ψ⟩ on a resolved grid (proof and comparison in
     section 06); the FE-DVR rows of the table were obtained with the earlier definition (quadrature of ∂ₓV on the nodes).
@@ -220,7 +220,7 @@ Nlanczos: 10
 output_file: "dvr_ecs_ehrenfest.h5"</pre>
   <table>
     <tr><th>Source term written as</th><th class="num-cell">S vs d⟨p⟩/dt<br>no ECS · ECS</th><th class="num-cell">⟨p⟩ vs ⟨p⟩(0) + ∫S dt<br>no ECS · ECS</th><th class="num-cell">S vs d²⟨x⟩/dt²<br>no ECS · ECS</th></tr>
-    <tr><td>quadrature −Σ<sub>j</sub>|ψ<sub>j</sub>|²V′(x<sub>j</sub>) − E⟨ψ|ψ⟩ (before 2026-12-05)</td><td class="num-cell">1.4×10<sup>−1</sup> · 1.4×10<sup>−1</sup></td><td class="num-cell">3.5×10<sup>−1</sup> · 3.5×10<sup>−1</sup></td><td class="num-cell">1.4×10<sup>−1</sup> · 1.4×10<sup>−1</sup></td></tr>
+    <tr><td>quadrature −Σ<sub>j</sub>|ψ<sub>j</sub>|²V′(x<sub>j</sub>) − E⟨ψ|ψ⟩ (earlier definition)</td><td class="num-cell">1.4×10<sup>−1</sup> · 1.4×10<sup>−1</sup></td><td class="num-cell">3.5×10<sup>−1</sup> · 3.5×10<sup>−1</sup></td><td class="num-cell">1.4×10<sup>−1</sup> · 1.4×10<sup>−1</sup></td></tr>
     <tr><td>commutators ⟨i[V,P]⟩ + E⟨i[X,P]⟩</td><td class="num-cell">1.5×10<sup>−2</sup> · 1.4×10<sup>−2</sup></td><td class="num-cell">4.2×10<sup>−2</sup> · 4.0×10<sup>−2</sup></td><td class="num-cell">1.5×10<sup>−2</sup> · 5.2×10<sup>−2</sup></td></tr>
     <tr class="hl"><td>exact Re⟨ψ| i(H<sup>†</sup>P − PH) |ψ⟩ (current)</td><td class="num-cell">7.0×10<sup>−5</sup> · 7.0×10<sup>−5</sup></td><td class="num-cell">6.2×10<sup>−6</sup> · 6.2×10<sup>−6</sup></td><td class="num-cell">1.4×10<sup>−4</sup> · 5.0×10<sup>−2</sup></td></tr>
   </table>
@@ -254,7 +254,7 @@ output_file: "dvr_ecs_ehrenfest.h5"</pre>
     <tr class="hl"><td>Numerov split-step Crank–Nicolson, x<sub>max</sub> = 1500 a.u.</td><td>N<sub>x</sub> = 7501</td><td class="num-cell">7 s (1 thread)</td></tr>
   </table>
   <p class="foot">FE-DVR on 4 threads. With ECS the coordinate is rotated in the complex plane beyond x<sub>ECS</sub>,
-    \(x \to x_{ECS} + (x - x_{ECS})\,e^{i\theta}\). The Hamiltonian is then complex symmetric, not Hermitian: since 2026-12-05 the
+    \(x \to x_{ECS} + (x - x_{ECS})\,e^{i\theta}\). The Hamiltonian is then complex symmetric, not Hermitian: the
     solver detects it and propagates with Arnoldi (complex Hessenberg matrix, exponential by scaling and squaring) instead of the
     Hermitian Lanczos, which gave a wrong projection (field-free norm 1 → 20 on a 250 a.u. box with θ = 0.7). Inputs: <code>NewTDSE/docs/examples/box_*.yaml</code>, for example</p>
 <pre data-lang="yaml"># NewTDSE/docs/examples/box_xmax800_ecs300.yaml
