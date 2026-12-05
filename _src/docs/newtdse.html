@@ -68,7 +68,7 @@ output_file: "tdse_hhg_1e14.h5"</pre>
   <div class="grid2">
     <figure><img src="../assets/img/screens/tdse_results_hhg.webp" alt="Harmonic spectrum"><figcaption><b>Harmonic spectrum</b> of argon at 10¹⁴ W/cm²: plateau and cut-off near harmonic 22.</figcaption></figure>
     <figure><img src="../assets/img/screens/tdse_results_gabor.webp" alt="Gabor map"><figcaption><b>Time–frequency map</b>: one burst of harmonics per half cycle.</figcaption></figure>
-    <figure><img src="../assets/img/screens/tdse_results_ehrenfest.webp" alt="Ehrenfest check"><figcaption><b>Ehrenfest check</b>: the second derivative of the dipole against the source term.</figcaption></figure>
+    <figure><img src="../assets/img/screens/tdse_results_ehrenfest.webp" alt="Ehrenfest check"><figcaption><b>Ehrenfest check</b>: −⟨∂ₓV + E⟩, d⟨p⟩/dt and d²⟨x⟩/dt² superimpose (0.3–0.4 %).</figcaption></figure>
     <figure><img src="../assets/img/screens/tdse_results_tise_osc.webp" alt="Oscillator strengths"><figcaption><b>Oscillator strengths</b> and the sum rule (TISE).</figcaption></figure>
   </div>
 </section>
@@ -124,10 +124,13 @@ output_file: "ehrenfest_numerov.h5"</pre>
     <tr><td>FE-DVR Lanczos, same input, current code (717 s, 4 threads)</td><td class="num-cell">1.2 % · 1.5 %</td><td class="num-cell">1.1 % · 0.9 %</td></tr>
     <tr class="hl"><td>Numerov split-step CN, ε<sub>abs</sub> = 10<sup>−3</sup>, current code (12 s, 1 thread)</td><td class="num-cell">0.07 % · 0.07 %</td><td class="num-cell">0.06 % · 0.05 %</td></tr>
   </table>
-  <p class="foot">Relative L<sub>2</sub> differences after a linear detrend, derivatives by finite differences. Output convention: <code>Position</code> = ⟨x⟩, <code>Sourceterm</code> = ⟨−∂ₓV − E⟩ and <code>Momentum</code> = −⟨p⟩
-    (the electron current), so that d⟨x⟩/dt = −<code>Momentum</code>. Files written by earlier versions of the code stored −⟨x⟩
-    in <code>Position</code>. With the FE-DVR solver, <code>TISEmethod: "IRAMarpack"</code> currently stops before the propagation
-    (ARPACK called with nev = −1); <code>"diagonalization"</code> works.</p>
+  <p class="foot">Relative L<sub>2</sub> differences after a linear detrend, derivatives by finite differences. Output convention: <code>Position</code> = ⟨x⟩, <code>Momentum</code> = ⟨p⟩ and <code>Sourceterm</code> = −⟨∂ₓV⟩ − E⟨ψ|ψ⟩
+    (the field term follows the norm left by the exterior complex scaling), so that d<code>Position</code>/dt = <code>Momentum</code>
+    and d<code>Momentum</code>/dt = <code>Sourceterm</code>. With the FE-DVR solver, ⟨∂ₓV⟩ = −⟨i[V, P]⟩ is computed with the
+    momentum matrix of the basis (the force of the discretized Hamiltonian; the FE-DVR rows of the table were obtained with
+    the quadrature of ∂ₓV on the nodes). Files written by earlier versions of the code stored −⟨x⟩ in <code>Position</code> or
+    −⟨p⟩ in <code>Momentum</code>. The iterative FE-DVR eigen-solvers (e.g. <code>TISEmethod: "IRAMarpack"</code>) compute
+    <code>Nev</code> states (default 1, the ground state).</p>
 </section>
 
 <section>
